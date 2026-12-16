@@ -3,9 +3,11 @@ export const revalidate = 60 // 1 Minute
 
 // React and Next.js
 import React from 'react'
+import Link from 'next/link'
 
 // Third-party libraries
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { TreePine } from 'lucide-react'
 
 // Payload CMS
 import { getPayload } from 'payload'
@@ -18,6 +20,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import { buttonVariants } from '@/components/ui/button'
 import VerkaufsstellenCard from './VerkaufsstellenCard'
 
 // Types
@@ -85,6 +88,16 @@ export default async function Page() {
       <section className="container mx-auto p-6" id="verkaufstellen">
         <VerkaufsstellenCard vekaufsort={tannenbaumaktion.vekaufsort} />
       </section>
+      <section className="from-primary/10 to-secondary/10 bg-linear-to-r py-16 md:py-24">
+        <div className="container mx-auto flex flex-col items-center gap-6 px-6 text-center">
+          <div className="bg-primary/10 text-primary flex size-14 items-center justify-center rounded-full">
+            <TreePine className="size-7" />
+          </div>
+          <h2 className="text-3xl font-bold sm:text-5xl">Baum nicht abgeholt?</h2>
+          <Link href="/tannenbaumaktion/melden" className={buttonVariants({ size: 'lg' })}>
+            Jetzt melden
+          </Link>
+        </div>
       </section>
       <section className="mx-auto max-w-(--breakpoint-md) p-6">
         <h1 className="pb-5 text-center text-3xl font-bold">FAQ</h1>

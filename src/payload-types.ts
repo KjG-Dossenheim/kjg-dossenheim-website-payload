@@ -88,6 +88,7 @@ export interface Config {
     knallbonbonWaitlist: KnallbonbonWaitlist;
     membershipApplication: MembershipApplication;
     feedback: Feedback;
+    tannenbaumMeldung: TannenbaumMeldung;
     songs: Song;
     exports: Export;
     imports: Import;
@@ -140,6 +141,7 @@ export interface Config {
     knallbonbonWaitlist: KnallbonbonWaitlistSelect<false> | KnallbonbonWaitlistSelect<true>;
     membershipApplication: MembershipApplicationSelect<false> | MembershipApplicationSelect<true>;
     feedback: FeedbackSelect<false> | FeedbackSelect<true>;
+    tannenbaumMeldung: TannenbaumMeldungSelect<false> | TannenbaumMeldungSelect<true>;
     songs: SongsSelect<false> | SongsSelect<true>;
     exports: ExportsSelect<false> | ExportsSelect<true>;
     imports: ImportsSelect<false> | ImportsSelect<true>;
@@ -199,6 +201,8 @@ export interface Config {
       importPretixCustomers: ImportPretixCustomersJob;
       importPretixOrders: ImportPretixOrdersJob;
       syncPretixStatus: SyncPretixStatusJob;
+      sendTannenbaumMeldungEmails: SendTannenbaumMeldungEmailsJob;
+      sendTannenbaumMeldungWhatsapp: SendTannenbaumMeldungWhatsappJob;
       createCollectionExport: TaskCreateCollectionExport;
       createCollectionImport: TaskCreateCollectionImport;
       schedulePublish: TaskSchedulePublish;
@@ -1134,6 +1138,28 @@ export interface Feedback {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tannenbaumMeldung".
+ */
+export interface TannenbaumMeldung {
+  id: string;
+  email: string;
+  /**
+   * Koordinaten des Standorts, an dem der Baum nicht abgeholt wurde
+   *
+   * @minItems 2
+   * @maxItems 2
+   */
+  standort: [number, number];
+  /**
+   * Optionale zusätzliche Informationen
+   */
+  message?: string | null;
+  status: 'new' | 'in_review' | 'completed';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "songs".
  */
 export interface Song {
@@ -1562,6 +1588,8 @@ export interface PayloadJob {
           | 'importPretixCustomers'
           | 'importPretixOrders'
           | 'syncPretixStatus'
+          | 'sendTannenbaumMeldungEmails'
+          | 'sendTannenbaumMeldungWhatsapp'
           | 'createCollectionExport'
           | 'createCollectionImport'
           | 'schedulePublish';
@@ -1606,6 +1634,8 @@ export interface PayloadJob {
         | 'importPretixCustomers'
         | 'importPretixOrders'
         | 'syncPretixStatus'
+        | 'sendTannenbaumMeldungEmails'
+        | 'sendTannenbaumMeldungWhatsapp'
         | 'createCollectionExport'
         | 'createCollectionImport'
         | 'schedulePublish'
@@ -1703,6 +1733,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'feedback';
         value: string | Feedback;
+      } | null)
+    | ({
+        relationTo: 'tannenbaumMeldung';
+        value: string | TannenbaumMeldung;
       } | null)
     | ({
         relationTo: 'songs';
@@ -2343,6 +2377,18 @@ export interface FeedbackSelect<T extends boolean = true> {
   email?: T;
   rating?: T;
   category?: T;
+  message?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tannenbaumMeldung_select".
+ */
+export interface TannenbaumMeldungSelect<T extends boolean = true> {
+  email?: T;
+  standort?: T;
   message?: T;
   status?: T;
   updatedAt?: T;
@@ -3492,6 +3538,42 @@ export interface SyncPretixStatusJob {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SendTannenbaumMeldungEmailsJob".
+ */
+export interface SendTannenbaumMeldungEmailsJob {
+  input: {
+    formValues:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SendTannenbaumMeldungWhatsappJob".
+ */
+export interface SendTannenbaumMeldungWhatsappJob {
+  input: {
+    formValues:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskCreateCollectionExport".
  */
 export interface TaskCreateCollectionExport {
@@ -3520,6 +3602,7 @@ export interface TaskCreateCollectionExport {
       | 'knallbonbonWaitlist'
       | 'membershipApplication'
       | 'feedback'
+      | 'tannenbaumMeldung'
       | 'songs'
       | 'exports'
       | 'imports';

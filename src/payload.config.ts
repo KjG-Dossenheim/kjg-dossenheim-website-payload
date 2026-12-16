@@ -64,6 +64,7 @@ import { sommerfreizeitAnmeldung } from './collections/sommerfreizeit/sommerfrei
 import { sommerfreizeitUser } from './collections/sommerfreizeit/sommerfreizeitUser'
 import { sommerfreizeitFeedback } from './collections/sommerfreizeit/sommerfreizeitFeedback'
 import { Feedback } from './collections/Feedback'
+import { TannenbaumMeldung } from './collections/TannenbaumMeldung'
 import { sommerfreizeitChild } from './collections/sommerfreizeit/sommerfreizeitChild'
 import { sommerfreizeitEvents } from './collections/sommerfreizeit/sommerfreizeitEvents'
 import { sommerfreizeitOrders } from './collections/sommerfreizeit/sommerfreizeitOrders'
@@ -91,6 +92,8 @@ import { sendConfirmationEmailsJob } from './jobs/sendConfirmationEmails'
 import { importPretixCustomersJob } from './jobs/importPretixCustomers'
 import { importPretixOrdersJob } from './jobs/importPretixOrders'
 import { syncPretixStatusJob } from './jobs/syncPretixStatus'
+import { sendTannenbaumMeldungEmailsJob } from './jobs/sendTannenbaumMeldungEmails'
+import { sendTannenbaumMeldungWhatsappJob } from './jobs/sendTannenbaumMeldungWhatsapp'
 // import { fetchIndividualOrderJob } from './jobs/pretix/fetchIndividualOrder'
 
 import { betterAuthOptions } from './lib/auth/config'
@@ -182,6 +185,7 @@ export default buildConfig({
     knallbonbonWaitlist,
     membershipApplication,
     Feedback,
+    TannenbaumMeldung,
     Songs,
   ],
   globals: [
@@ -256,6 +260,8 @@ export default buildConfig({
       importPretixCustomersJob,
       importPretixOrdersJob,
       syncPretixStatusJob,
+      sendTannenbaumMeldungEmailsJob,
+      sendTannenbaumMeldungWhatsappJob,
       // fetchIndividualOrderJob,
     ],
     workflows: [],

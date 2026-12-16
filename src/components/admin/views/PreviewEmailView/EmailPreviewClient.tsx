@@ -14,6 +14,10 @@ import {
   confirmationEmailTemplate as contactConfirmation,
   adminNotificationEmailTemplate as contactAdmin,
 } from '@/app/(website)/kontakt/emailTemplate'
+import {
+  confirmationEmailTemplate as tannenbaumConfirmation,
+  adminNotificationEmailTemplate as tannenbaumAdmin,
+} from '@/app/(website)/tannenbaumaktion/melden/emailTemplate'
 
 type EmailTemplate = {
   name: string
@@ -114,6 +118,24 @@ const emailTemplates: EmailTemplate[] = [
       email: 'thomas.weber@example.com',
       phone: '+49 123 456789',
       message: 'Ich hätte eine Frage zur Mitgliedschaft.',
+    },
+  },
+  {
+    name: 'Tannenbaumaktion - Missed Tree Confirmation',
+    component: tannenbaumConfirmation,
+    sampleData: {
+      email: 'max.mustermann@example.com',
+      standort: { lat: 49.449242, lng: 8.6732428 },
+      message: 'Der Baum steht am Rand des Parkplatzes.',
+    },
+  },
+  {
+    name: 'Tannenbaumaktion - Missed Tree Admin Notification',
+    component: tannenbaumAdmin,
+    sampleData: {
+      email: 'max.mustermann@example.com',
+      standort: { lat: 49.449242, lng: 8.6732428 },
+      message: 'Der Baum steht am Rand des Parkplatzes.',
     },
   },
 ]
