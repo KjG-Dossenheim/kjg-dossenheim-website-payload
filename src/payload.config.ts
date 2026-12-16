@@ -271,6 +271,10 @@ export default buildConfig({
       }
 
       defaultJobsCollection.admin.hidden = false
+      defaultJobsCollection.access = {
+        ...defaultJobsCollection.access,
+        read: ({ req: { user } }) => !!user,
+      }
       return defaultJobsCollection
     },
     autoRun: [
