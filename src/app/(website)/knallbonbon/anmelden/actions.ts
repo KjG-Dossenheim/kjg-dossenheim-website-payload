@@ -88,7 +88,7 @@ export async function submitKnallbonbonRegistration(formData: unknown) {
     if (isWaitlist) {
       await payloadClient.create({
         collection: 'knallbonbonWaitlist',
-        overrideAccess: false,
+        overrideAccess: true, // captcha-validated public server action
         data: {
           // Event relationship
           event: formValues.event,
@@ -116,7 +116,7 @@ export async function submitKnallbonbonRegistration(formData: unknown) {
       // If NOT waitlisted, create directly in registration collection
       await payloadClient.create({
         collection: 'knallbonbonRegistration',
-        overrideAccess: false,
+        overrideAccess: true, // captcha-validated public server action
         data: {
           ...formValues,
         },
