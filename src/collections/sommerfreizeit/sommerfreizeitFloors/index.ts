@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 
 export const sommerfreizeitFloors: CollectionConfig = {
   slug: 'sommerfreizeitFloors',
@@ -11,6 +12,13 @@ export const sommerfreizeitFloors: CollectionConfig = {
   labels: {
     singular: 'Etage',
     plural: 'Etagen',
+  },
+  access: {
+    read: isStaff,
+    create: isStaff,
+    update: isStaff,
+    delete: isStaff,
+    readVersions: isStaff,
   },
   versions: {
     drafts: true,

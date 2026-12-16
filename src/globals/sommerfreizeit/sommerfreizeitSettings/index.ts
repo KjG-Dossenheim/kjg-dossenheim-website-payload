@@ -1,4 +1,5 @@
 import { GlobalConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 import { revalidatePath } from 'next/cache'
 
 import {
@@ -12,6 +13,7 @@ export const sommerfreizeitSettings: GlobalConfig = {
   slug: 'sommerfreizeitSettings',
   access: {
     read: () => true,
+    update: isStaff,
   },
   admin: {
     group: 'Sommerfreizeit',

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 import { syncChildDataBeforeChange } from './hooks/syncChildData'
 import { populateZimmerwunschChildRelation } from './hooks/populateZimmerwunschChildRelation'
 import { calculateAgeBeforeChange } from './hooks/calculateAge'
@@ -19,10 +20,21 @@ export const sommerfreizeitAnmeldung: CollectionConfig = {
     ],
   },
   access: {
-    create: ({ req: { user } }) => !!user && ['users', 'sommerfreizeitUsers'].includes(user.collection),
-    read: ({ req: { user } }) => !!user && ['users', 'sommerfreizeitUsers'].includes(user.collection),
-    update: ({ req: { user } }) => !!user && ['users', 'sommerfreizeitUsers'].includes(user.collection),
-    delete: ({ req: { user } }) => !!user && ['users'].includes(user.collection),
+    create: isStaff,
+    read: ({ req: { user } }) => {
+      if (!user) return false
+      if (user.collection === 'users') return true
+      if (user.collection === 'sommerfreizeitUsers') return { account: { equals: user.id } }
+      return false
+    },
+    update: ({ req: { user } }) => {
+      if (!user) return false
+      if (user.collection === 'users') return true
+      if (user.collection === 'sommerfreizeitUsers') return { account: { equals: user.id } }
+      return false
+    },
+    delete: isStaff,
+    readVersions: isStaff,
   },
   admin: {
     group: 'Sommerfreizeit',

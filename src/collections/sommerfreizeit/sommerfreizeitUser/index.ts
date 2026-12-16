@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { betterAuthStrategy } from '@delmaredigital/payload-better-auth'
+import { isStaff } from '@/utilities/access'
 
 export const sommerfreizeitUser: CollectionConfig = {
   slug: 'sommerfreizeitUsers',
@@ -14,6 +15,19 @@ export const sommerfreizeitUser: CollectionConfig = {
   },
   access: {
     create: () => true,
+    read: ({ req: { user } }) => {
+      if (!user) return false
+      if (user.collection === 'users') return true
+      if (user.collection === 'sommerfreizeitUsers') return { id: { equals: user.id } }
+      return false
+    },
+    update: ({ req: { user } }) => {
+      if (!user) return false
+      if (user.collection === 'users') return true
+      if (user.collection === 'sommerfreizeitUsers') return { id: { equals: user.id } }
+      return false
+    },
+    delete: isStaff,
   },
   admin: {
     useAsTitle: 'email',
@@ -57,6 +71,9 @@ export const sommerfreizeitUser: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
+      access: {
+        update: ({ req: { user } }) => user?.collection === 'users',
+      },
     },
     {
       name: 'name',

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 import { validateGenderHomogeneity } from './hooks/validateGenderHomogeneity'
 
 export const sommerfreizeitRooms: CollectionConfig = {
@@ -15,22 +16,11 @@ export const sommerfreizeitRooms: CollectionConfig = {
     plural: 'Zimmer',
   },
   access: {
-    read: ({ req: { user } }) => {
-      // Angemeldete Benutzer (Admin) sehen alle Zimmer inkl. Entwürfe.
-      // Nicht angemeldete Benutzer sehen nur publizierte Zimmer sowie
-      // Legacy-Zimmer ohne `_status`-Feld (vor Aktivierung der Versionen
-      // angelegt), damit diese nicht aus der API verschwinden.
-      if (user) return true
-      return {
-        or: [
-          { _status: { equals: 'published' } },
-          { _status: { exists: false } },
-        ],
-      }
-    },
-    create: ({ req: { user } }) => !!user && user.collection === 'users',
-    update: ({ req: { user } }) => !!user && user.collection === 'users',
-    delete: ({ req: { user } }) => !!user && user.collection === 'users',
+    read: isStaff,
+    create: isStaff,
+    update: isStaff,
+    delete: isStaff,
+    readVersions: isStaff,
   },
   hooks: {
     beforeChange: [validateGenderHomogeneity],

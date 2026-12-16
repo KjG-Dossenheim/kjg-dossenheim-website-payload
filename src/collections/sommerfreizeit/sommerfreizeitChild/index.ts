@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 import { syncAnmeldungenAfterChange } from './hooks/syncAnmeldungen'
 
 export const sommerfreizeitChild: CollectionConfig = {
@@ -8,11 +9,21 @@ export const sommerfreizeitChild: CollectionConfig = {
     plural: 'Kinder',
   },
   access: {
-    create: ({ req: { user } }) => !!user && ['users', 'sommerfreizeitUsers'].includes(user.collection),
-    read: ({ req: { user } }) => !!user && ['users', 'sommerfreizeitUsers'].includes(user.collection),
-    // update: ({ req: { user } }) => !!user && ['sommerfreizeitUsers'].includes(user.collection),
-    delete: ({ req: { user } }) => !!user && ['users'].includes(user.collection),
-    readVersions: ({ req: { user } }) => !!user && ['sommerfreizeitUsers'].includes(user.collection),
+    create: isStaff,
+    read: ({ req: { user } }) => {
+      if (!user) return false
+      if (user.collection === 'users') return true
+      if (user.collection === 'sommerfreizeitUsers') return { parent: { equals: user.id } }
+      return false
+    },
+    update: ({ req: { user } }) => {
+      if (!user) return false
+      if (user.collection === 'users') return true
+      if (user.collection === 'sommerfreizeitUsers') return { parent: { equals: user.id } }
+      return false
+    },
+    delete: isStaff,
+    readVersions: isStaff,
   },
   admin: {
     group: 'Sommerfreizeit',

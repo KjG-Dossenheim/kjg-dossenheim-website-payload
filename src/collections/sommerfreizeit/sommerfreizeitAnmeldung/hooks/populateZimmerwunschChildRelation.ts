@@ -4,6 +4,7 @@ export const populateZimmerwunschChildRelation: FieldHook = async ({
   value,
   req,
   context,
+  data,
 }) => {
   // Skip if no zimmerwunsch array or if context flag is set
   if (!value || context?.skipZimmerwunschSync) {
@@ -30,11 +31,19 @@ export const populateZimmerwunschChildRelation: FieldHook = async ({
           }
         }
 
+        // Only match registrations belonging to the same account to avoid cross-account leaks.
+        const account = (data as any)?.account || req.user?.id
+        const scopedWhere = account
+          ? { and: [where, { account: { equals: account } }] }
+          : where
+
         const { docs: children } = await req.payload.find({
           collection: 'sommerfreizeitAnmeldung',
-          where,
+          where: scopedWhere,
           limit: 1,
           depth: 0,
+          overrideAccess: false,
+          user: req.user,
         })
         // Set childRelation to matched child ID, or null if not found
         const childId = children && children.length > 0 ? children[0].id : null

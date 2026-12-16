@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 
 export const sommerfreizeitEvents: CollectionConfig = {
   slug: 'sommerfreizeitEvents',
@@ -10,6 +11,12 @@ export const sommerfreizeitEvents: CollectionConfig = {
   labels: {
     singular: 'Freizeit',
     plural: 'Freizeiten',
+  },
+  access: {
+    read: isStaff,
+    create: isStaff,
+    update: isStaff,
+    delete: isStaff,
   },
   fields: [
     {

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 
 export const sommerfreizeitFeedback: CollectionConfig = {
   slug: 'sommerfreizeitFeedback',
@@ -10,8 +11,10 @@ export const sommerfreizeitFeedback: CollectionConfig = {
     group: 'Sommerfreizeit',
   },
   access: {
-    create: ({ req: { user } }) => !!user && ['users', 'sommerfreizeitUsers'].includes(user.collection),
+    create: isStaff,
+    read: isStaff,
     update: () => false,
+    delete: isStaff,
   },
   fields: [
     {
