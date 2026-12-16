@@ -1,6 +1,7 @@
 'use server'
 
 import { getPayload } from 'payload'
+import { headers as getHeaders } from 'next/headers.js'
 import config from '@payload-config'
 import type {
   SommerfreizeitAnmeldung,
@@ -48,6 +49,16 @@ export async function fetchExportCsv(eventId: string): Promise<ExportResult> {
 
   const payload = await getPayload({ config })
 
+  // Admin-only server action: the page-level redirect does not protect the
+  // action endpoint, so verify the Payload admin session here. The session
+  // must belong to the admin `users` collection (not `sommerfreizeitUsers`).
+  const headers = await getHeaders()
+  const { user } = await payload.auth({ headers })
+
+  if (!user || user.collection !== 'users') {
+    return { success: false, error: 'Nicht autorisiert.' }
+  }
+
   let event: SommerfreizeitEvent
 
   try {
@@ -55,7 +66,8 @@ export async function fetchExportCsv(eventId: string): Promise<ExportResult> {
       collection: 'sommerfreizeitEvents',
       id: eventId,
       depth: 0,
-      overrideAccess: true,
+      overrideAccess: false,
+      user,
     })) as SommerfreizeitEvent
   } catch {
     return { success: false, error: 'Freizeit nicht gefunden.' }
@@ -72,7 +84,8 @@ export async function fetchExportCsv(eventId: string): Promise<ExportResult> {
     depth: 1, // populate account for PLZ/Ort
     limit: 0,
     pagination: false,
-    overrideAccess: true,
+    overrideAccess: false,
+    user,
   })
 
   const tnRows: ExportRow[] = anmeldungenResult.docs.map((doc) => {
@@ -116,7 +129,8 @@ export async function fetchExportCsv(eventId: string): Promise<ExportResult> {
       depth: 0,
       limit: 0,
       pagination: false,
-      overrideAccess: true,
+      overrideAccess: false,
+      user,
     })
 
     for (const memberDoc of teamResult.docs) {

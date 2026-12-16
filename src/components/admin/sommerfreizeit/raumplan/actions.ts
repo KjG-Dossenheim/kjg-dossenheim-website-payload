@@ -1,7 +1,6 @@
 'use server'
 
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getAdminContext } from '@/utilities/adminAuth'
 import { computeChildRoomAssignments, computeTeamerRoomAssignments } from '@/utilities/roomAssignment'
 import type {
   ChildAutoAssignPreview,
@@ -19,6 +18,12 @@ import type {
   TeamerOccupant,
   UnassignedChild,
 } from './types'
+
+async function requireAdminPayload() {
+  const ctx = await getAdminContext()
+  if (!ctx) throw new Error('Nicht autorisiert.')
+  return ctx.payload
+}
 
 function resolveId(value: string | { id: string } | undefined | null): string | null {
   if (!value) return null
@@ -45,7 +50,7 @@ function resolveAge(reg: any): number | null {
 }
 
 export async function fetchRoomPlanData(eventId: string): Promise<RoomPlanData> {
-  const payload = await getPayload({ config })
+  const payload = await requireAdminPayload()
 
   const [roomsResult, registrationsResult, eventResult] = await Promise.all([
     payload.find({
@@ -204,7 +209,7 @@ export async function fetchRoomPlanData(eventId: string): Promise<RoomPlanData> 
 export async function fetchRegistrationDetails(
   registrationId: string,
 ): Promise<RegistrationDetailsResult> {
-  const payload = await getPayload({ config })
+  const payload = await requireAdminPayload()
 
   try {
     const reg = (await payload.findByID({
@@ -283,7 +288,7 @@ export async function fetchRegistrationDetails(
 }
 
 export async function runChildAutoAssign(eventId: string): Promise<ChildAutoAssignPreview> {
-  const payload = await getPayload({ config })
+  const payload = await requireAdminPayload()
   const result = await computeChildRoomAssignments(eventId, payload)
   return {
     assignments: result.assignments,
@@ -295,7 +300,7 @@ export async function runChildAutoAssign(eventId: string): Promise<ChildAutoAssi
 }
 
 export async function runTeamerAutoAssign(eventId: string): Promise<TeamerAutoAssignPreview> {
-  const payload = await getPayload({ config })
+  const payload = await requireAdminPayload()
   const result = await computeTeamerRoomAssignments(eventId, payload)
   return {
     teamerAssignments: result.teamerAssignments,
@@ -308,7 +313,7 @@ export async function saveRoomAssignments(
   assignments: Record<string, string[]>,
   teamerAssignments?: Record<string, string[]>,
 ): Promise<{ success: boolean; error?: string }> {
-  const payload = await getPayload({ config })
+  const payload = await requireAdminPayload()
 
   try {
     // ---- validate: no cross-gender mixing ----
@@ -433,7 +438,7 @@ export async function moveRegistration(
   fromRoomId: string | null,
   toRoomId: string,
 ): Promise<{ success: boolean; error?: string }> {
-  const payload = await getPayload({ config })
+  const payload = await requireAdminPayload()
 
   try {
     // Remove from source room if applicable
@@ -488,7 +493,7 @@ export async function createRoom(
   eventId: string,
   data: RoomFormData,
 ): Promise<CreateRoomResult> {
-  const payload = await getPayload({ config })
+  const payload = await requireAdminPayload()
 
   try {
     await payload.create({
@@ -522,7 +527,7 @@ export async function updateRoom(
   roomId: string,
   data: Partial<RoomFormData>,
 ): Promise<CrudResult> {
-  const payload = await getPayload({ config })
+  const payload = await requireAdminPayload()
 
   try {
     const updateData: Record<string, unknown> = {}
@@ -552,7 +557,7 @@ export async function updateRoom(
 }
 
 export async function deleteRoom(roomId: string): Promise<CrudResult> {
-  const payload = await getPayload({ config })
+  const payload = await requireAdminPayload()
 
   try {
     await payload.delete({
@@ -573,7 +578,7 @@ export async function deleteRoom(roomId: string): Promise<CrudResult> {
 // ─── Floor CRUD ──────────────────────────────────────────────
 
 export async function fetchFloors(eventId: string): Promise<FloorInfo[]> {
-  const payload = await getPayload({ config })
+  const payload = await requireAdminPayload()
 
   try {
     const result = await payload.find({
@@ -600,7 +605,7 @@ export async function createFloor(
   eventId: string,
   data: FloorFormData,
 ): Promise<CreateFloorResult> {
-  const payload = await getPayload({ config })
+  const payload = await requireAdminPayload()
 
   try {
     const floor = await payload.create({
@@ -632,7 +637,7 @@ export async function updateFloor(
   floorId: string,
   data: Partial<FloorFormData>,
 ): Promise<CrudResult> {
-  const payload = await getPayload({ config })
+  const payload = await requireAdminPayload()
 
   try {
     const updateData: Record<string, unknown> = {}
@@ -655,7 +660,7 @@ export async function updateFloor(
 }
 
 export async function deleteFloor(floorId: string): Promise<CrudResult> {
-  const payload = await getPayload({ config })
+  const payload = await requireAdminPayload()
 
   try {
     // Unset the floor reference on all rooms assigned to this floor

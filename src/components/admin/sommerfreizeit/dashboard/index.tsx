@@ -141,7 +141,7 @@ export async function SommerfreizeitDashboardView({
     req: { user, payload },
   } = initPageResult
 
-  if (!user) {
+  if (!user || user.collection !== 'users') {
     redirect('/admin/login?redirect=/admin/sommerfreizeit')
   }
 
@@ -156,40 +156,54 @@ export async function SommerfreizeitDashboardView({
   ] = await Promise.all([
     payload.find({
       collection: 'sommerfreizeitEvents',
+      overrideAccess: false,
+      user,
       depth: 0,
       limit: 5,
       sort: 'startDate',
     }),
     payload.find({
       collection: 'sommerfreizeitAnmeldung',
+      overrideAccess: false,
+      user,
       depth: 1,
       limit: 5,
       sort: '-createdAt',
     }),
     payload.find({
       collection: 'sommerfreizeitChild',
+      overrideAccess: false,
+      user,
       depth: 0,
       limit: 1,
     }),
     payload.find({
       collection: 'sommerfreizeitUsers',
+      overrideAccess: false,
+      user,
       depth: 0,
       limit: 1,
     }),
     payload.find({
       collection: 'sommerfreizeitOrders',
+      overrideAccess: false,
+      user,
       depth: 0,
       limit: 5,
       sort: '-createdAt',
     }),
     payload.find({
       collection: 'sommerfreizeitFeedback',
+      overrideAccess: false,
+      user,
       depth: 0,
       limit: 5,
       sort: '-createdAt',
     }),
     payload.find({
       collection: 'sommerfreizeitRooms',
+      overrideAccess: false,
+      user,
       depth: 0,
       limit: 1,
     }),

@@ -19,7 +19,7 @@ export default async function RaumplanView({
     locale,
   } = initPageResult
 
-  if (!user) {
+  if (!user || user.collection !== 'users') {
     redirect('/admin/login?redirect=/admin/sommerfreizeit/raumplan')
   }
 

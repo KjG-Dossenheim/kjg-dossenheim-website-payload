@@ -19,7 +19,7 @@ export default async function SommerfreizeitExportView({
     locale,
   } = initPageResult
 
-  if (!user) {
+  if (!user || user.collection !== 'users') {
     redirect('/admin/login?redirect=/admin/sommerfreizeit/export')
   }
 

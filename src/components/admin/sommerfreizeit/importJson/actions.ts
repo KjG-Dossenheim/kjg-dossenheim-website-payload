@@ -1,7 +1,6 @@
 'use server'
 
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getAdminContext } from '@/utilities/adminAuth'
 import {
   importJsonSchema,
 } from '@/utilities/validation/sommerfreizeit'
@@ -51,6 +50,20 @@ function mergeStringArray(
 // ---------------------------------------------------------------------------
 
 export async function importCheckFormJson(jsonString: string): Promise<ImportResult> {
+  const admin = await getAdminContext()
+  if (!admin) {
+    return {
+      success: false,
+      message: 'Nicht autorisiert.',
+      childrenCreated: 0,
+      childrenUpdated: 0,
+      anmeldungenCreated: 0,
+      anmeldungenUpdated: 0,
+      contactUpdated: false,
+      errors: [],
+    }
+  }
+  const { payload } = admin
   const errors: string[] = []
 
   // --- Parse ---
@@ -83,8 +96,6 @@ export async function importCheckFormJson(jsonString: string): Promise<ImportRes
       errors: ['JSON.parse fehlgeschlagen'],
     }
   }
-
-  const payload = await getPayload({ config })
 
   // --- Resolve order & user context ---
   let userId: string

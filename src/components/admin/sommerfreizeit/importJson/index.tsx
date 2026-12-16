@@ -14,7 +14,7 @@ export async function ImportJsonView({
     req: { user },
   } = initPageResult
 
-  if (!user) {
+  if (!user || user.collection !== 'users') {
     redirect('/admin/login?redirect=/admin/sommerfreizeit/import-json')
   }
 
