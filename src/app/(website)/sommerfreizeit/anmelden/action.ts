@@ -307,11 +307,17 @@ export async function lookupOrderAndStartFlowAction(input: { orderCode: string }
     const headers = await getHeaders()
     const payload = await getPayload({ config })
     const sessionUser = await getSommerfreizeitSessionUser(payload, headers)
+    if (!sessionUser) {
+      return {
+        success: false,
+        message: 'Bitte melde dich zuerst an.',
+      }
+    }
 
     const flow = await resolveOrderFlowFromPretix(parsedInput.data.orderCode)
 
-    // If user is logged in, verify they own this order
-    if (sessionUser && normalizeSommerfreizeitEmail(sessionUser.email) !== normalizeSommerfreizeitEmail(flow.email)) {
+    // Verify the logged in user owns this order
+    if (normalizeSommerfreizeitEmail(sessionUser.email) !== normalizeSommerfreizeitEmail(flow.email)) {
       return {
         success: false,
         message: 'Das eingeloggte Konto passt nicht zur Bestellung.',
@@ -395,38 +401,102 @@ export async function getOrderFlowView(input: { orderCode: string }): Promise<Or
     return null
   }
 
-  let flow: ResolvedOrderFlow
-
   try {
-    flow = await resolveOrderFlowFromPretix(parsedInput.data.orderCode)
+    const headers = await getHeaders()
+    const payload = await getPayload({ config })
+    const sessionUser = await getSommerfreizeitSessionUser(payload, headers)
+    if (!sessionUser) {
+      return null
+    }
+
+    const flow = await resolveOrderFlowFromPretix(parsedInput.data.orderCode)
+    if (normalizeSommerfreizeitEmail(sessionUser.email) !== normalizeSommerfreizeitEmail(flow.email)) {
+      return null
+    }
+
+    return {
+      orderCode: flow.orderCode,
+      email: flow.email,
+      phone: flow.phone,
+      address: flow.address,
+      postalCode: flow.postalCode,
+      city: flow.city,
+      positionCount: flow.positions.length,
+      pretixEvent: flow.pretixEvent,
+      pretixEventId: flow.pretixEventId,
+      pretixOrderID: flow.pretixOrderID,
+      pretixSecret: '',
+      invoiceFirstName: flow.invoiceFirstName,
+      invoiceLastName: flow.invoiceLastName,
+      positions: flow.positions.map((position) => ({
+        firstName: position.firstName,
+        lastName: position.lastName,
+        pretixSecret: '',
+        pretixOrderID: position.pretixOrderID,
+        positionId: position.positionId,
+        orderPosition: position.orderPosition,
+      })),
+    }
   } catch (error) {
-    console.error('Failed to resolve order flow in getOrderFlowView', { error: error, orderCode: parsedInput.data.orderCode })
+    console.error('Failed to load order flow view', {
+      error: error,
+      orderCode: parsedInput.data.orderCode,
+    })
+
     return null
   }
+}
 
-  return {
-    orderCode: flow.orderCode,
+
+function verifyOwnership(sessionUser: { email?: string | null } | null, flowEmail: string) {
+  if (!sessionUser?.email) return false
+  return normalizeSommerfreizeitEmail(sessionUser.email) === normalizeSommerfreizeitEmail(flowEmail)
+}
+
+async function ensureUserAccount(payload: Payload, flow: ResolvedOrderFlow) {
+  const existingUser = await findSommerfreizeitUserByEmail(payload, flow.email)
+  if (existingUser) return existingUser
+
+  const accountResult = await ensureSommerfreizeitUser(payload, {
     email: flow.email,
-    phone: flow.phone,
-    address: flow.address,
-    postalCode: flow.postalCode,
-    city: flow.city,
-    pretixEvent: flow.pretixEvent,
-    pretixEventId: flow.pretixEventId,
-    pretixOrderID: flow.pretixOrderID,
-    pretixSecret: flow.pretixSecret,
-    positionCount: flow.positions.length,
-    invoiceFirstName: flow.invoiceFirstName,
-    invoiceLastName: flow.invoiceLastName,
-    positions: flow.positions.map((position) => ({
-      firstName: position.firstName,
-      lastName: position.lastName,
-      pretixOrderID: position.pretixOrderID,
-      pretixSecret: position.pretixSecret,
-      positionId: position.positionId,
-      orderPosition: position.orderPosition,
-    })),
-  }
+    firstName: flow.invoiceFirstName || flow.positions[0]?.firstName || '',
+    lastName: flow.invoiceLastName || flow.positions[0]?.lastName || '',
+  })
+
+  return accountResult.user
+}
+
+async function updateUserContactInfo(payload: Payload, userId: string, data: { phone?: string; address?: string; postalCode?: string; city?: string }) {
+  await payload.update({
+    collection: 'sommerfreizeitUsers',
+    id: userId,
+    data: {
+      phone: data.phone,
+      address: data.address,
+      postalCode: data.postalCode,
+      city: data.city,
+    },
+    overrideAccess: true, // verified session owns the order
+    depth: 0,
+  })
+}
+
+async function hasExistingRegistration(payload: Payload, orderCode: string, positionId: string) {
+  const existingRegistrationResult = await payload.find({
+    collection: 'sommerfreizeitAnmeldung',
+    where: {
+      and: [
+        { pretixOrderCode: { equals: orderCode } },
+        { pretixPositionID: { equals: positionId } },
+      ],
+    },
+    limit: 1,
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+  })
+
+  return !!existingRegistrationResult.docs[0]
 }
 
 async function createChildAndRegistration(
@@ -442,9 +512,7 @@ async function createChildAndRegistration(
     token: string
   },
 ) {
-  // Try to find an existing child for this parent with the same name and birthdate
   async function findExistingChild(payload: Payload, parentId: string, firstName?: string, lastName?: string) {
-
     const result = await payload.find({
       collection: 'sommerfreizeitChild',
       where: {
@@ -468,7 +536,6 @@ async function createChildAndRegistration(
   if (childRecord) {
     payload.logger.info(`Bestehendes Kind wiederverwendet: ${childRecord.firstName} ${childRecord.lastName} (id=${childRecord.id}).`)
 
-    // Optionally update missing fields on the existing child
     const updateData: any = {}
     if (!childRecord.gender && childInput.gender) updateData.gender = childInput.gender
     if (!childRecord.dateOfBirth && childInput.dateOfBirth) updateData.dateOfBirth = childInput.dateOfBirth
@@ -478,7 +545,7 @@ async function createChildAndRegistration(
         collection: 'sommerfreizeitChild',
         id: childRecord.id,
         data: updateData,
-        overrideAccess: true, // System-level Pretix import flow
+        overrideAccess: true,
         depth: 0,
       })
     }
@@ -494,7 +561,7 @@ async function createChildAndRegistration(
         _status: 'published',
       },
       draft: false,
-      overrideAccess: true, // System-level Pretix import flow
+      overrideAccess: true,
       depth: 0,
     })
 
@@ -538,7 +605,7 @@ async function createChildAndRegistration(
       bildrechteAkzeptiert: childInput.bildrechteAkzeptiert,
     },
     draft: false,
-    overrideAccess: true, // System-level Pretix import flow
+    overrideAccess: true,
     depth: 0,
   })
 
@@ -556,66 +623,6 @@ async function createChildAndRegistration(
     payload.logger.info(`impfpass synced to Pretix for position ${childInput.positionId}`)
   }
 }
-
-function verifyOwnership(sessionUser: any, flowEmail: string) {
-  if (!sessionUser) return true
-  return normalizeSommerfreizeitEmail(sessionUser.email) === normalizeSommerfreizeitEmail(flowEmail)
-}
-
-async function ensureUserAccount(payload: Payload, flow: ResolvedOrderFlow) {
-  const existingUser = await findSommerfreizeitUserByEmail(payload, flow.email)
-  if (existingUser) return existingUser
-
-  const accountResult = await ensureSommerfreizeitUser(payload, {
-    email: flow.email,
-    firstName: flow.invoiceFirstName || flow.positions[0]?.firstName || '',
-    lastName: flow.invoiceLastName || flow.positions[0]?.lastName || '',
-  })
-
-  return accountResult.user
-}
-
-async function updateUserContactInfo(payload: Payload, userId: string, data: { phone?: string; address?: string; postalCode?: string; city?: string }) {
-  await payload.update({
-    collection: 'sommerfreizeitUsers',
-    id: userId,
-    data: {
-      phone: data.phone,
-      address: data.address,
-      postalCode: data.postalCode,
-      city: data.city,
-    },
-    overrideAccess: true, // System-level Pretix import flow
-    depth: 0,
-  })
-}
-
-async function hasExistingRegistration(payload: Payload, orderCode: string, positionId: string) {
-  const existingRegistrationResult = await payload.find({
-    collection: 'sommerfreizeitAnmeldung',
-    where: {
-      and: [
-        {
-          pretixOrderCode: {
-            equals: orderCode,
-          },
-        },
-        {
-          pretixPositionID: {
-            equals: positionId,
-          },
-        },
-      ],
-    },
-    limit: 1,
-    depth: 0,
-    pagination: false,
-    overrideAccess: true,
-  })
-
-  return !!existingRegistrationResult.docs[0]
-}
-
 export async function completeOrderCheckAction(input: z.infer<typeof completeOrderSchema>): Promise<CompleteOrderResult> {
   const parsedInput = completeOrderSchema.safeParse(input)
 
@@ -642,6 +649,12 @@ export async function completeOrderCheckAction(input: z.infer<typeof completeOrd
     const headers = await getHeaders()
     const payload = await getPayload({ config })
     const sessionUser = await getSommerfreizeitSessionUser(payload, headers)
+    if (!sessionUser) {
+      return {
+        success: false,
+        message: 'Bitte melde dich zuerst an.',
+      }
+    }
 
     let flow: ResolvedOrderFlow
 
@@ -660,7 +673,7 @@ export async function completeOrderCheckAction(input: z.infer<typeof completeOrd
       }
     }
 
-    // If user is logged in, verify they own this order
+    // Verify the logged in user owns this order
     if (!verifyOwnership(sessionUser, flow.email)) {
       return {
         success: false,
@@ -668,7 +681,7 @@ export async function completeOrderCheckAction(input: z.infer<typeof completeOrd
       }
     }
 
-    const user = sessionUser || (await ensureUserAccount(payload, flow))
+    const user = sessionUser
 
     if (!user) {
       return {
@@ -687,17 +700,17 @@ export async function completeOrderCheckAction(input: z.infer<typeof completeOrd
       }
     }
 
-    /* const allowedPositionIds = new Set(flow.positions.map((position) => position.id))
+    const allowedPositionIds = new Set(flow.positions.map((position) => position.positionId))
     const submittedPositionIds = parsedInput.data.children.map((child) => child.positionId)
     const uniquePositionIds = new Set(submittedPositionIds)
- 
+
     if (uniquePositionIds.size !== submittedPositionIds.length) {
       return {
         success: false,
         message: 'Jede Position darf nur einmal angegeben werden.',
       }
     }
- 
+
     for (const positionId of submittedPositionIds) {
       if (!allowedPositionIds.has(positionId)) {
         return {
@@ -705,7 +718,7 @@ export async function completeOrderCheckAction(input: z.infer<typeof completeOrd
           message: 'Eine Position aus deiner Eingabe ist ungültig.',
         }
       }
-    } */
+    }
 
     const eventResult = await payload.find({
       collection: 'sommerfreizeitEvents',
