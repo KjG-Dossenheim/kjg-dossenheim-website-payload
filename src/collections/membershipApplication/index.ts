@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 
 import { confirmationEmailTemplate, adminNotificationEmailTemplate } from './email';
 import { render } from '@react-email/render';
@@ -6,8 +7,10 @@ import { render } from '@react-email/render';
 export const membershipApplication: CollectionConfig = {
   slug: 'membershipApplication',
   access: {
-    // payload-doctor-disable-next-line open-access-function — public membership form; captcha-validated in server action
-    create: () => true,
+    create: isStaff,
+    read: isStaff,
+    update: isStaff,
+    delete: isStaff,
   },
   labels: {
     singular: 'Antrag',

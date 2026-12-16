@@ -20,7 +20,7 @@ export async function createMembershipApplication(data: Omit<MembershipApplicati
     // Get Payload instance
     const payload = await getPayload({ config })
 
-    // Create the membership application using Payload SDK
+    // Create the membership application using Payload SDK (force safe status)
     const result = await payload.create({
       collection: 'membershipApplication',
       data: {
@@ -32,11 +32,11 @@ export async function createMembershipApplication(data: Omit<MembershipApplicati
         postalCode: data.postalCode,
         email: data.email,
         phone: data.phone,
-        status: data.status,
+        status: 'new',
         notes: data.notes,
         consentToDataProcessing: data.consentToDataProcessing,
       },
-      overrideAccess: false,
+      overrideAccess: true, // captcha-validated public server action
     })
 
     if (result.id) {
