@@ -1,29 +1,36 @@
 {
-  "version": 1,
   "skills": {
     "fallow": {
-      "source": "fallow-rs/fallow-skills",
-      "sourceType": "github",
+      "computedHash": "4446ef48f10cadb414545431e4464e06b84e38687f322747ec49c4c12b820e0e",
       "skillPath": "fallow/skills/fallow/SKILL.md",
-      "computedHash": "a10e0b0cc6c02333650c2604c5b75151ed0c6866d8fa2e0290ea2ccd9559e15b"
+      "source": "fallow-rs/fallow-skills",
+      "sourceType": "github"
+    },
+    "mapcn": {
+      "commit": "7b917e7c0cfca4adc38281a52162ec080e462172",
+      "computedHash": "25e010f941f022c9504ea0b3d648257c5d19ce2c395fba29c5815f193f799125",
+      "skillPath": "skills/mapcn/SKILL.md",
+      "source": "AnmolSaini16/mapcn",
+      "sourceType": "github"
     },
     "payload": {
-      "source": "payloadcms/skills",
-      "sourceType": "github",
+      "computedHash": "f67e1ea36ba5b1bf2d1743801f3b0e55af145bd1f3aebb671c71c8add3a1400e",
       "skillPath": "skills/payload/SKILL.md",
-      "computedHash": "4abfcc828ca2cc0d9142b2fee2456f257f73dd7a37bd1cce2d354231b08b8767"
+      "source": "payloadcms/skills",
+      "sourceType": "github"
     },
     "payload-doctor": {
-      "source": "metakraft/payload-doctor",
-      "sourceType": "github",
+      "computedHash": "69b74687e8dcdfd48e4f505671870e41d2686565035833b81fdc229374065cbd",
       "skillPath": "SKILL.md",
-      "computedHash": "517e0952a32a5ce91252228422bf40ef11de47a92f9416fe6bab63b915ae447e"
+      "source": "metakraft/payload-doctor",
+      "sourceType": "github"
     },
     "shadcn": {
-      "source": "shadcn/ui",
-      "sourceType": "github",
+      "computedHash": "e5cffbeea5a955e9fed01abf759c0f2b020ec6095b60924ba7b7ccf60165cc43",
       "skillPath": "skills/shadcn/SKILL.md",
-      "computedHash": "c1a68ee06a668aced9ab2b5fbdea5f989864123794eb2e056b339a072dbb7f10"
+      "source": "shadcn/ui",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
