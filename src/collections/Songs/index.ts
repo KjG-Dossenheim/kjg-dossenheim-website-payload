@@ -1,11 +1,18 @@
 import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
+import { isStaff } from '@/utilities/access'
 
 export const Songs: CollectionConfig = {
   slug: 'songs',
   labels: {
     singular: 'Lied',
     plural: 'Lieder',
+  },
+  access: {
+    read: () => true,
+    create: isStaff,
+    update: isStaff,
+    delete: isStaff,
   },
 
   admin: {

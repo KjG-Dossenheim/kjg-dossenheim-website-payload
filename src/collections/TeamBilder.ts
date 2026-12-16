@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 
 export const TeamBilder: CollectionConfig = {
   slug: 'teambilder',
@@ -11,6 +12,9 @@ export const TeamBilder: CollectionConfig = {
   },
   access: {
     read: () => true,
+    create: isStaff,
+    update: isStaff,
+    delete: isStaff,
   },
   fields: [
     {

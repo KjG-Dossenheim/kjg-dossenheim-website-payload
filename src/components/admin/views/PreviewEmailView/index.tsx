@@ -14,7 +14,7 @@ export async function PreviewEmailView({
     req: { user },
   } = initPageResult
 
-  if (!user) {
+  if (!user || user.collection !== 'users') {
     redirect('/admin/login?redirect=/admin/email-preview')
   }
 

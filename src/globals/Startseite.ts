@@ -1,3 +1,4 @@
+import { isStaff } from '@/utilities/access'
 
 import { GlobalConfig } from "payload";
 
@@ -10,6 +11,10 @@ import {
 
 export const Startseite: GlobalConfig = {
   slug: "startseite",
+  access: {
+    read: () => true,
+    update: isStaff,
+  },
   admin: {
     group: 'Einstellungen',
   },

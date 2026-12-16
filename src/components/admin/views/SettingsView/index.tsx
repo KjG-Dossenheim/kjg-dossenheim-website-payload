@@ -13,7 +13,7 @@ export async function SettingsView({ initPageResult, params, searchParams }: Adm
     req: { user, payload },
   } = initPageResult
 
-  if (!user) {
+  if (!user || user.collection !== 'users') {
     redirect('/admin/login?redirect=/admin/knallbonbon')
   }
 

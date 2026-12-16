@@ -1,10 +1,17 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 
 export const Team: CollectionConfig = {
   slug: 'team',
   labels: {
     singular: 'Mitglied',
     plural: 'Mitglieder',
+  },
+  access: {
+    read: isStaff,
+    create: isStaff,
+    update: isStaff,
+    delete: isStaff,
   },
   defaultSort: 'firstName',
   admin: {

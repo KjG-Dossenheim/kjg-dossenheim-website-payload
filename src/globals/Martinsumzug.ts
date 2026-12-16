@@ -1,3 +1,4 @@
+import { isStaff } from '@/utilities/access'
 
 import { GlobalConfig } from "payload";
 
@@ -11,6 +12,10 @@ import { revalidatePath } from "next/cache";
 
 export const Martinsumzug: GlobalConfig = {
   slug: "martinsumzug",
+  access: {
+    read: () => true,
+    update: isStaff,
+  },
   admin: {
     group: 'Aktionen',
   },

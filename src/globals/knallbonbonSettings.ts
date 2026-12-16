@@ -1,7 +1,12 @@
 import type { GlobalConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 
 export const knallbonbonSettings: GlobalConfig = {
   slug: 'knallbonbonSettings',
+  access: {
+    read: () => true,
+    update: isStaff,
+  },
   label: 'Einstellungen',
   admin: {
     group: 'Knallbonbon',

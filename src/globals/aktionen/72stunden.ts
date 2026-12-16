@@ -1,8 +1,13 @@
 
 import { GlobalConfig } from "payload";
+import { isStaff } from '@/utilities/access'
 
 export const aktion72Stunden: GlobalConfig = {
   slug: "72stunden",
+  access: {
+    read: () => true,
+    update: isStaff,
+  },
   label: "72 Stunden",
   admin: {
     group: 'Aktionen',

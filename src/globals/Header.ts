@@ -1,7 +1,12 @@
-import { GlobalConfig } from "payload";
+import type { GlobalConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 
 export const Header: GlobalConfig = {
   slug: "header",
+  access: {
+    read: () => true,
+    update: isStaff,
+  },
   admin: {
     group: 'Einstellungen',
   },

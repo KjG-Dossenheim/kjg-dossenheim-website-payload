@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -12,6 +13,12 @@ export const Users: CollectionConfig = {
   },
   auth: {
     useAPIKey: true,
+  },
+  access: {
+    create: isStaff,
+    read: isStaff,
+    update: isStaff,
+    delete: isStaff,
   },
   fields: [
     {

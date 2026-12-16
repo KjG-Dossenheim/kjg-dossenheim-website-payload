@@ -1,8 +1,13 @@
+import { isStaff } from '@/utilities/access'
 
 import { GlobalConfig } from "payload";
 
 export const About: GlobalConfig = {
   slug: "about",
+  access: {
+    read: () => true,
+    update: isStaff,
+  },
   label: "Über uns",
   admin: {
     group: 'Einstellungen',

@@ -273,7 +273,10 @@ export default buildConfig({
       defaultJobsCollection.admin.hidden = false
       defaultJobsCollection.access = {
         ...defaultJobsCollection.access,
-        read: ({ req: { user } }) => !!user,
+        read: ({ req: { user } }) => !!user && user.collection === 'users',
+        create: ({ req: { user } }) => !!user && user.collection === 'users',
+        update: ({ req: { user } }) => !!user && user.collection === 'users',
+        delete: ({ req: { user } }) => !!user && user.collection === 'users',
       }
       return defaultJobsCollection
     },
@@ -318,6 +321,20 @@ export default buildConfig({
           singular: 'Formular',
           plural: 'Formulare',
         },
+        access: {
+          read: ({ req: { user } }) => !!user && user.collection === 'users',
+          create: ({ req: { user } }) => !!user && user.collection === 'users',
+          update: ({ req: { user } }) => !!user && user.collection === 'users',
+          delete: ({ req: { user } }) => !!user && user.collection === 'users',
+        },
+      },
+      formSubmissionOverrides: {
+        access: {
+          read: ({ req: { user } }) => !!user && user.collection === 'users',
+          create: () => true,
+          update: ({ req: { user } }) => !!user && user.collection === 'users',
+          delete: ({ req: { user } }) => !!user && user.collection === 'users',
+        },
       },
     }),
     s3Storage({
@@ -342,6 +359,23 @@ export default buildConfig({
       betterAuthOptions,
       skipCollections: ['user'],
       firstUserAdmin: false,
+    }),
+    // Restrict plugin-generated collections that otherwise default to any authenticated user.
+    (incomingConfig) => ({
+      ...incomingConfig,
+      collections: (incomingConfig.collections || []).map((collection) => {
+        if (!['exports', 'imports'].includes(collection.slug)) return collection
+        return {
+          ...collection,
+          access: {
+            ...(collection.access || {}),
+            read: ({ req: { user } }: any) => !!user && user.collection === 'users',
+            create: ({ req: { user } }: any) => !!user && user.collection === 'users',
+            update: ({ req: { user } }: any) => !!user && user.collection === 'users',
+            delete: ({ req: { user } }: any) => !!user && user.collection === 'users',
+          },
+        }
+      }),
     }),
     createBetterAuthPlugin({
       createAuth: (payload) =>

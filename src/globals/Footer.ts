@@ -1,9 +1,14 @@
+import { isStaff } from '@/utilities/access'
 
 import { GlobalConfig } from "payload";
 import { revalidatePath } from "next/cache";
 
 export const Footer: GlobalConfig = {
-  slug: "footer",
+  slug: 'footer',
+  access: {
+    read: () => true,
+    update: isStaff,
+  },
   admin: {
     group: 'Einstellungen',
   },
