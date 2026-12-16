@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 
 export const TannenbaumMeldung: CollectionConfig = {
   slug: 'tannenbaumMeldung',
@@ -12,11 +13,10 @@ export const TannenbaumMeldung: CollectionConfig = {
     useAsTitle: 'email',
   },
   access: {
-    // payload-doctor-disable-next-line open-access-function — public missed-tree report form; captcha-validated in server action
-    create: () => true,
-    read: ({ req: { user } }) => !!user,
-    update: ({ req: { user } }) => !!user,
-    delete: ({ req: { user } }) => !!user,
+    create: isStaff,
+    read: isStaff,
+    update: isStaff,
+    delete: isStaff,
   },
   fields: [
     {

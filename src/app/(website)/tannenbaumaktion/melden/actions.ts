@@ -48,7 +48,7 @@ export async function submitTannenbaumMeldung(formData: unknown): Promise<Submit
 
     await payloadClient.create({
       collection: 'tannenbaumMeldung',
-      overrideAccess: false,
+      overrideAccess: true, // captcha-validated public server action
       data: {
         email: formValues.email,
         // Stored as `[latitude, longitude]`, matching `vekaufsort.location`.
