@@ -14,7 +14,7 @@ export async function KnallbonbonChildrenView({
   } = initPageResult
 
   // Authentication check
-  if (!user) {
+  if (!user || user.collection !== 'users') {
     redirect('/admin/login?redirect=/admin/collections/knallbonbonRegistration/children')
   }
 
@@ -45,11 +45,13 @@ export async function KnallbonbonChildrenView({
     )
   }
 
-  // Fetch registrations for specific event
+  // Fetch registrations for specific event (staff-only view)
   const registrations = await payload.find({
     collection: 'knallbonbonRegistration',
     limit: 1000,
     depth: 1,
+    overrideAccess: false,
+    user,
     where: {
       event: {
         equals: eventId,
@@ -62,6 +64,8 @@ export async function KnallbonbonChildrenView({
     collection: 'knallbonbonEvents',
     limit: 100,
     depth: 0,
+    overrideAccess: false,
+    user,
     where: {
       id: {
         equals: eventId,

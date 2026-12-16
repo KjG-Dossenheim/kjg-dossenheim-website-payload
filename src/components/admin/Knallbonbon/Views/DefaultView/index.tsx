@@ -8,7 +8,7 @@ import { KnallbonbonRegistrationStats } from '@/components/admin/beforeList/Knal
 export async function KnallbonbonView(props: ListViewServerProps) {
   const { user, payload } = props
 
-  if (!user) {
+  if (!user || user.collection !== 'users') {
     redirect('/admin/login?redirect=/admin/knallbonbon')
   }
 

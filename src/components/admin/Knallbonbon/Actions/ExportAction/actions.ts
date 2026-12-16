@@ -1,7 +1,6 @@
 'use server'
 
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getAdminContext } from '@/utilities/adminAuth'
 import type { Registration, ExportResult, EventsResult } from './schema'
 
 /**
@@ -12,8 +11,11 @@ import type { Registration, ExportResult, EventsResult } from './schema'
 export async function fetchRegistrationsForExport(
   eventId?: string,
 ): Promise<ExportResult> {
+  const admin = await getAdminContext()
+  if (!admin) return { success: false, error: 'Nicht autorisiert.' }
+  const { payload, user } = admin
+
   try {
-    const payload = await getPayload({ config })
 
     // Build query conditions
     const where: {
@@ -35,6 +37,8 @@ export async function fetchRegistrationsForExport(
       limit: 10000,
       where,
       sort: '-createdAt',
+      overrideAccess: false,
+      user,
     })
 
     return {
@@ -55,13 +59,17 @@ export async function fetchRegistrationsForExport(
  * @returns Promise with events data or error
  */
 export async function fetchKnallbonbonEvents(): Promise<EventsResult> {
-  try {
-    const payload = await getPayload({ config })
+  const admin = await getAdminContext()
+  if (!admin) return { success: false, error: 'Nicht autorisiert.' }
+  const { payload, user } = admin
 
+  try {
     const result = await payload.find({
       collection: 'knallbonbonEvents',
       limit: 1000,
       sort: '-date',
+      overrideAccess: false,
+      user,
     })
 
     return {

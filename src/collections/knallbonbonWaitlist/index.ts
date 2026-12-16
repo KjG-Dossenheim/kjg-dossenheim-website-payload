@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 
 import { recalculateQueuePositionsAfterChange, recalculateQueuePositionsAfterDelete } from './hooks/recalculateQueuePositions'
 
@@ -15,11 +16,10 @@ export const knallbonbonWaitlist: CollectionConfig = {
     hidden: true, // Hide from main admin sidebar
   },
   access: {
-    // payload-doctor-disable-next-line open-access-function — public form creates waitlist entries; business logic validates in server action
-    create: () => true,
-    read: ({ req: { user } }) => !!user,
-    update: ({ req: { user } }) => !!user,
-    delete: ({ req: { user } }) => !!user,
+    create: isStaff,
+    read: isStaff,
+    update: isStaff,
+    delete: isStaff,
   },
   hooks: {
     afterChange: [recalculateQueuePositionsAfterChange],

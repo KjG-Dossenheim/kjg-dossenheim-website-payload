@@ -4,13 +4,13 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { render } from '@react-email/render'
 import { emailTemplate } from '@/collections/knallbonbonRegistration/beforeDocumentControls/SendMail/emailTemplate'
+import { getAdminContext } from '@/utilities/adminAuth'
 
 type SendEmailResult = {
   success: boolean
   sentCount?: number
   failedCount?: number
   error?: string
-  emails?: string[]
 }
 
 export async function sendEmailToAllEventRegistrations(
@@ -18,8 +18,13 @@ export async function sendEmailToAllEventRegistrations(
   subject: string,
   message: string,
 ): Promise<SendEmailResult> {
+  const admin = await getAdminContext()
+  if (!admin) {
+    return { success: false, error: 'Nicht autorisiert.' }
+  }
+
   try {
-    const payload = await getPayload({ config })
+    const payload = admin.payload
 
     // Fetch all registrations for this event
     const registrations = await payload.find({
@@ -75,7 +80,6 @@ export async function sendEmailToAllEventRegistrations(
       success: true,
       sentCount: sentEmails.length,
       failedCount: failedEmails.length,
-      emails: sentEmails,
     }
   } catch (error) {
     console.error('Error sending emails:', error)

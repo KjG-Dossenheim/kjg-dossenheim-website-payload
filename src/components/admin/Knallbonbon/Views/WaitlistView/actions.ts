@@ -1,7 +1,6 @@
 'use server'
 
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getAdminContext } from '@/utilities/adminAuth'
 import { createHash } from 'crypto'
 import { render } from '@react-email/render'
 import {
@@ -28,8 +27,11 @@ export async function moveWaitlistToRegistration(waitlistEntryId: string): Promi
   success: boolean
   error?: string
 }> {
+  const admin = await getAdminContext()
+  if (!admin) return { success: false, error: 'Nicht autorisiert.' }
+  const { payload } = admin
+
   try {
-    const payload = await getPayload({ config })
 
     // Fetch the waitlist entry
     const entry = await payload.findByID({
@@ -117,8 +119,11 @@ export async function promoteWaitlistEntry(waitlistEntryId: string): Promise<{
   success: boolean
   error?: string
 }> {
+  const admin = await getAdminContext()
+  if (!admin) return { success: false, error: 'Nicht autorisiert.' }
+  const { payload } = admin
+
   try {
-    const payload = await getPayload({ config })
 
     // Fetch the waitlist entry
     const entry = await payload.findByID({

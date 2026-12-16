@@ -9,13 +9,15 @@ export async function WaitlistView({ initPageResult, params, searchParams }: Adm
   } = initPageResult
 
   // Authentication check
-  if (!user) {
+  if (!user || user.collection !== 'users') {
     redirect('/admin/login?redirect=/admin/knallbonbon/waitlist')
   }
 
   const registrations = await payload.find({
     collection: 'knallbonbonWaitlist',
     depth: 1,
+    overrideAccess: false,
+    user,
     where: {
       and: [
         ...(searchParams?.event
@@ -33,6 +35,8 @@ export async function WaitlistView({ initPageResult, params, searchParams }: Adm
 
   const events = await payload.find({
     collection: 'knallbonbonEvents',
+    overrideAccess: false,
+    user,
   })
 
   return (

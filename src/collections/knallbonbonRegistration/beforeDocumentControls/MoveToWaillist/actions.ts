@@ -1,7 +1,6 @@
 'use server'
 
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getAdminContext } from '@/utilities/adminAuth'
 
 type MoveToWaitlistResult = {
   success: boolean
@@ -12,8 +11,11 @@ type MoveToWaitlistResult = {
 export async function moveRegistrationToWaitlist(
   registrationId: string,
 ): Promise<MoveToWaitlistResult> {
+  const admin = await getAdminContext()
+  if (!admin) return { success: false, error: 'Nicht autorisiert.' }
+  const { payload } = admin
+
   try {
-    const payload = await getPayload({ config })
 
     // Fetch the registration document
     const registration = await payload.findByID({

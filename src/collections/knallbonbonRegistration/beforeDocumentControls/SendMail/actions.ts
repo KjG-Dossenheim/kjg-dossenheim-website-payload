@@ -1,9 +1,8 @@
 'use server'
 
-import { getPayload } from 'payload'
-import config from '@payload-config'
 import { render } from '@react-email/render'
 import { emailTemplate } from './emailTemplate'
+import { getAdminContext } from '@/utilities/adminAuth'
 
 type SendEmailResult = {
   success: boolean
@@ -16,8 +15,13 @@ export async function sendEmailToRegistration(
   subject: string,
   message: string,
 ): Promise<SendEmailResult> {
+  const admin = await getAdminContext()
+  if (!admin) {
+    return { success: false, error: 'Nicht autorisiert.' }
+  }
+
   try {
-    const payload = await getPayload({ config })
+    const payload = admin.payload
 
     // Fetch the registration document
     const registration = await payload.findByID({

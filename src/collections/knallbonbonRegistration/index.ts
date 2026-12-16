@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 import {
   updateEventParticipantCountAfterChange,
   updateEventParticipantCountAfterDelete,
@@ -35,8 +36,12 @@ export const knallbonbonRegistration: CollectionConfig = {
     },
   },
   access: {
-    create: () => true,
-    read: () => true,
+    create: isStaff,
+    // Registrations contain minors' PII and health data — staff only. Public
+    // confirmation/cancellation flows use the Local API with token/email checks.
+    read: ({ req: { user } }) => !!user && user.collection === 'users',
+    update: ({ req: { user } }) => !!user && user.collection === 'users',
+    delete: ({ req: { user } }) => !!user && user.collection === 'users',
   },
   fields: [
     {
