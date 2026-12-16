@@ -8,6 +8,7 @@ const withBundleAnalyzer = bundleAnalyzer({
 
 const nextConfig = {
   output: 'standalone',
+  allowedDevOrigins: ['127.176.178.99'],
   images: {
     remotePatterns: [
       {
