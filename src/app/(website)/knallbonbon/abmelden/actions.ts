@@ -48,22 +48,34 @@ export async function sendVerificationEmail(email: string) {
   try {
     const payload = await getPayload({ config })
 
+    const normalizedEmail = email.toLowerCase().trim()
+
+    // Basic rate limit: avoid repeated sends for the same email while token is still valid
+    const existing = Array.from(verificationTokens.values()).find((data) => data.email === normalizedEmail && data.expiresAt > Date.now())
+    if (existing) {
+      return {
+        success: true,
+        message: 'Wenn Anmeldungen für diese E-Mail-Adresse vorhanden sind, haben wir Ihnen eine E-Mail mit einem Bestätigungslink gesendet.',
+      }
+    }
+
     // Check if email has any registrations
     const result = await payload.find({
       collection: 'knallbonbonRegistration',
       where: {
         email: {
-          equals: email.toLowerCase().trim(),
+          equals: normalizedEmail,
         },
       },
       limit: 1,
+      overrideAccess: true,
     })
 
+    // Always return the same response to avoid email enumeration
     if (result.docs.length === 0) {
       return {
-        success: false,
-        error: 'no-registrations',
-        message: 'Keine Anmeldungen für diese E-Mail-Adresse gefunden.',
+        success: true,
+        message: 'Wenn Anmeldungen für diese E-Mail-Adresse vorhanden sind, haben wir Ihnen eine E-Mail mit einem Bestätigungslink gesendet.',
       }
     }
 
@@ -73,7 +85,7 @@ export async function sendVerificationEmail(email: string) {
 
     // Store token
     verificationTokens.set(token, {
-      email: email.toLowerCase().trim(),
+      email: normalizedEmail,
       expiresAt,
     })
 
@@ -91,14 +103,14 @@ export async function sendVerificationEmail(email: string) {
 
     // Send email
     await payload.sendEmail({
-      to: email,
+      to: normalizedEmail,
       subject: 'Bestätigen Sie Ihre Abmeldung vom Knallbonbon',
       html: emailHtml,
     })
 
     return {
       success: true,
-      message: 'Wir haben Ihnen eine E-Mail mit einem Bestätigungslink gesendet.',
+      message: 'Wenn Anmeldungen für diese E-Mail-Adresse vorhanden sind, haben wir Ihnen eine E-Mail mit einem Bestätigungslink gesendet.',
     }
   } catch (error) {
     console.error('Error sending verification email:', error)
@@ -248,6 +260,15 @@ export async function deleteChildren(registrationId: string, childrenIds: string
       }
     }
 
+    // Ensure the verified token belongs to this registration
+    if (tokenVerification.email !== registration.email.toLowerCase().trim()) {
+      return {
+        success: false,
+        error: 'email-mismatch',
+        message: 'Der Bestätigungslink passt nicht zu dieser Anmeldung.',
+      }
+    }
+
     // Check if the event has started
     const event = typeof registration.event === 'object' ? registration.event : null
     if (event?.date) {
@@ -332,6 +353,15 @@ export async function deleteRegistration(registrationId: string, token: string) 
         success: false,
         error: 'not-found',
         message: 'Anmeldung nicht gefunden.',
+      }
+    }
+
+    // Ensure the verified token belongs to this registration
+    if (tokenVerification.email !== registration.email.toLowerCase().trim()) {
+      return {
+        success: false,
+        error: 'email-mismatch',
+        message: 'Der Bestätigungslink passt nicht zu dieser Anmeldung.',
       }
     }
 
