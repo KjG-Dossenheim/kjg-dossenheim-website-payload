@@ -56,7 +56,12 @@ function formatDuration(from?: string | null, until?: string | null): string {
 
 /** Escapes a single CSV value (semicolon-separated). */
 export function escapeCsv(value: string | number): string {
-  const str = String(value ?? '')
+  let str = String(value ?? '')
+
+  // Neutralize spreadsheet formula injection.
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`
+  }
 
   if (
     str.includes(SEPARATOR) ||
