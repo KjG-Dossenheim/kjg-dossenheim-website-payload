@@ -2,6 +2,7 @@
 
 import { getAdminContext } from '@/utilities/adminAuth'
 import { computeChildRoomAssignments, computeTeamerRoomAssignments } from '@/utilities/roomAssignment'
+import type { Payload } from 'payload'
 import type {
   ChildAutoAssignPreview,
   CreateFloorResult,
@@ -19,19 +20,71 @@ import type {
   UnassignedChild,
 } from './types'
 
+type RelationId = string | { id?: string | null } | null | undefined
+
+const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000
+
 async function requireAdminPayload() {
   const ctx = await getAdminContext()
   if (!ctx) throw new Error('Nicht autorisiert.')
   return ctx.payload
 }
 
-function resolveId(value: string | { id: string } | undefined | null): string | null {
-  if (!value) return null
-  if (typeof value === 'string') return value
-  return value.id
+function toErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err)
 }
 
-const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000
+async function runCrudAction<T extends CrudResult>(
+  label: string,
+  fn: (payload: Payload) => Promise<T>,
+): Promise<T> {
+  const payload = await requireAdminPayload()
+
+  try {
+    return await fn(payload)
+  } catch (err) {
+    const message = toErrorMessage(err)
+    payload.logger.error({ msg: `Failed to ${label}: ${message}`, err })
+    return { success: false, error: message } as T
+  }
+}
+
+async function runAdminQuery<T>(
+  label: string,
+  fn: (payload: Payload) => Promise<T>,
+  fallback: T,
+): Promise<T> {
+  const payload = await requireAdminPayload()
+
+  try {
+    return await fn(payload)
+  } catch (err) {
+    payload.logger.error({ msg: `Failed to ${label}: ${toErrorMessage(err)}`, err })
+    return fallback
+  }
+}
+
+function resolveId(value: RelationId): string | null {
+  if (!value) return null
+  if (typeof value === 'string') return value
+  return value.id ?? null
+}
+
+function normalizeOptionalGender(value: unknown): 'male' | 'female' | null {
+  return value === 'male' || value === 'female' ? value : null
+}
+
+function normalizeTeamerGender(value: unknown): 'male' | 'female' {
+  return value === 'female' ? 'female' : 'male'
+}
+
+function normalizeChildGender(value: unknown): 'male' | 'female' | 'diverse' {
+  return value === 'male' || value === 'female' ? value : 'diverse'
+}
+
+function normalizeRegistrationGender(value: unknown): 'male' | 'female' | 'diverse' | null {
+  return value === 'male' || value === 'female' || value === 'diverse' ? value : null
+}
 
 /**
  * Resolve a registration's age. Prefers the auto-computed `age` field
@@ -47,6 +100,189 @@ function resolveAge(reg: any): number | null {
     }
   }
   return null
+}
+
+function resolveWishNames(zimmerwunsch: any[] | undefined, allRegistrations: Map<string, string>): string[] {
+  return (zimmerwunsch ?? []).map((w: any) => {
+    const targetId = resolveId(w.childRelation)
+    const fallbackName = `${w.firstName ?? ''} ${w.lastName ?? ''}`.trim()
+    return (targetId && allRegistrations.get(targetId)) || fallbackName
+  })
+}
+
+function resolveWishTargets(zimmerwunsch: any[] | undefined): string[] {
+  return (zimmerwunsch ?? [])
+    .map((w: any) => resolveId(w.childRelation))
+    .filter((id): id is string => Boolean(id))
+}
+
+function getOccupantIds(room: any): string[] {
+  return ((room?.occupants ?? []) as RelationId[])
+    .map(resolveId)
+    .filter((id): id is string => Boolean(id))
+}
+
+function updateRoomOccupants(payload: Payload, roomId: string, occupantIds: string[]) {
+  return payload.update({
+    collection: 'sommerfreizeitRooms',
+    id: roomId,
+    data: { occupants: occupantIds, _status: 'published' },
+    overrideAccess: true,
+    overrideLock: true,
+  })
+}
+
+async function loadEventTeamers(payload: Payload, rawTeam: any) {
+  const teamIds = ((rawTeam ?? []) as RelationId[])
+    .map(resolveId)
+    .filter((id): id is string => Boolean(id))
+
+  const allTeamers = new Map<string, TeamerOccupant>()
+
+  if (teamIds.length > 0) {
+    const teamResult = await payload.find({
+      collection: 'team',
+      where: { id: { in: teamIds } },
+      limit: 0,
+      overrideAccess: true,
+    })
+
+    for (const t of teamResult.docs as any[]) {
+      allTeamers.set(t.id, {
+        id: t.id,
+        firstName: t.firstName ?? '',
+        lastName: t.lastName ?? '',
+        gender: normalizeTeamerGender(t.gender),
+      })
+    }
+  }
+
+  return { teamIds, allTeamers }
+}
+
+function mapRoom(room: any, allRegistrations: Map<string, string>): RoomWithOccupants {
+  const floor = room.floor && typeof room.floor === 'object' ? room.floor : null
+
+  const occupants = (room.occupants ?? []).map((o: any) => {
+    const reg = typeof o === 'object' ? o : null
+    return {
+      id: resolveId(o) ?? '',
+      firstName: reg?.firstName ?? '',
+      lastName: reg?.lastName ?? '',
+      age: resolveAge(reg),
+      childGender: normalizeChildGender(reg?.gender),
+      wishNames: resolveWishNames(reg?.zimmerwunsch, allRegistrations),
+      wishTargets: resolveWishTargets(reg?.zimmerwunsch),
+    }
+  })
+
+  const teamerOccupants: TeamerOccupant[] = (room.teamerOccupants ?? []).map((o: any) => {
+    const t = typeof o === 'object' ? o : null
+    return {
+      id: resolveId(o) ?? '',
+      firstName: t?.firstName ?? '',
+      lastName: t?.lastName ?? '',
+      gender: normalizeTeamerGender(t?.gender),
+    }
+  })
+
+  return {
+    id: room.id,
+    name: room.name,
+    beschreibung: room.beschreibung,
+    gender: normalizeOptionalGender(room.gender),
+    capacity: room.capacity,
+    teamerRoom: !!room.teamerRoom,
+    floorId: resolveId(room.floor),
+    floorName: floor?.name ?? null,
+    floorGender: normalizeOptionalGender(floor?.gender),
+    occupants,
+    teamerOccupants,
+    genderConflict:
+      (room.genderComposition?.male ?? 0) > 0 &&
+      (room.genderComposition?.female ?? 0) > 0,
+  }
+}
+
+function mapUnassignedChild(reg: any, allRegistrations: Map<string, string>): UnassignedChild {
+  return {
+    id: reg.id,
+    firstName: reg.firstName,
+    lastName: reg.lastName,
+    age: resolveAge(reg),
+    childGender: normalizeChildGender(reg.gender),
+    wishNames: resolveWishNames(reg.zimmerwunsch, allRegistrations),
+  }
+}
+
+function validateRoomTypes(
+  assignments: Record<string, string[]>,
+  teamerAssignments: Record<string, string[]> | undefined,
+  roomMap: Map<string, any>,
+): string | null {
+  for (const [roomId, regIds] of Object.entries(assignments)) {
+    const room = roomMap.get(roomId)
+    if (room?.teamerRoom && regIds.length > 0) {
+      return `Zimmer "${room?.name ?? roomId}" ist ein Teamer-Zimmer. Kinder können hier nicht untergebracht werden.`
+    }
+  }
+
+  for (const [roomId, teamerIds] of Object.entries(teamerAssignments ?? {})) {
+    if (teamerIds.length === 0) continue
+    const room = roomMap.get(roomId)
+    if (room && !room.teamerRoom) {
+      return `Zimmer "${room?.name ?? roomId}" ist kein Teamer-Zimmer. Teamer können hier nicht untergebracht werden.`
+    }
+  }
+
+  return null
+}
+
+function validateGenderMixing(
+  payload: Payload,
+  assignments: Record<string, string[]>,
+  regMap: Map<string, 'male' | 'female' | 'diverse'>,
+  roomMap: Map<string, any>,
+): string | null {
+  for (const [roomId, regIds] of Object.entries(assignments)) {
+    const occupantGenders = regIds
+      .map((rid) => regMap.get(rid))
+      .filter((g): g is 'male' | 'female' | 'diverse' => g !== undefined)
+
+    const binaryGenders = occupantGenders.filter((g) => g !== 'diverse')
+    const hasMale = binaryGenders.includes('male')
+    const hasFemale = binaryGenders.includes('female')
+
+    if (!hasMale || !hasFemale) continue
+
+    const existingRoom = roomMap.get(roomId)
+    const comp = existingRoom?.genderComposition as
+      | { male: number; female: number }
+      | undefined
+    const wasMixed = (comp?.male ?? 0) > 0 && (comp?.female ?? 0) > 0
+
+    if (!wasMixed) {
+      const roomName = existingRoom?.name ?? roomId
+      return `Zimmer "${roomName}" enthält sowohl Jungen als auch Mädchen. Gemischte Belegung ist nicht erlaubt.`
+    }
+
+    payload.logger.warn(
+      `Room ${roomId} already has mixed-gender occupants — save allowed but should be fixed manually.`,
+    )
+  }
+
+  return null
+}
+
+function resolveRoomWishNames(zimmerwunsch: any[] | undefined): string[] {
+  return (zimmerwunsch ?? [])
+    .map((w: any) => {
+      if (w.childRelation && typeof w.childRelation === 'object' && w.childRelation.firstName) {
+        return `${w.childRelation.firstName} ${w.childRelation.lastName ?? ''}`.trim()
+      }
+      return `${w.firstName ?? ''} ${w.lastName ?? ''}`.trim()
+    })
+    .filter(Boolean)
 }
 
 export async function fetchRoomPlanData(eventId: string): Promise<RoomPlanData> {
@@ -80,117 +316,34 @@ export async function fetchRoomPlanData(eventId: string): Promise<RoomPlanData> 
     }),
   ])
 
-  // Build name lookup map
   const allRegistrations = new Map<string, string>()
-  for (const r of registrationsResult.docs) {
-    const reg = r as any
-    allRegistrations.set(reg.id, `${reg.firstName} ${reg.lastName}`)
+  for (const r of registrationsResult.docs as any[]) {
+    allRegistrations.set(r.id, `${r.firstName} ${r.lastName}`)
   }
 
-  // Resolve the event's team members (teamers) for name lookups + unassigned list
   const eventDoc = eventResult as any
-  const rawTeam: (string | { id: string })[] = eventDoc?.team ?? []
-  const teamIds = rawTeam
-    .map((t) => (typeof t === 'string' ? t : t?.id))
-    .filter((id): id is string => Boolean(id))
-  const allTeamers = new Map<string, TeamerOccupant>()
-  if (teamIds.length > 0) {
-    const teamResult = await payload.find({
-      collection: 'team',
-      where: { id: { in: teamIds } },
-      limit: 0,
-      overrideAccess: true,
-    })
-    for (const t of teamResult.docs as any[]) {
-      allTeamers.set(t.id, {
-        id: t.id,
-        firstName: t.firstName ?? '',
-        lastName: t.lastName ?? '',
-        gender: t.gender === 'female' ? 'female' : 'male',
-      })
-    }
-  }
+  const { teamIds, allTeamers } = await loadEventTeamers(payload, eventDoc?.team)
 
-  // Which registrations / teamers are already in a room?
   const assignedIds = new Set<string>()
   const assignedTeamerIds = new Set<string>()
-  const rooms: RoomWithOccupants[] = roomsResult.docs.map((r) => {
-    const room = r as any
-    const occupants = (room.occupants ?? []).map((o: any) => {
-      const reg = typeof o === 'object' ? o : null
-      const id = resolveId(o)
+  for (const room of roomsResult.docs as any[]) {
+    for (const occupant of room.occupants ?? []) {
+      const id = resolveId(occupant)
       if (id) assignedIds.add(id)
-      return {
-        id: id ?? '',
-        firstName: reg?.firstName ?? '',
-        lastName: reg?.lastName ?? '',
-        age: resolveAge(reg),
-        childGender: reg?.gender ?? 'diverse',
-        wishNames: (reg?.zimmerwunsch ?? [])
-          .map((w: any) => {
-            const targetId = resolveId(w.childRelation)
-            return targetId ? allRegistrations.get(targetId) ?? `${w.firstName} ${w.lastName ?? ''}`.trim() : `${w.firstName} ${w.lastName ?? ''}`.trim()
-          }),
-        wishTargets: (reg?.zimmerwunsch ?? [])
-          .map((w: any) => resolveId(w.childRelation))
-          .filter(Boolean),
-
-      }
-    })
-
-    const teamerOccupants: TeamerOccupant[] = (room.teamerOccupants ?? []).map((o: any) => {
-      const t = typeof o === 'object' ? o : null
-      const id = resolveId(o)
-      if (id) assignedTeamerIds.add(id)
-      return {
-        id: id ?? '',
-        firstName: t?.firstName ?? '',
-        lastName: t?.lastName ?? '',
-        gender: t?.gender === 'female' ? 'female' : 'male',
-      }
-    })
-
-    return {
-      id: room.id,
-      name: room.name,
-      beschreibung: room.beschreibung,
-      gender: (room.gender === 'male' || room.gender === 'female') ? room.gender : null,
-      capacity: room.capacity,
-      teamerRoom: !!room.teamerRoom,
-      floorId: room.floor && typeof room.floor === 'object' ? (room.floor as any).id ?? null : (typeof room.floor === 'string' ? room.floor : null),
-      floorName: room.floor && typeof room.floor === 'object' ? (room.floor as any).name ?? null : null,
-      floorGender: room.floor && typeof room.floor === 'object'
-        ? ((room.floor as any).gender === 'male' || (room.floor as any).gender === 'female' ? (room.floor as any).gender : null)
-        : null,
-      occupants,
-      teamerOccupants,
-      genderConflict:
-        (room.genderComposition?.male ?? 0) > 0 &&
-        (room.genderComposition?.female ?? 0) > 0,
     }
-  })
+    for (const occupant of room.teamerOccupants ?? []) {
+      const id = resolveId(occupant)
+      if (id) assignedTeamerIds.add(id)
+    }
+  }
 
+  const rooms = roomsResult.docs.map((room: any) => mapRoom(room, allRegistrations))
 
+  const unassigned = (registrationsResult.docs as any[])
+    .filter((r) => !assignedIds.has(r.id))
+    .map((r) => mapUnassignedChild(r, allRegistrations))
 
-  // Unassigned children
-  const unassigned: UnassignedChild[] = registrationsResult.docs
-    .filter((r: any) => !assignedIds.has(r.id))
-    .map((r: any) => ({
-      id: r.id,
-      firstName: r.firstName,
-      lastName: r.lastName,
-      age: resolveAge(r),
-      childGender: r.gender ?? 'diverse',
-      wishNames: (r.zimmerwunsch ?? []).map((w: any) => {
-        const targetId = resolveId(w.childRelation)
-        return targetId
-          ? allRegistrations.get(targetId) ?? `${w.firstName} ${w.lastName ?? ''}`.trim()
-          : `${w.firstName} ${w.lastName ?? ''}`.trim()
-      }),
-    }))
-
-  // Unassigned teamers (team members of the event not in any teamer room)
-  const unassignedTeamers: TeamerOccupant[] = teamIds
+  const unassignedTeamers = teamIds
     .filter((id) => !assignedTeamerIds.has(id))
     .map((id) => allTeamers.get(id))
     .filter((t): t is TeamerOccupant => Boolean(t))
@@ -209,9 +362,7 @@ export async function fetchRoomPlanData(eventId: string): Promise<RoomPlanData> 
 export async function fetchRegistrationDetails(
   registrationId: string,
 ): Promise<RegistrationDetailsResult> {
-  const payload = await requireAdminPayload()
-
-  try {
+  return runCrudAction('fetch registration details', async (payload) => {
     const reg = (await payload.findByID({
       collection: 'sommerfreizeitAnmeldung',
       id: registrationId,
@@ -227,34 +378,13 @@ export async function fetchRegistrationDetails(
     const child = reg.child && typeof reg.child === 'object' ? reg.child : null
     const room = reg.room && typeof reg.room === 'object' ? reg.room : null
 
-    const age =
-      child?.age ??
-      (reg.dateOfBirth
-        ? Math.floor(
-          (Date.now() - new Date(reg.dateOfBirth).getTime()) /
-          (365.25 * 24 * 60 * 60 * 1000),
-        )
-        : null)
-
-    const roomWishes = (reg.zimmerwunsch ?? [])
-      .map((w: any) => {
-        if (w.childRelation && typeof w.childRelation === 'object' && w.childRelation.firstName) {
-          return `${w.childRelation.firstName} ${w.childRelation.lastName ?? ''}`.trim()
-        }
-        return `${w.firstName ?? ''} ${w.lastName ?? ''}`.trim()
-      })
-      .filter(Boolean)
-
     const details: RegistrationDetails = {
       id: reg.id,
       firstName: reg.firstName ?? '',
       lastName: reg.lastName ?? '',
       dateOfBirth: reg.dateOfBirth ?? null,
-      age,
-      gender:
-        reg.gender === 'male' || reg.gender === 'female' || reg.gender === 'diverse'
-          ? reg.gender
-          : null,
+      age: resolveAge({ age: child?.age, dateOfBirth: reg.dateOfBirth }),
+      gender: normalizeRegistrationGender(reg.gender),
       bemerkungen: reg.bemerkungen ?? null,
       otherAllergies: reg.otherAllergies ?? null,
       medicalConditions: reg.medicalConditions ?? null,
@@ -268,7 +398,7 @@ export async function fetchRegistrationDetails(
       foodAllergies: reg.foodAllergies ?? null,
       foodPreferences: reg.foodPreferences ?? null,
       roomName: room?.name ?? null,
-      roomWishes,
+      roomWishes: resolveRoomWishNames(reg.zimmerwunsch),
       contact: account
         ? {
           firstName: account.firstName ?? '',
@@ -280,11 +410,7 @@ export async function fetchRegistrationDetails(
     }
 
     return { success: true, details }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    payload.logger.error({ msg: `Failed to fetch registration details: ${message}`, err })
-    return { success: false, error: message }
-  }
+  })
 }
 
 export async function runChildAutoAssign(eventId: string): Promise<ChildAutoAssignPreview> {
@@ -313,11 +439,7 @@ export async function saveRoomAssignments(
   assignments: Record<string, string[]>,
   teamerAssignments?: Record<string, string[]>,
 ): Promise<{ success: boolean; error?: string }> {
-  const payload = await requireAdminPayload()
-
-  try {
-    // ---- validate: no cross-gender mixing ----
-    // Fetch all registration genders + all affected rooms in parallel
+  return runCrudAction('save room assignments', async (payload) => {
     const allRegIds = new Set<string>()
     for (const regIds of Object.values(assignments)) {
       for (const rid of regIds) allRegIds.add(rid)
@@ -345,79 +467,30 @@ export async function saveRoomAssignments(
       }),
     ])
 
-    // Build lookup maps
-    const regMap = new Map<string, 'male' | 'female' | 'diverse'>()
-    for (const r of regsResult.docs) {
-      const reg = r as any
-      regMap.set(reg.id, reg.gender ?? 'diverse')
+    const regMap = new Map<string, 'male' | 'female' | 'diverse'>(
+      (regsResult.docs as any[]).map((reg) => [reg.id, normalizeChildGender(reg.gender)]),
+    )
+    const roomMap = new Map<string, any>(
+      (roomsResult.docs as any[]).map((room) => [room.id, room]),
+    )
+
+    const roomTypeError = validateRoomTypes(assignments, teamerAssignments, roomMap)
+    if (roomTypeError) {
+      return { success: false, error: roomTypeError }
     }
 
-    const roomMap = new Map(roomsResult.docs.map((r) => [(r as any).id, r as any]))
-
-    // ---- strict separation: children only in normal rooms, teamers only in teamer rooms ----
-    for (const [roomId, regIds] of Object.entries(assignments)) {
-      const room = roomMap.get(roomId) as any
-      const isTeamerRoom = !!room?.teamerRoom
-      if (isTeamerRoom && regIds.length > 0) {
-        return {
-          success: false,
-          error: `Zimmer "${room?.name ?? roomId}" ist ein Teamer-Zimmer. Kinder können hier nicht untergebracht werden.`,
-        }
-      }
-    }
-    for (const [roomId, teamerIds] of Object.entries(teamerAssignments ?? {})) {
-      if (teamerIds.length === 0) continue
-      const room = roomMap.get(roomId) as any
-      if (room && !room.teamerRoom) {
-        return {
-          success: false,
-          error: `Zimmer "${room?.name ?? roomId}" ist kein Teamer-Zimmer. Teamer können hier nicht untergebracht werden.`,
-        }
-      }
+    const genderError = validateGenderMixing(payload, assignments, regMap, roomMap)
+    if (genderError) {
+      return { success: false, error: genderError }
     }
 
-    // Validate each room — use stored genderComposition for existence check
-    for (const [roomId, regIds] of Object.entries(assignments)) {
-      const occupantGenders = regIds
-        .map((rid) => regMap.get(rid))
-        .filter((g): g is 'male' | 'female' | 'diverse' => g !== undefined)
-
-      const binaryGenders = occupantGenders.filter((g) => g !== 'diverse')
-      const hasMale = binaryGenders.includes('male')
-      const hasFemale = binaryGenders.includes('female')
-
-      if (!hasMale || !hasFemale) continue
-
-      // Check stored composition for pre-existing mixing (O(1) read)
-      const existingRoom = roomMap.get(roomId)
-      const comp = (existingRoom as any)?.genderComposition as
-        | { male: number; female: number }
-        | undefined
-      const wasMixed = (comp?.male ?? 0) > 0 && (comp?.female ?? 0) > 0
-
-      if (!wasMixed) {
-        const roomName = (existingRoom as any)?.name ?? roomId
-        return {
-          success: false,
-          error: `Zimmer "${roomName}" enthält sowohl Jungen als auch Mädchen. Gemischte Belegung ist nicht erlaubt.`,
-        }
-      }
-      // Existing mixing — warn but allow
-      payload.logger.warn(
-        `Room ${roomId} already has mixed-gender occupants — save allowed but should be fixed manually.`,
-      )
-    }
-
-    // Update each room — skip hook re-validation via context
     for (const roomId of roomIds) {
-      const regIds = assignments[roomId] ?? []
-      const teamerIds = teamerAssignments?.[roomId] ?? []
       await payload.update({
         collection: 'sommerfreizeitRooms',
         id: roomId,
         data: {
-          occupants: regIds,
-          teamerOccupants: teamerIds,
+          occupants: assignments[roomId] ?? [],
+          teamerOccupants: teamerAssignments?.[roomId] ?? [],
           _status: 'published',
         },
         overrideAccess: true,
@@ -425,12 +498,9 @@ export async function saveRoomAssignments(
         context: { skipGenderValidation: true },
       })
     }
+
     return { success: true }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    payload.logger.error({ msg: `Failed to save room assignments: ${message}`, err })
-    return { success: false, error: message }
-  }
+  })
 }
 
 export async function moveRegistration(
@@ -438,53 +508,30 @@ export async function moveRegistration(
   fromRoomId: string | null,
   toRoomId: string,
 ): Promise<{ success: boolean; error?: string }> {
-  const payload = await requireAdminPayload()
-
-  try {
-    // Remove from source room if applicable
+  return runCrudAction('move registration', async (payload) => {
     if (fromRoomId) {
       const fromRoom = await payload.findByID({
         collection: 'sommerfreizeitRooms',
         id: fromRoomId,
         overrideAccess: true,
       })
-      const updatedOccupants = ((fromRoom as any).occupants ?? [])
-        .map((o: any) => resolveId(o))
-        .filter((id: string | null) => id !== registrationId)
-      await payload.update({
-        collection: 'sommerfreizeitRooms',
-        id: fromRoomId,
-        data: { occupants: updatedOccupants, _status: 'published' },
-        overrideAccess: true,
-        overrideLock: true,
-      })
+      const updatedOccupants = getOccupantIds(fromRoom).filter((id) => id !== registrationId)
+      await updateRoomOccupants(payload, fromRoomId, updatedOccupants)
     }
 
-    // Add to target room
     const toRoom = await payload.findByID({
       collection: 'sommerfreizeitRooms',
       id: toRoomId,
       overrideAccess: true,
     })
-    const currentOccupants = ((toRoom as any).occupants ?? [])
-      .map((o: any) => resolveId(o))
-      .filter(Boolean) as string[]
+    const currentOccupants = getOccupantIds(toRoom)
     if (!currentOccupants.includes(registrationId)) {
       currentOccupants.push(registrationId)
     }
-    await payload.update({
-      collection: 'sommerfreizeitRooms',
-      id: toRoomId,
-      data: { occupants: currentOccupants, _status: 'published' },
-      overrideAccess: true,
-      overrideLock: true,
-    })
+    await updateRoomOccupants(payload, toRoomId, currentOccupants)
 
     return { success: true }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    return { success: false, error: message }
-  }
+  })
 }
 
 // ─── Room CRUD ───────────────────────────────────────────────
@@ -493,9 +540,7 @@ export async function createRoom(
   eventId: string,
   data: RoomFormData,
 ): Promise<CreateRoomResult> {
-  const payload = await requireAdminPayload()
-
-  try {
+  return runCrudAction('create room', async (payload) => {
     await payload.create({
       collection: 'sommerfreizeitRooms',
       data: {
@@ -516,29 +561,22 @@ export async function createRoom(
     })
 
     return { success: true }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    payload.logger.error({ msg: `Failed to create room: ${message}`, err })
-    return { success: false, error: message }
-  }
+  })
 }
 
 export async function updateRoom(
   roomId: string,
   data: Partial<RoomFormData>,
 ): Promise<CrudResult> {
-  const payload = await requireAdminPayload()
+  return runCrudAction('update room', async (payload) => {
+    const updateData: Record<string, unknown> = { _status: 'published' }
 
-  try {
-    const updateData: Record<string, unknown> = {}
     if (data.name !== undefined) updateData.name = data.name
     if (data.beschreibung !== undefined) updateData.beschreibung = data.beschreibung
     if (data.capacity !== undefined) updateData.capacity = data.capacity ?? undefined
     if (data.gender !== undefined) updateData.gender = data.gender ?? undefined
     if (data.floorId !== undefined) updateData.floor = data.floorId ?? undefined
     if (data.teamerRoom !== undefined) updateData.teamerRoom = data.teamerRoom
-    // Bei aktivierten Drafts explizit publizieren (Versionen = Audit-Log).
-    updateData._status = 'published'
 
     await payload.update({
       collection: 'sommerfreizeitRooms',
@@ -549,17 +587,11 @@ export async function updateRoom(
     })
 
     return { success: true }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    payload.logger.error({ msg: `Failed to update room: ${message}`, err })
-    return { success: false, error: message }
-  }
+  })
 }
 
 export async function deleteRoom(roomId: string): Promise<CrudResult> {
-  const payload = await requireAdminPayload()
-
-  try {
+  return runCrudAction('delete room', async (payload) => {
     await payload.delete({
       collection: 'sommerfreizeitRooms',
       id: roomId,
@@ -568,46 +600,39 @@ export async function deleteRoom(roomId: string): Promise<CrudResult> {
     })
 
     return { success: true }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    payload.logger.error({ msg: `Failed to delete room: ${message}`, err })
-    return { success: false, error: message }
-  }
+  })
 }
 
 // ─── Floor CRUD ──────────────────────────────────────────────
 
 export async function fetchFloors(eventId: string): Promise<FloorInfo[]> {
-  const payload = await requireAdminPayload()
+  return runAdminQuery(
+    'fetch floors',
+    async (payload) => {
+      const result = await payload.find({
+        collection: 'sommerfreizeitFloors',
+        where: { freizeit: { equals: eventId } },
+        limit: 0,
+        overrideAccess: true,
+      })
 
-  try {
-    const result = await payload.find({
-      collection: 'sommerfreizeitFloors',
-      where: { freizeit: { equals: eventId } },
-      limit: 0,
-      overrideAccess: true,
-    })
-
-    return result.docs
-      .map((f: any) => ({
-        id: f.id,
-        name: f.name,
-        gender: (f.gender === 'male' || f.gender === 'female') ? f.gender : null,
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name, 'de'))
-  } catch (err) {
-    payload.logger.error({ msg: `Failed to fetch floors: ${err}`, err })
-    return []
-  }
+      return result.docs
+        .map((f: any) => ({
+          id: f.id,
+          name: f.name,
+          gender: normalizeOptionalGender(f.gender),
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'de'))
+    },
+    [],
+  )
 }
 
 export async function createFloor(
   eventId: string,
   data: FloorFormData,
 ): Promise<CreateFloorResult> {
-  const payload = await requireAdminPayload()
-
-  try {
+  return runCrudAction('create floor', async (payload) => {
     const floor = await payload.create({
       collection: 'sommerfreizeitFloors',
       data: {
@@ -623,23 +648,17 @@ export async function createFloor(
       floor: {
         id: floor.id,
         name: (floor as any).name,
-        gender: (floor as any).gender === 'male' || (floor as any).gender === 'female' ? (floor as any).gender : null,
+        gender: normalizeOptionalGender((floor as any).gender),
       },
     }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    payload.logger.error({ msg: `Failed to create floor: ${message}`, err })
-    return { success: false, error: message }
-  }
+  })
 }
 
 export async function updateFloor(
   floorId: string,
   data: Partial<FloorFormData>,
 ): Promise<CrudResult> {
-  const payload = await requireAdminPayload()
-
-  try {
+  return runCrudAction('update floor', async (payload) => {
     const updateData: Record<string, unknown> = {}
     if (data.name !== undefined) updateData.name = data.name
     if (data.gender !== undefined) updateData.gender = data.gender ?? undefined
@@ -652,18 +671,11 @@ export async function updateFloor(
     })
 
     return { success: true }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    payload.logger.error({ msg: `Failed to update floor: ${message}`, err })
-    return { success: false, error: message }
-  }
+  })
 }
 
 export async function deleteFloor(floorId: string): Promise<CrudResult> {
-  const payload = await requireAdminPayload()
-
-  try {
-    // Unset the floor reference on all rooms assigned to this floor
+  return runCrudAction('delete floor', async (payload) => {
     const roomsWithFloor = await payload.find({
       collection: 'sommerfreizeitRooms',
       where: { floor: { equals: floorId } },
@@ -688,9 +700,5 @@ export async function deleteFloor(floorId: string): Promise<CrudResult> {
     })
 
     return { success: true }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    payload.logger.error({ msg: `Failed to delete floor: ${message}`, err })
-    return { success: false, error: message }
-  }
+  })
 }
