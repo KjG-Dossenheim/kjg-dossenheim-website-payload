@@ -18,7 +18,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
-import ClientMap from './ClientMap'
+import VerkaufsstellenCard from './VerkaufsstellenCard'
 
 // Types
 import type { Metadata } from 'next'
@@ -82,27 +82,9 @@ export default async function Page() {
         </h2>
         <Countdown targetDate={tannenbaumaktion.startDate} />
       </div>
-      <section className="bg-primary space-y-6 p-6" id="verkaufstellen">
-        <h2 className="text-primary-foreground dark:text-foreground text-center text-2xl font-bold sm:text-4xl">
-          Unsere Verkaufsstellen
-        </h2>
-        <div className="mx-auto max-w-2xl">
-          <Accordion>
-            {tannenbaumaktion.vekaufsort.map((vekaufsort) => (
-              <AccordionItem key={vekaufsort.id} value={vekaufsort.id ?? ''}>
-                <AccordionTrigger className="text-primary-foreground dark:text-foreground">
-                  {vekaufsort.name}
-                </AccordionTrigger>
-                <AccordionContent className="text-primary-foreground dark:text-foreground">
-                  {vekaufsort.adresse}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </div>
+      <section className="container mx-auto p-6" id="verkaufstellen">
+        <VerkaufsstellenCard vekaufsort={tannenbaumaktion.vekaufsort} />
       </section>
-      <section className="h-[420px] w-full">
-        <ClientMap vekaufsort={tannenbaumaktion.vekaufsort} />
       </section>
       <section className="mx-auto max-w-(--breakpoint-md) p-6">
         <h1 className="pb-5 text-center text-3xl font-bold">FAQ</h1>
