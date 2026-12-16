@@ -26,7 +26,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       limit: 1,
       pagination: false,
       where: {
-        slug: { equals: slug },
+        and: [
+          { slug: { equals: slug } },
+          { _status: { equals: 'published' } },
+        ],
       },
       select: {
         publishedAt: true,

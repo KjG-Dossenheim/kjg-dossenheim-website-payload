@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '@/utilities/access'
 
 export const blogCategory: CollectionConfig = {
   slug: 'blogCategory',
@@ -9,6 +10,12 @@ export const blogCategory: CollectionConfig = {
   labels: {
     singular: 'Kategorie',
     plural: 'Kategorien',
+  },
+  access: {
+    read: () => true,
+    create: isStaff,
+    update: isStaff,
+    delete: isStaff,
   },
   fields: [
     {

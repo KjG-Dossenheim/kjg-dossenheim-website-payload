@@ -9,6 +9,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogPosts = await payload.find({
     collection: 'blogPosts',
     limit: 100,
+    overrideAccess: false,
+    where: {
+      _status: { equals: 'published' },
+    },
   })
 
   return [
