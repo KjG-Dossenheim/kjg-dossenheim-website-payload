@@ -15,7 +15,7 @@ export async function submitFeedback(data: FeedbackFormData) {
     // Create the feedback entry
     await payload.create({
       collection: 'sommerfreizeitFeedback',
-      overrideAccess: true,
+      overrideAccess: true, // validated public server action; collection create is staff-only
       data: {
         age: validatedData.age,
         rating: validatedData.rating,

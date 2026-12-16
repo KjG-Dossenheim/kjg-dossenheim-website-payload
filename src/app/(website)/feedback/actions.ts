@@ -31,7 +31,7 @@ export async function createFeedback(data: FeedbackData) {
         message: data.message,
         status: 'new',
       },
-      overrideAccess: false,
+      overrideAccess: true, // captcha-validated public server action
     })
 
     if (result.id) {
