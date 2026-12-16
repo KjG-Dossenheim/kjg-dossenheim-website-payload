@@ -15,15 +15,21 @@ type LoginPageProps = {
 const defaultReturnTo = '/sommerfreizeit/account'
 
 const sanitizeReturnTo = (returnTo?: string) => {
-  if (!returnTo || !returnTo.startsWith('/') || returnTo.startsWith('//')) {
+  if (!returnTo) return defaultReturnTo
+  if (!returnTo.startsWith('/') || returnTo.startsWith('//')) return defaultReturnTo
+  // Reject backslashes and control chars which browsers can normalize into external URLs.
+  if (/[\\\x00-\x1f\x7f]/.test(returnTo)) return defaultReturnTo
+
+  try {
+    const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://kjg-dossenheim.org'
+    const url = new URL(returnTo, base)
+    const baseUrl = new URL(base)
+    if (url.origin !== baseUrl.origin) return defaultReturnTo
+    if (url.pathname.startsWith('/sommerfreizeit/login')) return defaultReturnTo
+    return `${url.pathname}${url.search}${url.hash}`
+  } catch {
     return defaultReturnTo
   }
-
-  if (returnTo.startsWith('/sommerfreizeit/login')) {
-    return defaultReturnTo
-  }
-
-  return returnTo
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
