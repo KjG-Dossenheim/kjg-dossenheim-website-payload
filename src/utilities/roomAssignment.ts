@@ -648,9 +648,13 @@ export async function computeChildRoomAssignments(
   let mutualWishesSatisfied = 0
   let totalWishes = 0
   let totalWishesSatisfied = 0
+  const unassignedSet = new Set(unassigned)
+  const wishTargetSets = new Map(
+    registrations.map((reg) => [reg.id, new Set(reg.wishTargets)]),
+  )
 
   for (const reg of registrations) {
-    if (unassigned.includes(reg.id)) continue
+    if (unassignedSet.has(reg.id)) continue
     const regRoom = allAssigned.get(reg.id)
     if (!regRoom) continue
 
@@ -663,8 +667,7 @@ export async function computeChildRoomAssignments(
       }
 
       // check if mutual
-      const target = regMap.get(targetId)
-      if (target && target.wishTargets.includes(reg.id)) {
+      if (wishTargetSets.get(targetId)?.has(reg.id)) {
         mutualWishes++
         if (targetRoom === regRoom) {
           mutualWishesSatisfied++
@@ -710,12 +713,15 @@ export async function computeTeamerRoomAssignments(
   ])
 
   const teamerAssignments: { roomId: string; teamerIds: string[] }[] = []
+  const teamerAssignmentByRoom = new Map<string, { roomId: string; teamerIds: string[] }>()
   const unassignedTeamers: string[] = []
 
   // Existing teamer occupants (persisted teamerOccupants) are kept as-is.
   const teamerRooms = rooms.filter((r) => r.teamerRoom && !r.genderConflict)
   for (const room of teamerRooms) {
-    teamerAssignments.push({ roomId: room.id, teamerIds: [...room.teamerOccupantIds] })
+    const entry = { roomId: room.id, teamerIds: [...room.teamerOccupantIds] }
+    teamerAssignments.push(entry)
+    teamerAssignmentByRoom.set(room.id, entry)
   }
 
   const assignedTeamerIds = new Set<string>()
@@ -755,7 +761,7 @@ export async function computeTeamerRoomAssignments(
         }
 
         if (bestRoom) {
-          const entry = teamerAssignments.find((a) => a.roomId === bestRoom!.id)
+          const entry = teamerAssignmentByRoom.get(bestRoom.id)
           if (entry) {
             entry.teamerIds.push(teamer.id)
             teamerRoomCounts.set(bestRoom.id, (teamerRoomCounts.get(bestRoom.id) ?? 0) + 1)
