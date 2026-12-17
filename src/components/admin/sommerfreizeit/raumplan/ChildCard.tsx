@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Item, ItemContent, ItemMedia, ItemTitle, ItemActions } from '@/components/ui/item'
@@ -16,11 +16,16 @@ interface ChildCardProps {
   childAge: number | null
   childGender: 'male' | 'female' | 'diverse'
   wishNames: string[]
-  onDragStart: (childId: string, childName: string, fromRoomId: string | null) => void
+  onDragStart: (
+    childId: string,
+    childName: string,
+    fromRoomId: string | null,
+    kind: 'child',
+  ) => void
   fromRoomId: string | null
 }
 
-export function ChildCard({
+export const ChildCard = memo(function ChildCard({
   id,
   firstName,
   lastName,
@@ -51,7 +56,7 @@ export function ChildCard({
               onDragStart={(e) => {
                 e.dataTransfer.setData('text/plain', id)
                 e.dataTransfer.effectAllowed = 'move'
-                onDragStart(id, fullName, fromRoomId)
+                onDragStart(id, fullName, fromRoomId, 'child')
               }}
               className={cn(
                 'cursor-grab transition-shadow select-none hover:shadow-sm active:cursor-grabbing',
@@ -118,12 +123,14 @@ export function ChildCard({
         </TooltipContent>
       </Tooltip>
 
-      <ChildDetailsDrawer
-        id={id}
-        name={fullName}
-        open={detailsOpen}
-        onOpenChange={setDetailsOpen}
-      />
+      {detailsOpen && (
+        <ChildDetailsDrawer
+          id={id}
+          name={fullName}
+          open={detailsOpen}
+          onOpenChange={setDetailsOpen}
+        />
+      )}
     </>
   )
-}
+})

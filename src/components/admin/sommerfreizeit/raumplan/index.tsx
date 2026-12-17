@@ -23,9 +23,9 @@ export default async function RaumplanView({
     redirect('/admin/login?redirect=/admin/sommerfreizeit/raumplan')
   }
 
-  // Fetch all events (for the selector) and all floors (for the plan) in parallel
+  // Fetch events, floors and the default-event setting in parallel
   const payloadInst = await getPayload({ config })
-  const [eventsResult, floorsResult] = await Promise.all([
+  const [eventsResult, floorsResult, settings] = await Promise.all([
     payloadInst.find({
       collection: 'sommerfreizeitEvents',
       limit: 0,
@@ -37,21 +37,18 @@ export default async function RaumplanView({
       limit: 0,
       overrideAccess: true,
     }),
+    payloadInst
+      .findGlobal({
+        slug: 'sommerfreizeitSettings',
+        select: { freizeit: true },
+        overrideAccess: true,
+      })
+      .catch(() => null),
   ])
 
   // Default selection: the event linked in the Sommerfreizeit settings global
-  let defaultEventId: string | null = null
-  try {
-    const settings = await payloadInst.findGlobal({
-      slug: 'sommerfreizeitSettings',
-      select: { freizeit: true },
-      overrideAccess: true,
-    })
-    defaultEventId =
-      typeof settings?.freizeit === 'string' ? settings.freizeit : (settings?.freizeit?.id ?? null)
-  } catch {
-    // Global not configured yet — fall back to no default selection
-  }
+  const defaultEventId: string | null =
+    typeof settings?.freizeit === 'string' ? settings.freizeit : (settings?.freizeit?.id ?? null)
 
   const events = eventsResult.docs.map((e: any) => ({
     id: e.id,

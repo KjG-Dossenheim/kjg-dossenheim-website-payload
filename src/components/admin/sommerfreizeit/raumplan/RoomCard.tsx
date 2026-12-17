@@ -1,5 +1,6 @@
 'use client'
 
+import { memo } from 'react'
 import type { RoomWithOccupants } from './types'
 import { ChildCard } from './ChildCard'
 import { TeamerCard } from './TeamerCard'
@@ -21,7 +22,14 @@ interface RoomCardProps {
   onClean?: (room: RoomWithOccupants) => void
 }
 
-export function RoomCard({ room, onDrop, onDragStart, onEdit, onDelete, onClean }: RoomCardProps) {
+export const RoomCard = memo(function RoomCard({
+  room,
+  onDrop,
+  onDragStart,
+  onEdit,
+  onDelete,
+  onClean,
+}: RoomCardProps) {
   // Teamer rooms count teamers; normal rooms count children
   const occupantCount = room.teamerRoom ? room.teamerOccupants.length : room.occupants.length
   const occupantLabel = room.teamerRoom ? 'Teamer' : 'Bewohner'
@@ -154,7 +162,7 @@ export function RoomCard({ room, onDrop, onDragStart, onEdit, onDelete, onClean 
             childAge={occ.age}
             childGender={occ.childGender}
             wishNames={occ.wishNames}
-            onDragStart={(childId, childName) => onDragStart(childId, childName, room.id, 'child')}
+            onDragStart={onDragStart}
             fromRoomId={room.id}
           />
         ))}
@@ -165,9 +173,7 @@ export function RoomCard({ room, onDrop, onDragStart, onEdit, onDelete, onClean 
             firstName={t.firstName}
             lastName={t.lastName}
             gender={t.gender}
-            onDragStart={(teamerId, teamerName) =>
-              onDragStart(teamerId, teamerName, room.id, 'teamer')
-            }
+            onDragStart={onDragStart}
             fromRoomId={room.id}
           />
         ))}
@@ -177,4 +183,4 @@ export function RoomCard({ room, onDrop, onDragStart, onEdit, onDelete, onClean 
       </CardContent>
     </Card>
   )
-}
+})

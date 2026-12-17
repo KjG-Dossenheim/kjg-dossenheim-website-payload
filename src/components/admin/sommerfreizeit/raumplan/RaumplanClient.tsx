@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useEffect, useRef } from 'react'
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { toast } from '@payloadcms/ui'
 import { Button } from '@/components/ui/button'
 import { RotateCcw, Save, Trash2, Mars, Venus, Plus, Pencil, Download } from 'lucide-react'
@@ -28,8 +28,6 @@ import { ChildCard } from './ChildCard'
 import { TeamerCard } from './TeamerCard'
 import { RoomDialog } from './RoomDialog'
 import { FloorDialog } from './FloorDialog'
-import { RaumplanDocument } from './RaumplanDocument'
-import { pdf } from '@react-pdf/renderer'
 import { Spinner } from '@/components/ui/spinner'
 import {
   Select,
@@ -83,7 +81,7 @@ export function RaumplanClient({
   const [preview, setPreview] = useState<ChildAutoAssignPreview | null>(null)
   const [teamerPreview, setTeamerPreview] = useState<TeamerAutoAssignPreview | null>(null)
   const [dirty, setDirty] = useState(false)
-  const [dragState, setDragState] = useState<{
+  const dragStateRef = useRef<{
     id: string
     name: string
     fromRoomId: string | null
@@ -91,6 +89,13 @@ export function RaumplanClient({
   } | null>(null)
 
   const initialDataRef = useRef<string>('')
+
+  const roomById = useMemo(
+    () => new Map((data?.rooms ?? []).map((room) => [room.id, room])),
+    [data],
+  )
+  const childLookup = useMemo(() => (data ? buildChildLookup(data) : null), [data])
+  const teamerLookup = useMemo(() => (data ? buildTeamerLookup(data) : null), [data])
 
   // ── Dialog state ──────────────────────────────────────────
   const [roomDialogOpen, setRoomDialogOpen] = useState(false)
@@ -157,88 +162,74 @@ export function RaumplanClient({
   // ---- drag and drop handlers ----
   const handleDragStart = useCallback(
     (id: string, name: string, fromRoomId: string | null, kind: DragKind) => {
-      setDragState({ id, name, fromRoomId, kind })
+      dragStateRef.current = { id, name, fromRoomId, kind }
     },
     [],
   )
 
   const handleDrop = useCallback(
     (toRoomId: string | null) => {
+      const dragState = dragStateRef.current
       if (!dragState || !data) return
 
       const { id, fromRoomId, kind } = dragState
+      dragStateRef.current = null
+
+      const targetRoom = toRoomId ? roomById.get(toRoomId) : undefined
 
       if (fromRoomId === toRoomId) {
-        setDragState(null)
         return
       }
 
       // ---- room restriction: children only into normal rooms, teamers only into teamer rooms ----
-      if (toRoomId) {
-        const targetRoom = data.rooms.find((r) => r.id === toRoomId)
-        if (targetRoom) {
-          if (kind === 'child' && targetRoom.teamerRoom) {
-            toast.error('Kinder können nicht in Teamer-Zimmern untergebracht werden.')
-            setDragState(null)
-            return
-          }
-          if (kind === 'teamer' && !targetRoom.teamerRoom) {
-            toast.error('Teamer können nur in Teamer-Zimmern untergebracht werden.')
-            setDragState(null)
-            return
-          }
-        }
+      if (kind === 'child' && targetRoom?.teamerRoom) {
+        toast.error('Kinder können nicht in Teamer-Zimmern untergebracht werden.')
+        return
+      }
+      if (kind === 'teamer' && targetRoom && !targetRoom.teamerRoom) {
+        toast.error('Teamer können nur in Teamer-Zimmern untergebracht werden.')
+        return
       }
 
       // ---- gender validation (children only): prevent cross-gender mixing ----
-      if (kind === 'child' && toRoomId) {
-        const targetRoom = data.rooms.find((r) => r.id === toRoomId)
-        if (targetRoom) {
-          const child = findChild(data, id)
-          if (child && child.childGender !== 'diverse') {
-            // Compute the effective gender of the target room AFTER removing the
-            // child from its source (the child being dragged isn't in the target yet)
-            const targetOccupantGenders = targetRoom.occupants.map((o) => o.childGender)
-            const effectiveGender = getEffectiveRoomGender(
-              targetRoom.gender,
-              targetRoom.floorGender ?? null,
-              targetOccupantGenders,
-            )
+      if (kind === 'child' && targetRoom) {
+        const child = childLookup?.inRoom.get(id) ?? childLookup?.unassigned.get(id)
+        if (child && child.childGender !== 'diverse') {
+          const targetOccupantGenders = targetRoom.occupants.map((o) => o.childGender)
+          const effectiveGender = getEffectiveRoomGender(
+            targetRoom.gender,
+            targetRoom.floorGender ?? null,
+            targetOccupantGenders,
+          )
 
-            if (!isGenderCompatible(child.childGender, effectiveGender)) {
-              const roomHasGender =
-                effectiveGender === 'male'
-                  ? 'Jungen'
-                  : effectiveGender === 'female'
-                    ? 'Mädchen'
-                    : effectiveGender === 'mixed'
-                      ? 'Jungen und Mädchen (gemischt)'
-                      : null
-              if (roomHasGender) {
-                toast.error(
-                  `Dieses Zimmer enthält ${roomHasGender}. ${child.childGender === 'male' ? 'Jungen' : 'Mädchen'} können nicht in ein Zimmer mit ${roomHasGender} gelegt werden.`,
-                )
-              }
-              setDragState(null)
-              return
+          if (!isGenderCompatible(child.childGender, effectiveGender)) {
+            const roomHasGender =
+              effectiveGender === 'male'
+                ? 'Jungen'
+                : effectiveGender === 'female'
+                  ? 'Mädchen'
+                  : effectiveGender === 'mixed'
+                    ? 'Jungen und Mädchen (gemischt)'
+                    : null
+            if (roomHasGender) {
+              toast.error(
+                `Dieses Zimmer enthält ${roomHasGender}. ${child.childGender === 'male' ? 'Jungen' : 'Mädchen'} können nicht in ein Zimmer mit ${roomHasGender} gelegt werden.`,
+              )
             }
+            return
           }
         }
       }
 
       // ---- gender validation (teamers only): respect an explicit teamer room gender ----
-      if (kind === 'teamer' && toRoomId) {
-        const targetRoom = data.rooms.find((r) => r.id === toRoomId)
-        if (targetRoom?.gender) {
-          const teamer = findTeamer(data, id)
-          if (teamer && teamer.gender !== targetRoom.gender) {
-            const roomHasGender = targetRoom.gender === 'male' ? 'Jungen' : 'Mädchen'
-            toast.error(
-              `Dieses Teamer-Zimmer ist für ${roomHasGender} vorgesehen. ${teamer.gender === 'male' ? 'Männliche' : 'Weibliche'} Teamer können hier nicht untergebracht werden.`,
-            )
-            setDragState(null)
-            return
-          }
+      if (kind === 'teamer' && targetRoom?.gender) {
+        const teamer = teamerLookup?.get(id)
+        if (teamer && teamer.gender !== targetRoom.gender) {
+          const roomHasGender = targetRoom.gender === 'male' ? 'Jungen' : 'Mädchen'
+          toast.error(
+            `Dieses Teamer-Zimmer ist für ${roomHasGender} vorgesehen. ${teamer.gender === 'male' ? 'Männliche' : 'Weibliche'} Teamer können hier nicht untergebracht werden.`,
+          )
+          return
         }
       }
 
@@ -248,42 +239,40 @@ export function RaumplanClient({
         const newData = { ...prev }
 
         if (kind === 'child') {
-          // Capture child data BEFORE removing from source location
-          const child = findChild(prev, id)
+          const childInRoom = childLookup?.inRoom.get(id)
+          const child = childInRoom ?? childLookup?.unassigned.get(id)
           if (!child) return prev
 
           if (fromRoomId) {
-            newData.rooms = newData.rooms.map((r) => {
-              if (r.id === fromRoomId) {
-                return { ...r, occupants: r.occupants.filter((o) => o.id !== id) }
-              }
-              return r
-            })
+            newData.rooms = newData.rooms.map((r) =>
+              r.id === fromRoomId
+                ? { ...r, occupants: r.occupants.filter((o) => o.id !== id) }
+                : r,
+            )
           } else {
             newData.unassigned = newData.unassigned.filter((u) => u.id !== id)
           }
 
           if (toRoomId) {
-            newData.rooms = newData.rooms.map((r) => {
-              if (r.id === toRoomId) {
-                return {
-                  ...r,
-                  occupants: [
-                    ...r.occupants,
-                    {
-                      id: child.id,
-                      firstName: child.firstName,
-                      lastName: child.lastName,
-                      age: child.age,
-                      childGender: child.childGender,
-                      wishNames: child.wishNames,
-                      wishTargets: [],
-                    },
-                  ],
-                }
-              }
-              return r
-            })
+            newData.rooms = newData.rooms.map((r) =>
+              r.id === toRoomId
+                ? {
+                    ...r,
+                    occupants: [
+                      ...r.occupants,
+                      {
+                        id: child.id,
+                        firstName: child.firstName,
+                        lastName: child.lastName,
+                        age: child.age,
+                        childGender: child.childGender,
+                        wishNames: child.wishNames,
+                        wishTargets: childInRoom?.wishTargets ?? [],
+                      },
+                    ],
+                  }
+                : r,
+            )
           } else {
             newData.unassigned = [
               ...newData.unassigned,
@@ -298,39 +287,39 @@ export function RaumplanClient({
             ]
           }
         } else {
-          // kind === 'teamer'
-          const teamer = findTeamer(prev, id)
+          const teamer = teamerLookup?.get(id)
           if (!teamer) return prev
 
           if (fromRoomId) {
-            newData.rooms = newData.rooms.map((r) => {
-              if (r.id === fromRoomId) {
-                return { ...r, teamerOccupants: r.teamerOccupants.filter((t) => t.id !== id) }
-              }
-              return r
-            })
+            newData.rooms = newData.rooms.map((r) =>
+              r.id === fromRoomId
+                ? {
+                    ...r,
+                    teamerOccupants: r.teamerOccupants.filter((t) => t.id !== id),
+                  }
+                : r,
+            )
           } else {
             newData.unassignedTeamers = newData.unassignedTeamers.filter((t) => t.id !== id)
           }
 
           if (toRoomId) {
-            newData.rooms = newData.rooms.map((r) => {
-              if (r.id === toRoomId) {
-                return {
-                  ...r,
-                  teamerOccupants: [
-                    ...r.teamerOccupants,
-                    {
-                      id: teamer.id,
-                      firstName: teamer.firstName,
-                      lastName: teamer.lastName,
-                      gender: teamer.gender,
-                    },
-                  ],
-                }
-              }
-              return r
-            })
+            newData.rooms = newData.rooms.map((r) =>
+              r.id === toRoomId
+                ? {
+                    ...r,
+                    teamerOccupants: [
+                      ...r.teamerOccupants,
+                      {
+                        id: teamer.id,
+                        firstName: teamer.firstName,
+                        lastName: teamer.lastName,
+                        gender: teamer.gender,
+                      },
+                    ],
+                  }
+                : r,
+            )
           } else {
             newData.unassignedTeamers = [
               ...newData.unassignedTeamers,
@@ -348,9 +337,8 @@ export function RaumplanClient({
       })
 
       setDirty(true)
-      setDragState(null)
     },
-    [dragState, data],
+    [childLookup, data, roomById, teamerLookup],
   )
 
   // ---- auto-assign (children) ----
@@ -399,45 +387,51 @@ export function RaumplanClient({
 
   // Apply children preview (independent from teamers)
   const handleApplyChildPreview = useCallback(() => {
-    if (!preview || !data) return
+    if (!preview || !data || !childLookup) return
+
+    const assignmentsByRoom = new Map(
+      preview.assignments.map((assignment) => [assignment.roomId, assignment.registrationIds]),
+    )
+    const assignedIds = new Set<string>()
+
+    const resolveOccupant = (
+      rid: string,
+    ): RoomWithOccupants['occupants'][number] => {
+      const existing = childLookup.inRoom.get(rid)
+      if (existing) return existing
+
+      const unassigned = childLookup.unassigned.get(rid)
+      if (unassigned) {
+        return { ...unassigned, wishTargets: [] }
+      }
+
+      const name = data.allRegistrations.get(rid) ?? rid
+      const [firstName, ...lastParts] = name.split(' ')
+      return {
+        id: rid,
+        firstName,
+        lastName: lastParts.join(' '),
+        age: null,
+        childGender: 'diverse' as const,
+        wishNames: [],
+        wishTargets: [],
+      }
+    }
 
     const newRooms = data.rooms.map((room) => {
-      const previewAssign = preview.assignments.find((a) => a.roomId === room.id)
-      const regIds = previewAssign?.registrationIds ?? []
+      const regIds = assignmentsByRoom.get(room.id) ?? []
       const occupants = regIds.map((rid) => {
-        const existing = findChildInAnyRoom(data, rid)
-        if (existing) return existing
-        const unassigned = data.unassigned.find((u) => u.id === rid)
-        if (unassigned) {
-          return {
-            id: unassigned.id,
-            firstName: unassigned.firstName,
-            lastName: unassigned.lastName,
-            age: unassigned.age,
-            childGender: unassigned.childGender,
-            wishNames: unassigned.wishNames,
-            wishTargets: [],
-          }
-        }
-        const name = data.allRegistrations.get(rid) ?? rid
-        const [firstName, ...lastParts] = name.split(' ')
-        return {
-          id: rid,
-          firstName,
-          lastName: lastParts.join(' '),
-          age: null,
-          childGender: 'diverse' as const,
-          wishNames: [],
-          wishTargets: [],
-        }
+        assignedIds.add(rid)
+        return resolveOccupant(rid)
       })
       return { ...room, occupants }
     })
 
     const newUnassigned = preview.unassigned
+      .filter((rid) => !assignedIds.has(rid))
       .map((rid) => {
-        const existing = findChildInAnyRoom(data, rid)
-        if (existing && !newRooms.some((r) => r.occupants.some((o) => o.id === rid))) {
+        const existing = childLookup.inRoom.get(rid) ?? childLookup.unassigned.get(rid)
+        if (existing) {
           return {
             id: existing.id,
             firstName: existing.firstName,
@@ -458,34 +452,48 @@ export function RaumplanClient({
           wishNames: [],
         }
       })
-      .filter((u) => !newRooms.some((r) => r.occupants.some((o) => o.id === u.id)))
 
     setData({ ...data, rooms: newRooms, unassigned: newUnassigned })
     setDirty(true)
     setPreview(null)
     toast.success('Kinder-Vorschau übernommen. Klicke "Speichern" zum Persistieren.')
-  }, [preview, data])
+  }, [preview, data, childLookup])
 
   // Apply teamer preview (independent from children)
   const handleApplyTeamerPreview = useCallback(() => {
     if (!teamerPreview || !data) return
 
+    const assignmentsByRoom = new Map(
+      teamerPreview.teamerAssignments.map((assignment) => [assignment.roomId, assignment.teamerIds]),
+    )
+    const assignedIds = new Set<string>()
+    const resolveTeamer = (tid: string): TeamerOccupant =>
+      teamerLookup?.get(tid) ??
+      data.allTeamers.get(tid) ?? {
+        id: tid,
+        firstName: tid,
+        lastName: '',
+        gender: 'male' as const,
+      }
+
     const newRooms = data.rooms.map((room) => {
-      const previewTeamer = teamerPreview.teamerAssignments.find((a) => a.roomId === room.id)
-      const teamerIds = previewTeamer?.teamerIds ?? []
-      const teamerOccupants = teamerIds.map((tid) => resolveTeamer(data, tid))
+      const teamerIds = assignmentsByRoom.get(room.id) ?? []
+      const teamerOccupants = teamerIds.map((tid) => {
+        assignedIds.add(tid)
+        return resolveTeamer(tid)
+      })
       return { ...room, teamerOccupants }
     })
 
     const newUnassignedTeamers = teamerPreview.unassignedTeamers
-      .map((tid) => resolveTeamer(data, tid))
-      .filter((u) => !newRooms.some((r) => r.teamerOccupants.some((t) => t.id === u.id)))
+      .filter((tid) => !assignedIds.has(tid))
+      .map((tid) => resolveTeamer(tid))
 
     setData({ ...data, rooms: newRooms, unassignedTeamers: newUnassignedTeamers })
     setDirty(true)
     setTeamerPreview(null)
     toast.success('Teamer-Vorschau übernommen. Klicke "Speichern" zum Persistieren.')
-  }, [teamerPreview, data])
+  }, [teamerPreview, data, teamerLookup])
 
   // ---- save ----
   const handleSave = useCallback(async () => {
@@ -528,56 +536,79 @@ export function RaumplanClient({
   const handleReset = useCallback(() => {
     if (!data) return
     try {
-      const saved = JSON.parse(initialDataRef.current)
+      const saved = JSON.parse(initialDataRef.current) as {
+        rooms?: { id: string; occIds?: string[]; teamerIds?: string[] }[]
+        unassigned?: string[]
+        unassignedTeamers?: string[]
+      }
       setData((prev) => {
         if (!prev) return prev
-        const newRooms = prev.rooms.map((room) => {
-          const savedRoom = saved.rooms.find((sr: { id: string }) => sr.id === room.id)
-          const occIds: string[] = savedRoom?.occIds ?? []
-          const occupants = occIds.map(
-            (rid) =>
-              findChildInAnyRoom(prev, rid) ??
-              ({
-                id: rid,
-                firstName: rid,
-                lastName: '',
-                age: null,
-                childGender: 'diverse' as const,
-                wishNames: [],
-                wishTargets: [],
-              } as NonNullable<ReturnType<typeof findChildInAnyRoom>>),
-          )
-          const teamerIds: string[] = savedRoom?.teamerIds ?? []
-          const teamerOccupants = teamerIds.map((tid) => resolveTeamer(prev, tid))
-          return { ...room, occupants, teamerOccupants }
-        })
-        const unassignedIds: string[] = saved.unassigned ?? []
-        const newUnassigned = unassignedIds.map((rid) => {
-          const c = findChildInAnyRoom(prev, rid)
-          if (c)
-            return {
-              id: c.id,
-              firstName: c.firstName,
-              lastName: c.lastName,
-              age: c.age,
-              childGender: c.childGender,
-              wishNames: c.wishNames,
-            }
+
+        const lookups = buildChildLookup(prev)
+        const teamerMap = buildTeamerLookup(prev)
+        const savedRooms = new Map((saved.rooms ?? []).map((room) => [room.id, room]))
+
+        const resolveChild = (rid: string): RoomWithOccupants['occupants'][number] => {
+          const childInRoom = lookups.inRoom.get(rid)
+          const existing = childInRoom ?? lookups.unassigned.get(rid)
+          if (existing) {
+            return { ...existing, wishTargets: childInRoom?.wishTargets ?? [] }
+          }
           const name = prev.allRegistrations.get(rid) ?? rid
-          const [fn, ...ln] = name.split(' ')
+          const [firstName, ...lastParts] = name.split(' ')
           return {
             id: rid,
-            firstName: fn,
-            lastName: ln.join(' '),
+            firstName,
+            lastName: lastParts.join(' '),
+            age: null,
+            childGender: 'diverse' as const,
+            wishNames: [],
+            wishTargets: [],
+          }
+        }
+
+        const resolveTeamer = (tid: string): TeamerOccupant =>
+          teamerMap.get(tid) ??
+          prev.allTeamers.get(tid) ?? {
+            id: tid,
+            firstName: tid,
+            lastName: '',
+            gender: 'male' as const,
+          }
+
+        const newRooms = prev.rooms.map((room) => {
+          const savedRoom = savedRooms.get(room.id)
+          const occupants = (savedRoom?.occIds ?? []).map(resolveChild)
+          const teamerOccupants = (savedRoom?.teamerIds ?? []).map(resolveTeamer)
+          return { ...room, occupants, teamerOccupants }
+        })
+
+        const newUnassigned = (saved.unassigned ?? []).map((rid) => {
+          const existing = lookups.inRoom.get(rid) ?? lookups.unassigned.get(rid)
+          if (existing) {
+            return {
+              id: existing.id,
+              firstName: existing.firstName,
+              lastName: existing.lastName,
+              age: existing.age,
+              childGender: existing.childGender,
+              wishNames: existing.wishNames,
+            }
+          }
+          const name = prev.allRegistrations.get(rid) ?? rid
+          const [firstName, ...lastParts] = name.split(' ')
+          return {
+            id: rid,
+            firstName,
+            lastName: lastParts.join(' '),
             age: null,
             childGender: 'diverse' as const,
             wishNames: [],
           }
         })
-        const unassignedTeamerIds: string[] = saved.unassignedTeamers ?? []
-        const newUnassignedTeamers = unassignedTeamerIds
-          .map((tid) => resolveTeamer(prev, tid))
-          .filter((u) => !newRooms.some((r) => r.teamerOccupants.some((t) => t.id === u.id)))
+
+        const newUnassignedTeamers = (saved.unassignedTeamers ?? []).map(resolveTeamer)
+
         return {
           ...prev,
           rooms: newRooms,
@@ -686,6 +717,10 @@ export function RaumplanClient({
     setExportLoading(true)
     try {
       const planData = await fetchRoomPlanData(selectedEventId)
+      const [{ pdf }, { RaumplanDocument }] = await Promise.all([
+        import('@react-pdf/renderer'),
+        import('./RaumplanDocument'),
+      ])
       const blob = await pdf(<RaumplanDocument data={planData} />).toBlob()
       const blobUrl = URL.createObjectURL(blob)
 
@@ -800,58 +835,61 @@ export function RaumplanClient({
   }, [deleteFloorTarget, handleRefresh])
 
   // Total occupants across all rooms (for disabling the clear button)
-  const totalOccupants =
-    data?.rooms.reduce((sum, r) => sum + r.occupants.length + r.teamerOccupants.length, 0) ?? 0
+  const totalOccupants = useMemo(
+    () =>
+      data?.rooms.reduce((sum, r) => sum + r.occupants.length + r.teamerOccupants.length, 0) ?? 0,
+    [data],
+  )
 
   // Group rooms by floor for rendering
-  const floorGroups = data
-    ? (() => {
-        const groups = new Map<
-          string,
-          {
-            floorId: string | null
-            floorName: string
-            floorGender: 'male' | 'female' | null
-            rooms: RoomWithOccupants[]
-          }
-        >()
+  const floorGroups = useMemo(() => {
+    if (!data) return []
 
-        // Seed groups from the collection floors so floors without rooms still render
-        for (const floor of floors) {
-          groups.set(floor.id, {
-            floorId: floor.id,
-            floorName: floor.name,
-            floorGender: floor.gender ?? null,
-            rooms: [],
-          })
-        }
+    const groups = new Map<
+      string,
+      {
+        floorId: string | null
+        floorName: string
+        floorGender: 'male' | 'female' | null
+        rooms: RoomWithOccupants[]
+      }
+    >()
 
-        for (const room of data.rooms) {
-          const key = room.floorId ?? '__none__'
-          if (!groups.has(key)) {
-            groups.set(key, {
-              floorId: room.floorId ?? null,
-              floorName: room.floorName ?? 'Ohne Etage',
-              floorGender: room.floorGender ?? null,
-              rooms: [],
-            })
-          }
-          groups.get(key)!.rooms.push(room)
-        }
+    // Seed groups from the collection floors so floors without rooms still render
+    for (const floor of floors) {
+      groups.set(floor.id, {
+        floorId: floor.id,
+        floorName: floor.name,
+        floorGender: floor.gender ?? null,
+        rooms: [],
+      })
+    }
 
-        // Sort rooms within each floor alphabetically by name
-        for (const group of groups.values()) {
-          group.rooms.sort((a, b) => a.name.localeCompare(b.name, 'de'))
-        }
-
-        // Sort: named floors alphabetically, "Ohne Etage" last
-        return Array.from(groups.values()).sort((a, b) => {
-          if (a.floorId === null) return 1
-          if (b.floorId === null) return -1
-          return a.floorName.localeCompare(b.floorName, 'de')
+    for (const room of data.rooms) {
+      const key = room.floorId ?? '__none__'
+      if (!groups.has(key)) {
+        groups.set(key, {
+          floorId: room.floorId ?? null,
+          floorName: room.floorName ?? 'Ohne Etage',
+          floorGender: room.floorGender ?? null,
+          rooms: [],
         })
-      })()
-    : []
+      }
+      groups.get(key)!.rooms.push(room)
+    }
+
+    // Sort rooms within each floor alphabetically by name
+    for (const group of groups.values()) {
+      group.rooms.sort((a, b) => a.name.localeCompare(b.name, 'de'))
+    }
+
+    // Sort: named floors alphabetically, "Ohne Etage" last
+    return Array.from(groups.values()).sort((a, b) => {
+      if (a.floorId === null) return 1
+      if (b.floorId === null) return -1
+      return a.floorName.localeCompare(b.floorName, 'de')
+    })
+  }, [data, floors])
 
   // ---- render ----
   return (
@@ -1052,9 +1090,7 @@ export function RaumplanClient({
                     childAge={child.age}
                     childGender={child.childGender}
                     wishNames={child.wishNames}
-                    onDragStart={(childId, childName) =>
-                      handleDragStart(childId, childName, null, 'child')
-                    }
+                    onDragStart={handleDragStart}
                     fromRoomId={null}
                   />
                 ))}
@@ -1080,9 +1116,7 @@ export function RaumplanClient({
                           firstName={t.firstName}
                           lastName={t.lastName}
                           gender={t.gender}
-                          onDragStart={(teamerId, teamerName) =>
-                            handleDragStart(teamerId, teamerName, null, 'teamer')
-                          }
+                          onDragStart={handleDragStart}
                           fromRoomId={null}
                         />
                       ))}
@@ -1261,54 +1295,26 @@ export function RaumplanClient({
 
 // ---- helpers ----
 
-function findChild(
-  data: RoomPlanData,
-  id: string,
-): (RoomWithOccupants['occupants'][number] & { wishNames: string[] }) | undefined {
+function buildChildLookup(data: RoomPlanData) {
+  const inRoom = new Map<string, RoomWithOccupants['occupants'][number]>()
   for (const room of data.rooms) {
-    const found = room.occupants.find((o) => o.id === id)
-    if (found) return found
-  }
-  const unassigned = data.unassigned.find((u) => u.id === id)
-  if (unassigned)
-    return {
-      ...unassigned,
-      wishTargets: [],
+    for (const occupant of room.occupants) {
+      inRoom.set(occupant.id, occupant)
     }
-  return undefined
-}
-
-function findChildInAnyRoom(
-  data: RoomPlanData,
-  id: string,
-): RoomWithOccupants['occupants'][number] | undefined {
-  for (const room of data.rooms) {
-    const found = room.occupants.find((o) => o.id === id)
-    if (found) return found
   }
-  return undefined
+  const unassigned = new Map(data.unassigned.map((child) => [child.id, child]))
+  return { inRoom, unassigned }
 }
 
-function findTeamer(data: RoomPlanData, id: string): TeamerOccupant | undefined {
+function buildTeamerLookup(data: RoomPlanData) {
+  const byId = new Map<string, TeamerOccupant>()
   for (const room of data.rooms) {
-    const found = room.teamerOccupants.find((t) => t.id === id)
-    if (found) return found
-  }
-  return data.unassignedTeamers.find((t) => t.id === id)
-}
-
-/**
- * Resolve a teamer by ID, falling back to the known team members of the event
- * and finally to a placeholder (used when applying auto-assign previews).
- */
-function resolveTeamer(data: RoomPlanData, id: string): TeamerOccupant {
-  return (
-    findTeamer(data, id) ??
-    data.allTeamers.get(id) ?? {
-      id,
-      firstName: id,
-      lastName: '',
-      gender: 'male' as const,
+    for (const teamer of room.teamerOccupants) {
+      byId.set(teamer.id, teamer)
     }
-  )
+  }
+  for (const teamer of data.unassignedTeamers) {
+    byId.set(teamer.id, teamer)
+  }
+  return byId
 }

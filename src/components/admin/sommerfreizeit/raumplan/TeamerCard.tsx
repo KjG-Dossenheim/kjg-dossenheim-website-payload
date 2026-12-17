@@ -1,5 +1,6 @@
 'use client'
 
+import { memo } from 'react'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { cn } from '@/lib/utils'
 import { Mars, Venus, ShieldUser } from 'lucide-react'
@@ -9,7 +10,12 @@ interface TeamerCardProps {
   firstName: string
   lastName: string
   gender: 'male' | 'female'
-  onDragStart: (teamerId: string, teamerName: string, fromRoomId: string | null) => void
+  onDragStart: (
+    teamerId: string,
+    teamerName: string,
+    fromRoomId: string | null,
+    kind: 'teamer',
+  ) => void
   fromRoomId: string | null
 }
 
@@ -17,7 +23,7 @@ interface TeamerCardProps {
  * A draggable card representing a team member (Teamer) in the room plan.
  * Simpler than ChildCard — teamers have no room wishes or details drawer.
  */
-export function TeamerCard({
+export const TeamerCard = memo(function TeamerCard({
   id,
   firstName,
   lastName,
@@ -36,7 +42,7 @@ export function TeamerCard({
       onDragStart={(e) => {
         e.dataTransfer.setData('text/plain', id)
         e.dataTransfer.effectAllowed = 'move'
-        onDragStart(id, fullName, fromRoomId)
+        onDragStart(id, fullName, fromRoomId, 'teamer')
       }}
       className={cn(
         'cursor-grab transition-shadow select-none hover:shadow-sm active:cursor-grabbing',
@@ -69,4 +75,4 @@ export function TeamerCard({
       </ItemMedia>
     </Item>
   )
-}
+})
