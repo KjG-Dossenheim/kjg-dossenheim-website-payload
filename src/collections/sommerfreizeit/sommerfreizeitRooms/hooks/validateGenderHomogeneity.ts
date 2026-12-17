@@ -37,12 +37,27 @@ export const validateGenderHomogeneity: CollectionBeforeChangeHook = async ({
     return data
   }
 
+  // Skip the lookup when the occupant list (and stored composition) is unchanged.
+  if (originalDoc && (originalDoc as any).genderComposition) {
+    const originalIds = (((originalDoc as any).occupants ?? []) as any[])
+      .map((o) => (typeof o === 'string' ? o : (o?.id ?? o)))
+      .filter(Boolean)
+
+    if (
+      originalIds.length === newOccupantIds.length &&
+      originalIds.every((id, index) => id === newOccupantIds[index])
+    ) {
+      return data
+    }
+  }
+
   // Fetch genders in a single query
   const registrations = await req.payload.find({
     collection: 'sommerfreizeitAnmeldung',
     where: { id: { in: newOccupantIds } },
     limit: 0,
     overrideAccess: true,
+    select: { gender: true },
   })
 
   const composition: GenderComposition = { male: 0, female: 0, diverse: 0 }

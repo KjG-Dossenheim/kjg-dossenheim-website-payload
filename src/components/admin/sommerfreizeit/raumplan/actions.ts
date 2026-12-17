@@ -122,6 +122,16 @@ function getOccupantIds(room: any): string[] {
     .filter((id): id is string => Boolean(id))
 }
 
+function getTeamerOccupantIds(room: any): string[] {
+  return ((room?.teamerOccupants ?? []) as RelationId[])
+    .map(resolveId)
+    .filter((id): id is string => Boolean(id))
+}
+
+function arraysEqual(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((value, index) => value === b[index])
+}
+
 function updateRoomOccupants(payload: Payload, roomId: string, occupantIds: string[]) {
   return payload.update({
     collection: 'sommerfreizeitRooms',
@@ -145,6 +155,7 @@ async function loadEventTeamers(payload: Payload, rawTeam: any) {
       where: { id: { in: teamIds } },
       limit: 0,
       overrideAccess: true,
+      select: { firstName: true, lastName: true, gender: true },
     })
 
     for (const t of teamResult.docs as any[]) {
@@ -307,6 +318,14 @@ export async function fetchRoomPlanData(eventId: string): Promise<RoomPlanData> 
       depth: 1,
       limit: 0,
       overrideAccess: true,
+      select: {
+        firstName: true,
+        lastName: true,
+        age: true,
+        dateOfBirth: true,
+        gender: true,
+        zimmerwunsch: true,
+      },
     }),
     payload.findByID({
       collection: 'sommerfreizeitEvents',
@@ -463,6 +482,7 @@ export async function saveRoomAssignments(
         collection: 'sommerfreizeitRooms',
         where: { id: { in: Array.from(roomIds) } },
         limit: roomIds.size,
+        depth: 0,
         overrideAccess: true,
       }),
     ])
@@ -484,20 +504,38 @@ export async function saveRoomAssignments(
       return { success: false, error: genderError }
     }
 
+    const updates: Promise<unknown>[] = []
+
     for (const roomId of roomIds) {
-      await payload.update({
-        collection: 'sommerfreizeitRooms',
-        id: roomId,
-        data: {
-          occupants: assignments[roomId] ?? [],
-          teamerOccupants: teamerAssignments?.[roomId] ?? [],
-          _status: 'published',
-        },
-        overrideAccess: true,
-        overrideLock: true,
-        context: { skipGenderValidation: true },
-      })
+      const room = roomMap.get(roomId)
+      const occupants = assignments[roomId] ?? []
+      const teamerOccupants = teamerAssignments?.[roomId] ?? []
+
+      if (
+        room &&
+        arraysEqual(getOccupantIds(room), occupants) &&
+        arraysEqual(getTeamerOccupantIds(room), teamerOccupants)
+      ) {
+        continue
+      }
+
+      updates.push(
+        payload.update({
+          collection: 'sommerfreizeitRooms',
+          id: roomId,
+          data: {
+            occupants,
+            teamerOccupants,
+            _status: 'published',
+          },
+          overrideAccess: true,
+          overrideLock: true,
+          context: { skipGenderValidation: true },
+        }),
+      )
     }
+
+    await Promise.all(updates)
 
     return { success: true }
   })
