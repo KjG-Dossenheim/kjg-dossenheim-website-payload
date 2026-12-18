@@ -148,12 +148,12 @@ export default function MeldenForm() {
                     console.log(`Challenge failed`)
                   }}
                   locale={{
-                    initial: 'Ich bin (k)ein Roboter',
+                    initial: 'Ich bin (k)ein Tannenbaum',
                     verifying: 'Überprüfung...',
                     solved: 'Verifiziert',
                     error: 'Überprüfung fehlgeschlagen',
                     wasmDisabled: 'WebAssembly ist deaktiviert',
-                    verifyingAria: 'Überprüfung, ob Sie ein Mensch sind',
+                    verifyingAria: 'Überprüfung, ob Sie ein Tannenbaum sind',
                     solvedAria: 'Überprüfung erfolgreich',
                     errorAria: 'Überprüfung fehlgeschlagen, bitte versuchen Sie es erneut',
                   }}
