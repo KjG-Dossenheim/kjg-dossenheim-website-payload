@@ -42,21 +42,49 @@ export default function ClientMap({ vekaufsort, selectedId = null, className }: 
         maxZoom={18}
       >
         <FlyToSelected vekaufsort={vekaufsort} selectedId={selectedId} />
-        {vekaufsort.map((location) => (
-          <MapMarker
-            key={location.id ?? `${location.location[0]}-${location.location[1]}`}
-            longitude={location.location[1]}
-            latitude={location.location[0]}
-          >
-            <MarkerContent>
-              <div className="bg-primary h-4 w-4 rounded-full border-2 border-white shadow-lg" />
-            </MarkerContent>
-            <MarkerTooltip>{location.name}</MarkerTooltip>
-          </MapMarker>
-        ))}
+        <MapMarkers vekaufsort={vekaufsort} />
         <MapControls showZoom />
       </Map>
     </div>
+  )
+}
+
+function flyToVerkaufsstelle(
+  map: NonNullable<ReturnType<typeof useMap>['map']>,
+  location: Verkauf,
+) {
+  // `location` is stored as `[latitude, longitude]`, MapLibre expects `[lng, lat]`.
+  map.flyTo({ center: [location.location[1], location.location[0]], zoom: 15 })
+}
+
+/**
+ * Internal component — must be a child of {@link Map} to access map context.
+ *
+ * Renders the map markers and flies to the clicked Verkaufsstelle.
+ */
+function MapMarkers({ vekaufsort }: { vekaufsort: Verkauf[] }) {
+  const { map, isLoaded } = useMap()
+
+  return (
+    <>
+      {vekaufsort.map((location) => (
+        <MapMarker
+          key={location.id ?? `${location.location[0]}-${location.location[1]}`}
+          longitude={location.location[1]}
+          latitude={location.location[0]}
+          onClick={(e) => {
+            e.stopPropagation()
+            if (!isLoaded || !map) return
+            flyToVerkaufsstelle(map, location)
+          }}
+        >
+          <MarkerContent>
+            <div className="bg-primary h-4 w-4 rounded-full border-2 border-white shadow-lg" />
+          </MarkerContent>
+          <MarkerTooltip>{location.name}</MarkerTooltip>
+        </MapMarker>
+      ))}
+    </>
   )
 }
 
@@ -78,8 +106,7 @@ function FlyToSelected({
     if (!isLoaded || !map || !selectedId) return
     const selected = vekaufsort.find((location) => location.id === selectedId)
     if (!selected) return
-    // `location` is stored as `[latitude, longitude]`, MapLibre expects `[lng, lat]`.
-    map.flyTo({ center: [selected.location[1], selected.location[0]], zoom: 15 })
+    flyToVerkaufsstelle(map, selected)
   }, [isLoaded, map, selectedId, vekaufsort])
 
   return null
