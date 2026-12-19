@@ -23,8 +23,7 @@ interface UpcomingActionsSectionProps {
 
 const DATE_BADGE_STYLES = [
   'bg-primary text-primary-foreground',
-  'bg-bdkj-yellow text-neutral-900',
-  'bg-bdkj-green text-white',
+  'bg-secondary text-secondary-foreground',
 ]
 
 export default function UpcomingActionsSection({ events }: UpcomingActionsSectionProps) {
