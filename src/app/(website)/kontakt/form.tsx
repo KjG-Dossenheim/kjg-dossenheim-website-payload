@@ -20,6 +20,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
+  Card,
   CardContent,
   CardDescription,
   CardFooter,
@@ -72,23 +73,51 @@ export default function ContactForm() {
       <Toaster richColors id="contact-form" />
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardHeader>
-            <CardTitle>Kontakt</CardTitle>
-            <CardDescription>
-              Hier können Sie uns eine Nachricht senden. Wir melden uns so schnell wie möglich bei
-              Ihnen.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <span className="flex flex-col gap-4 md:flex-row">
+          <Card>
+            <CardHeader>
+              <CardTitle>Kontakt</CardTitle>
+              <CardDescription>
+                Hier können Sie uns eine Nachricht senden. Wir melden uns so schnell wie möglich bei
+                Ihnen.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <span className="flex flex-col gap-4 md:flex-row">
+                <FormField
+                  control={form.control}
+                  name="firstName"
+                  render={({ field }) => (
+                    <FormItem className="w-full">
+                      <FormLabel>Vorname</FormLabel>
+                      <FormControl>
+                        <Input type="text" {...field} placeholder="Vorname" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="lastName"
+                  render={({ field }) => (
+                    <FormItem className="w-full">
+                      <FormLabel>Nachname</FormLabel>
+                      <FormControl>
+                        <Input type="text" {...field} placeholder="Nachname" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </span>
               <FormField
                 control={form.control}
-                name="firstName"
+                name="email"
                 render={({ field }) => (
-                  <FormItem className="w-full">
-                    <FormLabel>Vorname</FormLabel>
+                  <FormItem>
+                    <FormLabel>E-Mail</FormLabel>
                     <FormControl>
-                      <Input type="text" {...field} placeholder="Vorname" />
+                      <Input type="email" {...field} placeholder="E-Mail" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -96,92 +125,71 @@ export default function ContactForm() {
               />
               <FormField
                 control={form.control}
-                name="lastName"
+                name="phone"
                 render={({ field }) => (
-                  <FormItem className="w-full">
-                    <FormLabel>Nachname</FormLabel>
+                  <FormItem>
+                    <FormLabel>Telefonnummer</FormLabel>
                     <FormControl>
-                      <Input type="text" {...field} placeholder="Nachname" />
+                      <PhoneInput {...field} placeholder="Telefonnummer" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            </span>
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>E-Mail</FormLabel>
-                  <FormControl>
-                    <Input type="email" {...field} placeholder="E-Mail" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Telefonnummer</FormLabel>
-                  <FormControl>
-                    <PhoneInput {...field} placeholder="Telefonnummer" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="message"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Nachricht</FormLabel>
-                  <FormControl>
-                    <Textarea {...field} placeholder="Nachricht" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </CardContent>
-          <CardFooter className="flex flex-col items-start gap-3">
-            <FormItem>
-              {/* register a hidden field to ensure the captcha token is included in the submitted values */}
-              <Input type="hidden" {...form.register('captchaToken')} />
+              <FormField
+                control={form.control}
+                name="message"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nachricht</FormLabel>
+                    <FormControl>
+                      <Textarea {...field} placeholder="Nachricht" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+            <CardFooter className="flex flex-col items-start gap-3">
+              <FormItem>
+                {/* register a hidden field to ensure the captcha token is included in the submitted values */}
+                <Input type="hidden" {...form.register('captchaToken')} />
 
-              <CapWidget
-                endpoint={process.env.NEXT_PUBLIC_CAPTCHA_URL || 'https://captcha.gurl.eu.org/api/'}
-                onSolve={(token) => {
-                  form.setValue('captchaToken', token, { shouldValidate: true, shouldDirty: true })
-                  console.log(`Challenge succeeded, token : ${token}`)
-                }}
-                onError={() => {
-                  form.setValue('captchaToken', '', { shouldValidate: true })
-                  console.log(`Challenge failed`)
-                }}
-                locale={{
-                  initial: 'Ich bin (k)ein Roboter',
-                  verifying: 'Überprüfung...',
-                  solved: 'Verifiziert',
-                  error: 'Überprüfung fehlgeschlagen',
-                  wasmDisabled: 'WebAssembly ist deaktiviert',
-                  verifyingAria: 'Überprüfung, ob Sie ein Mensch sind',
-                  solvedAria: 'Überprüfung erfolgreich',
-                  errorAria: 'Überprüfung fehlgeschlagen, bitte versuchen Sie es erneut',
-                }}
-              />
-            </FormItem>
-            <Button
-              type="submit"
-              disabled={form.formState.isSubmitting || !form.watch('captchaToken')}
-            >
-              Absenden
-            </Button>
-          </CardFooter>
+                <CapWidget
+                  endpoint={
+                    process.env.NEXT_PUBLIC_CAPTCHA_URL || 'https://captcha.gurl.eu.org/api/'
+                  }
+                  onSolve={(token) => {
+                    form.setValue('captchaToken', token, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    })
+                    console.log(`Challenge succeeded, token : ${token}`)
+                  }}
+                  onError={() => {
+                    form.setValue('captchaToken', '', { shouldValidate: true })
+                    console.log(`Challenge failed`)
+                  }}
+                  locale={{
+                    initial: 'Ich bin (k)ein Roboter',
+                    verifying: 'Überprüfung...',
+                    solved: 'Verifiziert',
+                    error: 'Überprüfung fehlgeschlagen',
+                    wasmDisabled: 'WebAssembly ist deaktiviert',
+                    verifyingAria: 'Überprüfung, ob Sie ein Mensch sind',
+                    solvedAria: 'Überprüfung erfolgreich',
+                    errorAria: 'Überprüfung fehlgeschlagen, bitte versuchen Sie es erneut',
+                  }}
+                />
+              </FormItem>
+              <Button
+                type="submit"
+                disabled={form.formState.isSubmitting || !form.watch('captchaToken')}
+              >
+                Absenden
+              </Button>
+            </CardFooter>
+          </Card>
         </form>
       </Form>
     </section>
