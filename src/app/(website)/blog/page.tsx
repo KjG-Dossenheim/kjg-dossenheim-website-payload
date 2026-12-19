@@ -7,20 +7,25 @@ import React from 'react'
 // Payload CMS
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import type { BlogPost } from '@/payload-types'
 
 // Icons
 import { Calendar } from 'lucide-react'
 
-// Custom Components
-import { BlogCard } from './_components/BlogCard'
+// UI Components
+import { Card, CardContent } from '@/components/ui/card'
+import { formatDateLocale } from '@/components/common/formatDateLocale'
+
+// Blog components
+import { BlogList } from './_components/BlogList'
+import { getPostExcerpt, normalizeCategories, type BlogListItem } from './_utils'
 
 // Fetch blog posts from Payload CMS
-async function getBlogPosts(): Promise<BlogPost[]> {
+async function getBlogPosts(): Promise<BlogListItem[]> {
   try {
     const payload = await getPayload({ config })
     const { docs } = await payload.find({
       collection: 'blogPosts',
+      depth: 1,
       where: { _status: { equals: 'published' } },
       select: {
         id: true,
@@ -30,15 +35,23 @@ async function getBlogPosts(): Promise<BlogPost[]> {
         content: true,
         category: true,
         publishedAt: true,
-        featuredImage: true,
       },
       sort: '-publishedAt',
       limit: 50,
     })
-    // Pre-format date for each post, ensure slug is string
-    return (docs || []).map((post) => ({
-      ...post,
-      publishedAt: post.publishedAt ? formatDate(post.publishedAt) : '',
+
+    return docs.map((post) => ({
+      id: post.id,
+      title: post.title,
+      slug: post.slug,
+      publishedAt: post.publishedAt ?? null,
+      dateLabel: post.publishedAt ? formatDateLocale(post.publishedAt, 'd. MMMM yyyy') : null,
+      authorName:
+        typeof post.author === 'string'
+          ? 'Redaktion'
+          : `${post.author.firstName} ${post.author.lastName}`.trim() || 'Redaktion',
+      categories: normalizeCategories(post.category),
+      excerpt: getPostExcerpt(post.content),
     }))
   } catch (error) {
     console.error('Error fetching blog posts:', error)
@@ -46,63 +59,46 @@ async function getBlogPosts(): Promise<BlogPost[]> {
   }
 }
 
-// Format date to a readable string
-function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString('de-DE', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
-}
-
 export default async function BlogPage() {
-  let posts: BlogPost[] = []
-
-  try {
-    posts = await getBlogPosts()
-  } catch (error) {
-    console.error('Error fetching blog posts:', error)
-  }
+  const posts = await getBlogPosts()
 
   return (
-    <div>
-      {/* Hero Section */}
-      <section className="from-primary/10 to-secondary/10 relative overflow-hidden bg-gradient-to-r py-20">
-        <div className="relative container mx-auto px-4">
-          <div className="text-center">
-            <h1 className="text-primary mb-6 text-5xl font-bold md:text-6xl">Unser Blog</h1>
-          </div>
+    <>
+      <section className="bg-primary text-primary-foreground relative overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="bg-secondary/40 absolute -top-24 -left-24 size-64 rounded-full blur-3xl" />
+          <div className="bg-bdkj-yellow/30 absolute -right-16 -bottom-24 size-72 rounded-full blur-3xl" />
+          <div className="border-bdkj-yellow/50 absolute top-[20%] right-[12%] hidden size-20 rotate-12 rounded-3xl border-4 md:block" />
+          <div className="border-secondary/50 absolute bottom-[20%] left-[10%] hidden size-14 -rotate-12 rounded-full border-4 md:block" />
+        </div>
+
+        <div className="relative container mx-auto px-4 py-16 text-center lg:py-24">
+          <h1 className="mx-auto max-w-3xl text-4xl leading-tight font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+            Unser Blog
+          </h1>
+          <p className="text-primary-foreground/90 mx-auto mt-5 max-w-2xl text-lg text-pretty sm:text-xl">
+            Berichte, Neuigkeiten und Geschichten aus der KjG Dossenheim
+          </p>
         </div>
       </section>
 
-      <main className="container mx-auto px-4 py-12">
-        {posts.length === 0 ? (
-          <div className="border-muted-foreground/25 rounded-lg border-2 border-dashed p-12 text-center">
-            <div className="bg-muted mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
-              <Calendar className="text-muted-foreground h-6 w-6" />
-            </div>
-            <h3 className="mb-2 text-lg font-semibold">Noch keine Blog-Einträge</h3>
-            <p className="text-muted-foreground">
-              Es wurden noch keine Blog-Einträge veröffentlicht. Schauen Sie bald wieder vorbei!
-            </p>
-          </div>
-        ) : (
-          <section>
-            {/* All Posts Grid */}
-            <div className="mb-8">
-              <h2 className="text-primary text-2xl font-bold">Alle Beiträge</h2>
-              <p className="text-muted-foreground">
-                {posts.length} {posts.length === 1 ? 'Beitrag' : 'Beiträge'} gefunden
-              </p>
-            </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {posts.map((post) => (
-                <BlogCard key={post.id} post={post} />
-              ))}
-            </div>
-          </section>
-        )}
+      <main className="bg-muted/30 py-16 lg:py-24">
+        <div className="container mx-auto px-4">
+          {posts.length === 0 ? (
+            <Card className="border-muted-foreground/25 mx-auto max-w-xl border-2 border-dashed bg-transparent shadow-none ring-0">
+              <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
+                <Calendar className="text-muted-foreground size-8" />
+                <h2 className="text-lg font-semibold">Noch keine Blog-Einträge</h2>
+                <p className="text-muted-foreground">
+                  Es wurden noch keine Blog-Einträge veröffentlicht. Schauen Sie bald wieder vorbei!
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <BlogList posts={posts} />
+          )}
+        </div>
       </main>
-    </div>
+    </>
   )
 }

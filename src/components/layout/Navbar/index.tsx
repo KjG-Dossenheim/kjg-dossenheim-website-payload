@@ -43,6 +43,7 @@ import Wortmarke from '@/graphics/logo/Wortmarke'
 // Types
 import type { Header } from '@/payload-types'
 import { cn } from '@/lib/utils'
+import { PAYPAL_DONATE_URL } from '@/utilities/links'
 
 // Type definitions
 type NavigationItem = Header['navigation'][number]
@@ -66,9 +67,6 @@ const getHeaderData = cache(async () => {
   const payload = await getPayload({ config })
   return payload.findGlobal({ slug: 'header' })
 })
-
-const PAYPAL_DONATE_URL =
-  'https://www.paypal.com/donate/?hosted_button_id=VNX7B928TD4JE&locale.x=de_DE'
 
 // Logo Component
 const NavbarLogo = React.memo(function NavbarLogo() {
