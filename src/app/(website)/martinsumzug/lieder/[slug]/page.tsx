@@ -8,9 +8,10 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 
 // Icons
-import { ArrowLeft, Lock } from 'lucide-react'
+import { ArrowLeft, Lock, Music } from 'lucide-react'
 
 // UI Components
+import { Card, CardContent } from '@/components/ui/card'
 import { SongLyrics } from '@/components/song/SongLyrics'
 
 // Utilities
@@ -68,7 +69,7 @@ export default async function SongPage({ params }: { params: Promise<{ slug: str
   }
 
   return (
-    <article className="container mx-auto max-w-2xl px-4 py-10">
+    <div className="bg-muted/30 min-h-screen">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -76,43 +77,62 @@ export default async function SongPage({ params }: { params: Promise<{ slug: str
         }}
       />
 
-      <Link
-        href="/martinsumzug/lieder"
-        className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
-      >
-        <ArrowLeft className="size-4" />
-        Alle Lieder
-      </Link>
+      <section className="relative overflow-hidden bg-neutral-950 px-4 py-12 text-white md:py-16">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="bg-bdkj-yellow/15 absolute -top-24 -right-16 size-80 rounded-full blur-3xl" />
+          <div className="bg-bordeaux/20 absolute -bottom-24 -left-16 size-80 rounded-full blur-3xl" />
+        </div>
+        <div className="relative container mx-auto max-w-2xl">
+          <Link
+            href="/martinsumzug/lieder"
+            className="inline-flex items-center gap-1.5 text-sm text-white/75 transition-colors hover:text-white"
+          >
+            <ArrowLeft className="size-4" />
+            Alle Lieder
+          </Link>
 
-      <header className="mt-6 border-b pb-6">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{song.title}</h1>
-        {meta && <p className="text-muted-foreground mt-2">{meta}</p>}
-      </header>
-
-      <div className="mt-8">
-        {isToday ? (
-          <SongLyrics lyrics={song.lyrics} />
-        ) : (
-          /*
-           * Außerhalb des Umzugstags bleibt die Seite erreichbar, nur der Text
-           * fehlt — so sind Lied und Angaben schon vorab auffindbar.
-           */
-          <div className="border-muted-foreground/25 rounded-lg border-2 border-dashed p-12 text-center">
-            <div className="bg-muted mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
-              <Lock className="text-muted-foreground h-6 w-6" />
-            </div>
-            <h2 className="mb-2 text-lg font-semibold">Liedtext noch nicht verfügbar</h2>
-            <p className="text-muted-foreground">Der Liedtext wird am Umzugstag freigeschaltet.</p>
+          <div className="mt-6 flex items-start gap-4">
+            <span className="bg-bdkj-yellow/20 flex size-12 shrink-0 items-center justify-center rounded-xl">
+              <Music className="text-bdkj-yellow size-6" aria-hidden="true" />
+            </span>
+            <header>
+              <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">{song.title}</h1>
+              {meta && <p className="mt-2 text-white/80">{meta}</p>}
+            </header>
           </div>
-        )}
-      </div>
+        </div>
+      </section>
 
-      {song.copyright && (
-        <footer className="text-muted-foreground mt-10 border-t pt-4 text-xs">
-          {song.copyright}
-        </footer>
-      )}
-    </article>
+      <article className="container mx-auto max-w-2xl px-4 py-10">
+        <Card className="gap-0 py-0">
+          <CardContent className="px-6 py-6 sm:px-8 sm:py-8">
+            {isToday ? (
+              <SongLyrics lyrics={song.lyrics} />
+            ) : (
+              /*
+               * Außerhalb des Umzugstags bleibt die Seite erreichbar, nur der Text
+               * fehlt — so sind Lied und Angaben schon vorab auffindbar.
+               */
+              <div className="border-muted-foreground/25 rounded-lg border-2 border-dashed p-12 text-center">
+                <div className="bg-bdkj-yellow/20 mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
+                  <Lock className="text-foreground h-6 w-6" />
+                </div>
+                <h2 className="mb-2 text-lg font-semibold">Liedtext noch nicht verfügbar</h2>
+                <p className="text-muted-foreground">
+                  Der Liedtext wird am Umzugstag freigeschaltet.
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {song.copyright && (
+          <footer className="text-muted-foreground mt-8 border-t pt-4 text-xs">
+            {song.copyright}
+          </footer>
+        )}
+      </article>
+    </div>
   )
 }
 
