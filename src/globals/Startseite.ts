@@ -46,6 +46,30 @@ export const Startseite: GlobalConfig = {
           ],
         },
         {
+          label: 'Hero',
+          name: 'hero',
+          fields: [
+            {
+              name: 'headline',
+              label: 'Überschrift',
+              type: 'text',
+              admin: {
+                description:
+                  'Hauptüberschrift auf der Startseite. Leer lassen für die Standardüberschrift.',
+              },
+            },
+            {
+              name: 'subline',
+              label: 'Unterzeile',
+              type: 'textarea',
+              admin: {
+                description:
+                  'Text unter der Hauptüberschrift. Leer lassen für den Standardtext.',
+              },
+            },
+          ],
+        },
+        {
           name: 'meta',
           label: 'SEO',
           fields: [

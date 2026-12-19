@@ -13,18 +13,12 @@ import config from '@payload-config'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 
 // UI Components
-import { ArrowRight, Music } from 'lucide-react'
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { ArrowRight, Flame, MapPin, Music } from 'lucide-react'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ShootingStars } from '@/components/ui/shooting-stars'
 import { StarsBackground } from '@/components/ui/stars-background'
 import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 // Custom Components
 import Countdown from '@/components/common/Countdown'
@@ -105,35 +99,52 @@ export default async function Page() {
         }}
       />
       {/* Hero Section */}
-      <section className="relative flex h-screen w-full flex-col items-center justify-center gap-8 bg-neutral-900 px-6 py-24">
-        <div className="relative z-10 flex flex-col items-center justify-center gap-4 text-center text-white">
-          <div>
-            <h1 className="text-4xl font-bold md:text-5xl">
-              Martinsumzug {formatDateLocale(martinsumzug.startDate, 'yyyy')}
-            </h1>
-          </div>
-          <div>
-            <p className="mx-auto text-xl">
-              {formatDateLocale(martinsumzug.startDate, 'EEEE, d. MMMM')}
-              {' ab '}
-              {formatDateLocale(martinsumzug.startDate, 'HH:mm')}
-            </p>
-          </div>
-          <div>
+      <section className="relative flex min-h-screen w-full flex-col items-center justify-center gap-8 overflow-hidden bg-neutral-950 px-6 py-24 text-white">
+        <div className="relative z-10 flex flex-col items-center justify-center gap-5 text-center text-white">
+          <h1 className="max-w-4xl text-4xl leading-tight font-extrabold tracking-tight text-balance md:text-6xl">
+            Martinsumzug {formatDateLocale(martinsumzug.startDate, 'yyyy')}
+          </h1>
+          <p className="mx-auto max-w-2xl text-lg text-white/85 sm:text-xl">
+            {formatDateLocale(martinsumzug.startDate, 'EEEE, d. MMMM')}
+            {' ab '}
+            {formatDateLocale(martinsumzug.startDate, 'HH:mm')} Uhr
+          </p>
+          <div className="mt-2">
             <Countdown targetDate={martinsumzug.startDate} />
           </div>
+          <div className="mt-4 flex w-full flex-col gap-4 sm:w-auto sm:flex-row sm:justify-center">
+            <a
+              href="#route"
+              className={cn(
+                buttonVariants({ size: 'lg' }),
+                'bg-bdkj-yellow hover:bg-bdkj-yellow/85 h-12 gap-2 px-6 text-base text-neutral-900',
+              )}
+            >
+              <MapPin className="size-4" aria-hidden="true" />
+              Route ansehen
+            </a>
+            {songs.length > 0 && (
+              <a
+                href="#lieder"
+                className={cn(
+                  buttonVariants({ variant: 'outline', size: 'lg' }),
+                  'h-12 gap-2 border-white/40 bg-transparent px-6 text-base text-white hover:bg-white/10 hover:text-white',
+                )}
+              >
+                <Music className="size-4" aria-hidden="true" />
+                Lieder
+              </a>
+            )}
+          </div>
         </div>
-        {/*
-         * Outside the `text-center` block above so the card's own copy stays
-         * left-aligned.
-         */}
+
         <ShootingStars
           minSpeed={10}
           maxSpeed={30}
           minDelay={1200}
           maxDelay={4200}
-          starColor="#9E00FF"
-          trailColor="#2EB9DF"
+          starColor="#F7C948"
+          trailColor="#F97316"
           starWidth={10}
           starHeight={1}
         />
@@ -145,67 +156,92 @@ export default async function Page() {
           maxTwinkleSpeed={1}
         />
       </section>
-      <section>
-        <Card className="mx-auto w-full gap-0 py-0 md:flex-row md:items-stretch">
-          {/* Text column — CardHeader/CardContent keep their built-in `px-6`. */}
-          <div className="flex flex-col gap-6 py-6 md:w-full md:max-w-md">
+
+      <section id="info" className="py-16 lg:py-24">
+        <div className="container mx-auto px-4">
+          <Card className="mx-auto max-w-3xl">
             <CardHeader>
-              <h2 className="flex items-center gap-2 text-2xl font-semibold">
-                <span className="bg-primary h-8 w-1 rounded-full"></span>
+              <h2 className="flex items-center gap-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
+                <span className="bg-primary h-8 w-1 rounded-full" aria-hidden="true" />
                 Über die Veranstaltung
               </h2>
             </CardHeader>
             <CardContent>
-              <RichText data={martinsumzug.content} />
-            </CardContent>
-            {songs.length > 0 && (
-              <div className="flex flex-col items-stretch gap-2">
-                <CardHeader>
-                  <CardTitle className="flex items-center text-lg font-semibold">Lieder</CardTitle>
-                  <CardAction>
-                    <Link
-                      href="/martinsumzug/lieder"
-                      className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm transition-colors"
-                    >
-                      Alle Lieder
-                      <ArrowRight className="size-4" />
-                    </Link>
-                  </CardAction>
-                </CardHeader>
-                <CardContent>
-                  <ul className="flex flex-wrap gap-2">
-                    {songs.map((song) => (
-                      <li key={song.id}>
-                        <Link
-                          href={`/martinsumzug/lieder/${song.slug}`}
-                          className={buttonVariants({ variant: 'outline', size: 'sm' })}
-                        >
-                          <Music />
-                          {song.title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-                {!isToday && (
-                  <CardFooter>
-                    <p className="text-muted-foreground text-xs">
-                      Die Liedertexte sind am Umzugstag verfügbar.
-                    </p>
-                  </CardFooter>
-                )}
+              <div className="payload-richtext wrap-break-word">
+                <RichText data={martinsumzug.content} />
               </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      <section id="route" className="py-16 lg:py-24">
+        <div className="container mx-auto px-4">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Der Umzugsweg</h2>
+          </div>
+
+          <Card className="mx-auto w-full max-w-5xl gap-0 overflow-hidden py-0">
+            <MartinsumzugMap
+              className="h-100 md:h-140"
+              route={route}
+              start={routeStart}
+              end={routeEnd}
+            />
+          </Card>
+        </div>
+      </section>
+
+      {songs.length > 0 && (
+        <section id="lieder" className="py-16 lg:py-24">
+          <div className="container mx-auto px-4">
+            <div className="mx-auto mb-10 flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                  Lieder zum Martinsumzug
+                </h2>
+              </div>
+              <Link
+                href="/martinsumzug/lieder"
+                className={cn(
+                  buttonVariants({ variant: 'outline' }),
+                  'gap-2 self-start sm:self-auto',
+                )}
+              >
+                Alle Lieder
+                <ArrowRight data-icon="inline-end" />
+              </Link>
+            </div>
+
+            <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {songs.map((song) => {
+                const meta = [song.artist, song.year].filter(Boolean).join(' · ')
+                return (
+                  <Link key={song.id} href={`/martinsumzug/lieder/${song.slug}`} className="group">
+                    <Card className="h-full transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-xl">
+                      <CardContent className="flex items-start gap-3">
+                        <span className="bg-bdkj-yellow/25 text-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
+                          <Music className="size-5" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <CardTitle className="text-lg leading-snug">{song.title}</CardTitle>
+                          {meta && <p className="text-muted-foreground mt-1 text-sm">{meta}</p>}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                )
+              })}
+            </div>
+
+            {!isToday && (
+              <p className="text-muted-foreground mx-auto mt-6 max-w-5xl text-center text-sm">
+                Die Liedertexte sind am Umzugstag verfügbar.
+              </p>
             )}
           </div>
-          {/* Map column — stretched to the text column's height from `md` up. */}
-          <MartinsumzugMap
-            className="md:min-w-0 md:flex-1"
-            route={route}
-            start={routeStart}
-            end={routeEnd}
-          />
-        </Card>
-      </section>
+        </section>
+      )}
     </section>
   )
 }

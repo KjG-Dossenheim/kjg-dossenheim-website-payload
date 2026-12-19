@@ -1,30 +1,69 @@
 // React and Next.js
 import React from 'react'
-import Link from 'next/link'
 import type { Metadata } from 'next'
-
-// Third-party libraries
-import { ChevronRight, Newspaper, Calendar, Users, Heart, Globe } from 'lucide-react'
 
 // Payload CMS
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
-// UI Components
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { buttonVariants } from '@/components/ui/button'
+// Homepage components
+import HeroSection from './_components/home/HeroSection'
+import UpcomingActionsSection, { type HomeAction } from './_components/home/UpcomingActionsSection'
+import CtaSection from './_components/home/CtaSection'
 
-// Reusable function to get page data
-async function getPageData() {
+const FALLBACK_HEADLINE = 'Willkommen bei der KjG'
+const FALLBACK_SUBLINE =
+  'Die KjG Dossenheim vertritt die Interessen der Kinder und Jugendlichen in der katholischen Gemeinde Dossenheim'
+const UPCOMING_ACTIONS_LIMIT = 3
+
+async function getStartseite() {
   const payload = await getPayload({ config })
-  const [page] = await Promise.all([payload.findGlobal({ slug: 'startseite' })])
-  return { page }
+  return payload.findGlobal({ slug: 'startseite' })
+}
+
+async function getUpcomingActions(): Promise<HomeAction[]> {
+  try {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
+      collection: 'jahresplan',
+      overrideAccess: false,
+      where: {
+        startDate: {
+          greater_than_equal: new Date().toISOString(),
+        },
+      },
+      sort: 'startDate',
+      limit: UPCOMING_ACTIONS_LIMIT,
+      select: {
+        id: true,
+        title: true,
+        startDate: true,
+        endDate: true,
+        description: true,
+        location: true,
+        url: true,
+      },
+    })
+
+    return docs.map((event) => ({
+      id: event.id,
+      title: event.title,
+      startDate: event.startDate,
+      endDate: event.endDate,
+      description: event.description,
+      location: event.location,
+      url: event.url,
+    }))
+  } catch (error) {
+    console.error('Failed to load upcoming actions:', error)
+    return []
+  }
 }
 
 export const revalidate = 300 // Revalidate every 5 minutes
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { page } = await getPageData()
+  const page = await getStartseite()
   return {
     title: `${page.meta?.title || 'Startseite'} | ${process.env.NEXT_PUBLIC_SITE_NAME}`,
     description: page.meta?.description || '',
@@ -32,80 +71,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const { page } = await getPageData()
+  const [page, events] = await Promise.all([getStartseite(), getUpcomingActions()])
+
   return (
-    <section className="container mx-auto px-4 py-20 lg:py-32">
-      {page.neuigkeiten?.enabled && (
-        <Link href={page.neuigkeiten.link}>
-          <Alert className="mx-auto w-fit hover:underline">
-            <Newspaper className="size-4" />
-            <AlertTitle>Neuigkeiten</AlertTitle>
-            <AlertDescription className="inline-flex">
-              {page.neuigkeiten.title} <ChevronRight className="size-5" />
-            </AlertDescription>
-          </Alert>
-        </Link>
-      )}
-
-      <h1 className="mb-4 pt-5 text-center text-4xl leading-none font-extrabold tracking-tight md:text-5xl lg:text-6xl">
-        Willkommen bei der KjG
-      </h1>
-
-      <p className="mb-8 text-center text-lg font-normal sm:px-16 lg:px-48 lg:text-xl">
-        Die KjG Dossenheim vertritt die Interessen der Kinder und Jugendlichen in der katholischen
-        Gemeinde Dossenheim
-      </p>
-
-      <div className="flex flex-col space-y-4 sm:flex-row sm:justify-center sm:space-y-0 md:space-x-6">
-        <Link href="/aktionen" className={buttonVariants()}>
-          Unsere Aktionen
-          <Calendar data-icon="inline-end" />
-        </Link>
-        <Link href="/about/" className={buttonVariants({ variant: 'outline' })}>
-          Über uns
-          <ChevronRight data-icon="inline-end" />
-        </Link>
-      </div>
-
-      {/* Profilthemen Section */}
-      <div className="mt-20">
-        <h2 className="mb-8 text-center text-3xl font-bold tracking-tight md:text-4xl">
-          Unsere Profilthemen
-        </h2>
-        <p className="text-muted-foreground mb-8 text-center text-lg sm:px-16 lg:px-48">
-          Die KjG Bundesebene setzt sich für wichtige gesellschaftliche Themen ein, die auch unsere
-          Arbeit vor Ort prägen.
-        </p>
-
-        <div className="grid gap-6 md:grid-cols-3">
-          <div className="rounded-lg border p-6 text-center">
-            <Users className="text-primary mx-auto mb-4 size-12" />
-            <h3 className="mb-2 text-xl font-semibold">Demokratie & Partizipation</h3>
-            <p className="text-muted-foreground">
-              Wir fördern demokratische Teilhabe und ermutigen Kinder und Jugendliche, ihre Stimme
-              zu erheben und gesellschaftliche Verantwortung zu übernehmen.
-            </p>
-          </div>
-
-          <div className="rounded-lg border p-6 text-center">
-            <Heart className="text-primary mx-auto mb-4 size-12" />
-            <h3 className="mb-2 text-xl font-semibold">Geschlechtergerechtigkeit</h3>
-            <p className="text-muted-foreground">
-              Gleichberechtigung aller Geschlechter ist uns wichtig. Wir setzen uns für eine offene
-              und inklusive Gesellschaft ein, in der alle ihre Potentiale entfalten können.
-            </p>
-          </div>
-
-          <div className="rounded-lg border p-6 text-center">
-            <Globe className="text-primary mx-auto mb-4 size-12" />
-            <h3 className="mb-2 text-xl font-semibold">Glaube und Kirche</h3>
-            <p className="text-muted-foreground">
-              Wir setzen uns für die Belange von Kindern und Jugendlichen in der Kirche ein und
-              fördern deren Mitbestimmung.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+    <>
+      <HeroSection
+        headline={page.hero?.headline || FALLBACK_HEADLINE}
+        subline={page.hero?.subline || FALLBACK_SUBLINE}
+        neuigkeiten={page.neuigkeiten}
+      />
+      <UpcomingActionsSection events={events} />
+      <CtaSection />
+    </>
   )
 }

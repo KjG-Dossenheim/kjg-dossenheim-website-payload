@@ -2741,6 +2741,16 @@ export interface Startseite {
     link: string;
     enabled?: boolean | null;
   };
+  hero?: {
+    /**
+     * Hauptüberschrift auf der Startseite. Leer lassen für die Standardüberschrift.
+     */
+    headline?: string | null;
+    /**
+     * Text unter der Hauptüberschrift. Leer lassen für den Standardtext.
+     */
+    subline?: string | null;
+  };
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -3178,6 +3188,12 @@ export interface StartseiteSelect<T extends boolean = true> {
         title?: T;
         link?: T;
         enabled?: T;
+      };
+  hero?:
+    | T
+    | {
+        headline?: T;
+        subline?: T;
       };
   meta?:
     | T

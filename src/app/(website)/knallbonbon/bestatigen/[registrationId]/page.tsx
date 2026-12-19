@@ -5,7 +5,8 @@ import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { confirmRegistrationAction } from './actions'
 
-type ConfirmationState = 'loading' | 'success' | 'error' | 'already_confirmed' | 'deadline_expired' | 'insufficient_spots'
+type ConfirmationState =
+  'loading' | 'success' | 'error' | 'already_confirmed' | 'deadline_expired' | 'insufficient_spots'
 
 export default function ConfirmationPage() {
   const params = useParams()
@@ -59,12 +60,14 @@ export default function ConfirmationPage() {
   }, [registrationId, token])
 
   return (
-    <div className="mx-auto min-h-screen bg-gray-50 px-4 py-16">
-      <div className="mx-auto max-w-2xl">
+    <div className="container mx-auto max-w-2xl px-4 py-12 lg:py-16">
+      <div>
         {state === 'loading' && (
           <div className="rounded-lg bg-white p-8 text-center shadow-lg">
             <div className="mb-4 inline-block size-12 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
-            <h1 className="mb-2 text-2xl font-bold text-gray-900">Bestätigung wird verarbeitet...</h1>
+            <h1 className="mb-2 text-2xl font-bold text-gray-900">
+              Bestätigung wird verarbeitet...
+            </h1>
             <p className="text-gray-600">Bitte warten Sie einen Moment.</p>
           </div>
         )}
@@ -106,9 +109,7 @@ export default function ConfirmationPage() {
               <ul className="ml-6 list-disc space-y-2">
                 <li>Sie erhalten eine Bestätigungs-E-Mail an Ihre angegebene E-Mail-Adresse</li>
                 <li>Weitere Details zum Event erhalten Sie kurz vor der Veranstaltung</li>
-                <li>
-                  Bei Fragen können Sie sich jederzeit an uns wenden
-                </li>
+                <li>Bei Fragen können Sie sich jederzeit an uns wenden</li>
               </ul>
             </div>
 

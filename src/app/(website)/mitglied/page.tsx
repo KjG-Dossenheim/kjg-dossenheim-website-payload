@@ -5,10 +5,8 @@ import type { Metadata } from 'next'
 
 const MitgliedForm = dynamic(() => import('./form'), {
   loading: () => (
-    <div className="container mx-auto p-6">
-      <div className="mx-auto max-w-2xl">
-        <div className="h-96 animate-pulse rounded-lg bg-gray-200" />
-      </div>
+    <div className="mx-auto max-w-md">
+      <div className="bg-muted h-96 animate-pulse rounded-xl" />
     </div>
   ),
 })
@@ -21,5 +19,9 @@ export function generateMetadata(): Metadata {
 }
 
 export default function MitgliedPage() {
-  return <MitgliedForm />
+  return (
+    <div className="container mx-auto px-4 py-12">
+      <MitgliedForm />
+    </div>
+  )
 }

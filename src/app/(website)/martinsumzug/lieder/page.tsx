@@ -3,10 +3,11 @@ export const revalidate = 60 // 1 Minute
 
 // React and Next.js
 import React from 'react'
+import Link from 'next/link'
 import type { Metadata } from 'next'
 
 // Icons
-import { Music } from 'lucide-react'
+import { ArrowLeft, Music } from 'lucide-react'
 
 // UI Components
 import { SongListItem } from '@/components/song/SongListItem'
@@ -51,7 +52,7 @@ export default async function LiederPage() {
   }
 
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-12">
+    <div className="bg-muted/30 min-h-screen">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -59,41 +60,60 @@ export default async function LiederPage() {
         }}
       />
 
-      <header className="mb-10">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Lieder zum Martinsumzug</h1>
-        {startDate && (
-          <p className="text-muted-foreground mt-2">
-            {formatDateLocale(startDate, 'EEEE, d. MMMM yyyy')}
-          </p>
-        )}
-      </header>
-
-      {songs.length === 0 ? (
-        <div className="border-muted-foreground/25 rounded-lg border-2 border-dashed p-12 text-center">
-          <div className="bg-muted mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
-            <Music className="text-muted-foreground h-6 w-6" />
-          </div>
-          <h2 className="mb-2 text-lg font-semibold">Noch keine Lieder</h2>
-          <p className="text-muted-foreground">
-            Es wurden noch keine Lieder für den Martinsumzug hinterlegt.
-          </p>
+      <section className="relative overflow-hidden bg-neutral-950 px-4 py-16 text-white md:py-20">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="bg-bdkj-yellow/15 absolute -top-24 -left-16 size-80 rounded-full blur-3xl" />
+          <div className="bg-bordeaux/20 absolute -right-16 -bottom-24 size-80 rounded-full blur-3xl" />
         </div>
-      ) : (
-        <>
-          <ul className="flex flex-col gap-2">
-            {songs.map((song) => (
-              <li key={song.slug}>
-                <SongListItem song={song} />
-              </li>
-            ))}
-          </ul>
-          {!isToday && (
-            <p className="text-muted-foreground mt-6 text-sm">
-              Die Liedertexte sind am Umzugstag verfügbar.
+        <div className="relative container mx-auto max-w-3xl">
+          <Link
+            href="/martinsumzug"
+            className="inline-flex items-center gap-1.5 text-sm text-white/75 transition-colors hover:text-white"
+          >
+            <ArrowLeft className="size-4" />
+            Zum Martinsumzug
+          </Link>
+          <h1 className="mt-6 text-3xl font-extrabold tracking-tight md:text-4xl">
+            Lieder zum Martinsumzug
+          </h1>
+          {startDate && (
+            <p className="mt-2 text-white/80">
+              {formatDateLocale(startDate, 'EEEE, d. MMMM yyyy')}
             </p>
           )}
-        </>
-      )}
+        </div>
+      </section>
+
+      <main className="container mx-auto max-w-3xl px-4 py-12">
+        {songs.length === 0 ? (
+          <div className="border-muted-foreground/25 bg-background rounded-xl border-2 border-dashed p-12 text-center">
+            <div className="bg-bdkj-yellow/20 mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
+              <Music className="text-foreground h-6 w-6" />
+            </div>
+            <h2 className="mb-2 text-lg font-semibold">Noch keine Lieder</h2>
+            <p className="text-muted-foreground">
+              Es wurden noch keine Lieder für den Martinsumzug hinterlegt.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="bg-background ring-foreground/10 rounded-xl p-3 ring-1">
+              <ul className="flex flex-col gap-2">
+                {songs.map((song) => (
+                  <li key={song.slug}>
+                    <SongListItem song={song} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {!isToday && (
+              <p className="text-muted-foreground mt-6 text-sm">
+                Die Liedertexte sind am Umzugstag verfügbar.
+              </p>
+            )}
+          </>
+        )}
+      </main>
     </div>
   )
 }
