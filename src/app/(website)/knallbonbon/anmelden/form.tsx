@@ -16,6 +16,7 @@ import { parse, format } from 'date-fns'
 // UI Components
 import { Button } from '@/components/ui/button'
 import {
+  Card,
   CardContent,
   CardDescription,
   CardHeader,
@@ -47,17 +48,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Plus, Send, Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
-import {
-  Stepper,
-  StepperContent,
-  StepperIndicator,
-  StepperItem,
-  StepperNav,
-  StepperPanel,
-  StepperSeparator,
-  StepperTitle,
-  StepperTrigger,
-} from '@/components/reui/stepper'
+import { Stepper, StepperContent, StepperPanel } from '@/components/reui/stepper'
+import { cn } from '@/lib/utils'
 
 import { CapWidget } from '@/components/common/cap-widget'
 import {
@@ -701,15 +693,16 @@ export function KnallbonbonAnmeldungForm({ initialEvents }: { initialEvents?: Ev
   const formValues = form.watch()
 
   return (
-    <FieldSet>
-      <FieldSet>
-        <FieldLegend>Knallbonbon Anmeldung</FieldLegend>
-        <FieldDescription>
+    <Card>
+      <CardHeader>
+        <CardTitle>Knallbonbon Anmeldung</CardTitle>
+        <CardDescription>
           Hier können Sie sich für unser Knallbonbon Event anmelden.
-        </FieldDescription>
-      </FieldSet>
+        </CardDescription>
+      </CardHeader>
       <CardContent className="space-y-6">
         <Stepper
+          className="flex flex-col gap-8"
           value={currentStep}
           onValueChange={(step) => {
             // Only allow navigating back via stepper clicks (forward requires validation)
@@ -718,23 +711,69 @@ export function KnallbonbonAnmeldungForm({ initialEvents }: { initialEvents?: Ev
             }
           }}
         >
-          <StepperNav>
-            {STEPS.map((step, index) => {
-              const stepNum = index + 1
-              const isLast = stepNum === STEPS.length
-              return (
-                <StepperItem key={stepNum} step={stepNum} disabled={stepNum > currentStep}>
-                  <StepperTrigger className="flex flex-col gap-2.5">
-                    <StepperIndicator>{stepNum}</StepperIndicator>
-                    <StepperTitle>{step.label}</StepperTitle>
-                  </StepperTrigger>
-                  {STEPS.length > index + 1 && (
-                    <StepperSeparator className="group-data-[state=completed]/step:bg-primary absolute inset-x-0 top-3 left-[calc(50%+0.875rem)] m-0 group-data-[orientation=horizontal]/stepper-nav:w-[calc(100%-2rem+0.225rem)] group-data-[orientation=horizontal]/stepper-nav:flex-none" />
-                  )}
-                </StepperItem>
-              )
-            })}
-          </StepperNav>
+          <nav aria-label="Fortschritt der Anmeldung" className="w-full">
+            <ol className="flex w-full items-start">
+              {STEPS.map((step, index) => {
+                const stepNum = index + 1
+                const isActive = stepNum === currentStep
+                const isCompleted = stepNum < currentStep
+                const isReachable = stepNum <= currentStep
+
+                return (
+                  <li key={stepNum} className="flex flex-1 flex-col items-center gap-2">
+                    <span
+                      className={cn(
+                        'flex h-8 items-end justify-center text-center text-xs leading-tight font-medium sm:h-6 sm:text-sm',
+                        isActive ? 'text-foreground' : 'text-muted-foreground',
+                      )}
+                    >
+                      {step.label}
+                    </span>
+                    <div className="flex w-full items-center">
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'h-0.5 flex-1',
+                          index === 0
+                            ? 'invisible'
+                            : isCompleted || isActive
+                              ? 'bg-primary'
+                              : 'bg-muted',
+                        )}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => isCompleted && setCurrentStep(stepNum)}
+                        disabled={!isReachable}
+                        aria-current={isActive ? 'step' : undefined}
+                        aria-label={`Schritt ${stepNum}: ${step.label}`}
+                        className={cn(
+                          'flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors',
+                          isActive || isCompleted
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-border bg-muted text-muted-foreground',
+                          isCompleted && 'hover:border-primary/60 cursor-pointer',
+                        )}
+                      >
+                        {stepNum}
+                      </button>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'h-0.5 flex-1',
+                          index === STEPS.length - 1
+                            ? 'invisible'
+                            : isCompleted
+                              ? 'bg-primary'
+                              : 'bg-muted',
+                        )}
+                      />
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+          </nav>
           <StepperPanel>
             <form id="knallbonbon-form" onSubmit={form.handleSubmit(onSubmit)}>
               <StepperContent value={1}>
@@ -751,6 +790,22 @@ export function KnallbonbonAnmeldungForm({ initialEvents }: { initialEvents?: Ev
                               <Skeleton className="h-6 w-full" />
                               <Skeleton className="h-6 w-full" />
                             </div>
+                          ) : eventOptions.length === 0 ? (
+                            <div className="border-muted-foreground/25 rounded-lg border-2 border-dashed px-4 py-6 text-center">
+                              <p className="font-medium">
+                                Aktuell sind keine Veranstaltungen verfügbar.
+                              </p>
+                              <p className="text-muted-foreground mt-1 text-sm">
+                                Sobald neue Termine veröffentlicht sind, kannst du dich hier
+                                anmelden.
+                              </p>
+                              <a
+                                href="/knallbonbon"
+                                className="text-primary mt-3 inline-block text-sm font-medium hover:underline"
+                              >
+                                Zurück zur Übersicht
+                              </a>
+                            </div>
                           ) : (
                             <RadioGroup
                               value={field.value}
@@ -763,7 +818,9 @@ export function KnallbonbonAnmeldungForm({ initialEvents }: { initialEvents?: Ev
                               {eventRadioOptions}
                             </RadioGroup>
                           )}
-                          <FieldDescription>Wählen Sie eine Veranstaltung aus.</FieldDescription>
+                          {!loading && eventOptions.length > 0 && (
+                            <FieldDescription>Wählen Sie eine Veranstaltung aus.</FieldDescription>
+                          )}
                           {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                         </Field>
                       )}
@@ -1011,7 +1068,11 @@ export function KnallbonbonAnmeldungForm({ initialEvents }: { initialEvents?: Ev
           <div />
         )}
         {currentStep < 4 ? (
-          <Button type="button" onClick={handleNext} disabled={loading && currentStep === 1}>
+          <Button
+            type="button"
+            onClick={handleNext}
+            disabled={currentStep === 1 && (loading || eventOptions.length === 0)}
+          >
             Weiter
             <ChevronRight className="size-4" />
           </Button>
@@ -1034,6 +1095,6 @@ export function KnallbonbonAnmeldungForm({ initialEvents }: { initialEvents?: Ev
           </CardDescription>
         </CardFooter>
       )}
-    </FieldSet>
+    </Card>
   )
 }

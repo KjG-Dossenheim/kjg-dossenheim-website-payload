@@ -7,7 +7,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 // UI Components
-import { CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 
 import type { Metadata } from 'next'
@@ -21,7 +21,7 @@ const KnallbonbonAnmeldungForm = dynamic(
   () => import('./form').then((mod) => ({ default: mod.KnallbonbonAnmeldungForm })),
   {
     loading: () => (
-      <>
+      <Card>
         <CardHeader>
           <CardTitle>Knallbonbon Anmeldung</CardTitle>
           <CardDescription>
@@ -33,9 +33,10 @@ const KnallbonbonAnmeldungForm = dynamic(
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
           </div>
         </CardContent>
-      </>
+      </Card>
     ),
   },
 )
@@ -99,7 +100,7 @@ export default async function KnallbonbonAnmeldungPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md">
+    <section className="container mx-auto max-w-3xl px-4 py-12 lg:py-16">
       <KnallbonbonAnmeldungForm initialEvents={initialEvents} />
     </section>
   )
