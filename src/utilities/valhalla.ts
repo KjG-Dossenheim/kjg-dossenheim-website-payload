@@ -6,6 +6,8 @@
  * across visitors instead of calling upstream on every page view.
  */
 
+import { getServerSideURL } from '@/utilities/getURL'
+
 const DEFAULT_BASE_URL = 'https://valhalla1.openstreetmap.de'
 
 /** How long a resolved route stays cached, in seconds. */
@@ -83,7 +85,7 @@ export async function getWalkingRoute(
     const response = await fetch(url, {
       headers: {
         // FOSSGIS asks for an identifiable client on their public instance.
-        'User-Agent': `kjg-dossenheim-website (${process.env.NEXT_PUBLIC_SITE_URL})`,
+        'User-Agent': `kjg-dossenheim-website (${getServerSideURL()})`,
       },
       next: { revalidate: REVALIDATE_SECONDS },
       signal: AbortSignal.timeout(TIMEOUT_MS),

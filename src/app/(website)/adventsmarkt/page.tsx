@@ -18,6 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { SparklesCore } from '@/components/ui/sparkles'
 import { formatDateLocale } from '@/components/common/formatDateLocale'
 import { formatInTimeZone } from 'date-fns-tz/formatInTimeZone'
+import { getServerSideURL } from '@/utilities/getURL'
 
 async function getData() {
   const payload = await getPayload({ config })
@@ -68,7 +69,7 @@ export default async function Page() {
     organizer: {
       '@type': 'Organization',
       name: process.env.NEXT_PUBLIC_SITE_NAME,
-      url: process.env.NEXT_PUBLIC_SITE_URL,
+      url: getServerSideURL(),
     },
   }
 

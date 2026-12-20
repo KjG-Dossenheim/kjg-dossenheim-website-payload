@@ -3,6 +3,7 @@
 import { getPayload } from 'payload'
 import { render } from '@react-email/render'
 import config from '@payload-config'
+import { getServerSideURL } from '@/utilities/getURL'
 import crypto from 'crypto'
 
 export interface RegistrationData {
@@ -90,7 +91,7 @@ export async function sendVerificationEmail(email: string) {
     })
 
     // Generate verification URL
-    const verificationUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/knallbonbon/abmelden?token=${token}`
+    const verificationUrl = `${getServerSideURL()}/knallbonbon/abmelden?token=${token}`
 
     // Import email template dynamically to avoid circular dependencies
     const { verificationEmailTemplate } = await import('./emailTemplate')

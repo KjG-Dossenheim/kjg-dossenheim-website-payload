@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils'
 import { RichText } from '@/components/utils/RichText'
 import { formatDateLocale } from '@/components/common/formatDateLocale'
 import { normalizeCategories } from '@/app/(website)/blog/_utils'
+import { getServerSideURL } from '@/utilities/getURL'
 
 // Create a React component for the blog post page
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -80,7 +81,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               articleBody: typeof post.content === 'string' ? post.content : undefined,
               mainEntityOfPage: {
                 '@type': 'WebPage',
-                '@id': `${process.env.NEXT_PUBLIC_SITE_URL}/blog/${post.slug}`,
+                '@id': `${getServerSideURL()}/blog/${post.slug}`,
               },
             }),
           }}

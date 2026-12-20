@@ -16,6 +16,7 @@ import '@/styles/globals.css'
 import { Caveat } from 'next/font/google'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { WebVitals } from '@/utilities/web-vitals'
+import { getServerSideURL } from '@/utilities/getURL'
 import { Toaster } from 'sonner'
 
 const caveat = Caveat({
@@ -42,7 +43,7 @@ export function generateMetadata(): Metadata {
     openGraph: {
       title: `${process.env.NEXT_PUBLIC_SITE_NAME}`,
       description: `Die ${process.env.NEXT_PUBLIC_SITE_NAME} ist ein katholischer Jugendverband in Dossenheim`,
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}`,
+      url: getServerSideURL(),
       siteName: `${process.env.NEXT_PUBLIC_SITE_NAME}`,
       locale: 'de_DE',
       type: 'website',

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 import { isStaff } from '@/utilities/access'
+import { getClientSideURL } from '@/utilities/getURL'
 import { revalidatePost } from './hooks/revalidatePost'
 
 export const blogPosts: CollectionConfig = {
@@ -49,16 +50,14 @@ export const blogPosts: CollectionConfig = {
     // Live Preview
     livePreview: {
       url: ({ data }) => {
-        return data?.slug
-          ? `${process.env.NEXT_PUBLIC_SITE_URL}/blog/${data.slug}`
-          : ''
+        return data?.slug ? `${getClientSideURL()}/blog/${data.slug}` : ''
       },
     },
 
     // Preview URL
     preview: (data) => {
       if (data?.slug) {
-        return `${process.env.NEXT_PUBLIC_SITE_URL}/blog/${data.slug}`
+        return `${getClientSideURL()}/blog/${data.slug}`
       }
       return null
     }

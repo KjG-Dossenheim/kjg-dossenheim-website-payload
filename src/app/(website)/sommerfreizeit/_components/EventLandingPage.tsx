@@ -1,5 +1,6 @@
 import React from 'react'
 import { formatInTimeZone } from 'date-fns-tz/formatInTimeZone'
+import { getServerSideURL } from '@/utilities/getURL'
 
 import type { SommerfreizeitEvent, SommerfreizeitSetting } from '@/payload-types'
 import { formatDateLocale } from '@/components/common/formatDateLocale'
@@ -50,7 +51,7 @@ export default function EventLandingPage({ event, alter, eigenschaften }: EventL
     organizer: {
       '@type': 'Organization',
       name: process.env.NEXT_PUBLIC_SITE_NAME,
-      url: process.env.NEXT_PUBLIC_SITE_URL,
+      url: getServerSideURL(),
     },
   }
 

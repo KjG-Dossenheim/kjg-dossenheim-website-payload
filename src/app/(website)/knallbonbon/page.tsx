@@ -18,6 +18,7 @@ import { ButtonGroup, ButtonGroupText } from '@/components/ui/button-group'
 // Custom Components
 import { formatDateLocale } from '@/components/common/formatDateLocale'
 import LogoEvangelisch from '@/graphics/logo/LogoEvangelisch'
+import { getServerSideURL } from '@/utilities/getURL'
 import { User, Mail } from 'lucide-react'
 
 // Client Components
@@ -69,7 +70,7 @@ function EventCard({ event }: { event: KnallbonbonEvent }) {
             </ButtonGroupText>
           )}
         </ButtonGroup>
-        <QRDialog eventId={event.id} siteUrl={process.env.NEXT_PUBLIC_SITE_URL ?? ''} />
+        <QRDialog eventId={event.id} siteUrl={getServerSideURL()} />
       </CardFooter>
     </Card>
   )

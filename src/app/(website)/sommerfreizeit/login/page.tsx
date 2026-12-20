@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { headers as getHeaders } from 'next/headers.js'
 import { getSommerfreizeitSessionUser } from '@/lib/auth/server'
+import { getServerSideURL } from '@/utilities/getURL'
 
 import { LoginForm } from './LoginForm'
 
@@ -21,7 +22,7 @@ const sanitizeReturnTo = (returnTo?: string) => {
   if (/[\\\x00-\x1f\x7f]/.test(returnTo)) return defaultReturnTo
 
   try {
-    const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://kjg-dossenheim.org'
+    const base = getServerSideURL()
     const url = new URL(returnTo, base)
     const baseUrl = new URL(base)
     if (url.origin !== baseUrl.origin) return defaultReturnTo

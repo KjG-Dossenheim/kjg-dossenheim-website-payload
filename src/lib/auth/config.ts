@@ -1,7 +1,7 @@
 import type { BetterAuthOptions } from 'better-auth'
+import { getServerSideURL } from '@/utilities/getURL'
 
-const betterAuthBaseUrl =
-  process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+const betterAuthBaseUrl = process.env.BETTER_AUTH_URL || getServerSideURL()
 
 export const betterAuthOptions: Partial<BetterAuthOptions> = {
   baseURL: betterAuthBaseUrl,

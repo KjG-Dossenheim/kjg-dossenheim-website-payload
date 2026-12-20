@@ -1,6 +1,7 @@
 'use server'
 
 import { getAdminContext } from '@/utilities/adminAuth'
+import { getServerSideURL } from '@/utilities/getURL'
 import { createHash } from 'crypto'
 import { render } from '@react-email/render'
 import {
@@ -189,7 +190,7 @@ export async function promoteWaitlistEntry(waitlistEntryId: string): Promise<{
     const token = generateConfirmationToken(entry.id, entry.createdAt)
 
     // Build confirmation URL
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+    const siteUrl = getServerSideURL()
     const confirmationUrl = `${siteUrl}/knallbonbon/bestatigen/${entry.id}?token=${token}`
 
     // Update waitlist entry to promoted status

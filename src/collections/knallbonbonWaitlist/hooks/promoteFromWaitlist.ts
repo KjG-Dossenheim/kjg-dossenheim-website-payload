@@ -5,6 +5,7 @@ import {
   spotAvailableEmailTemplate,
   adminPromotionNotificationEmailTemplate,
 } from '@/app/(website)/knallbonbon/anmelden/emailTemplate'
+import { getServerSideURL } from '@/utilities/getURL'
 
 /**
  * Generate secure confirmation token for waitlist promotion
@@ -189,7 +190,7 @@ export async function promoteFromWaitlist(req: PayloadRequest, eventId: string):
       const token = generateConfirmationToken(entry.id, entry.createdAt)
 
       // Build confirmation URL using waitlist entry ID
-      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+      const siteUrl = getServerSideURL()
       const confirmationUrl = `${siteUrl}/knallbonbon/bestatigen/${entry.id}?token=${token}`
 
       // Mark entry promoted and send notification emails
