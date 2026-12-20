@@ -54,7 +54,7 @@ async function renderMapImage(lat: number, lng: number) {
       const tileUrl = `${OSM_TILE_URL}/${ZOOM}/${wrappedX}/${ty}.png`
       const response = await fetch(tileUrl, {
         headers: { 'User-Agent': OSM_USER_AGENT },
-        next: { revalidate: 86400 },
+        next: { revalidate: 604800 },
       })
 
       if (!response.ok) {
