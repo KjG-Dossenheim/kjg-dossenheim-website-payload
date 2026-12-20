@@ -15,7 +15,7 @@
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
-    "email-dev": "email dev --dir src/emails --port 3030",
+    "email-dev": "cross-env NODE_OPTIONS=--no-deprecation node scripts/email-dev.mjs",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
     "lint:fix": "cross-env NODE_OPTIONS=--no-deprecation eslint --fix ."
   },
