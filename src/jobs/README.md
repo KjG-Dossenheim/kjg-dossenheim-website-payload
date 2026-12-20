@@ -9,6 +9,7 @@ This directory contains Payload CMS job tasks that can be queued and executed as
 Sends registration confirmation emails asynchronously when a new Knallbonbon registration is created.
 
 **What it does:**
+
 - Sends admin notification email about the new registration
 - Sends user confirmation email (different content for waitlist vs. confirmed registrations)
 - Handles email failures gracefully with automatic retries (3 retries)
@@ -21,6 +22,7 @@ Automatically queued by the registration form submission action. Executes immedi
 Sends confirmation emails when a waitlisted user confirms their spot.
 
 **What it does:**
+
 - Sends confirmation success email to the user
 - Sends admin notification about the confirmation
 - Handles email failures gracefully with automatic retries (3 retries)
@@ -33,6 +35,7 @@ Automatically queued by the confirmation action. Executes immediately (no delay)
 Cleans up expired waitlist promotion confirmations for the Knallbonbon event system.
 
 **What it does:**
+
 - Finds registrations on the waitlist that were promoted but didn't confirm within the deadline
 - Resets their promotion status (removes `promotionSentAt` and `confirmationDeadline`)
 - Sends admin notification emails
@@ -63,7 +66,7 @@ await payload.jobs.queue({
 ```
 
 2. **Use a cron service** (recommended for production):
-   - **Vercel Cron**: Add to `vercel.json`
+   - **Coolify Scheduled Tasks**: Create a scheduled task that calls an API endpoint
    - **GitHub Actions**: Create a workflow that calls an API endpoint
    - **cron-job.org**: Set up a scheduled HTTP request
 

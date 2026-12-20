@@ -29,8 +29,8 @@ import type { PayloadRequest } from 'payload'
  * ```
  *
  * The job will need to be re-queued after each run. For automatic rescheduling,
- * consider using a cron service (Vercel Cron, GitHub Actions, etc.) to call an API
- * endpoint that queues this job.
+ * consider using a cron service (Coolify scheduled tasks, GitHub Actions, etc.)
+ * to call an API endpoint that queues this job.
  */
 export const cleanupExpiredConfirmationsJob = {
   slug: 'cleanupExpiredConfirmations',

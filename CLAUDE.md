@@ -332,4 +332,4 @@ Complex waitlist and confirmation workflow:
 
 8. **Server Actions vs API Routes**: Prefer server actions over API routes for new features. Server actions provide better type safety, performance, and integrate seamlessly with React Server Components.
 
-9. **Job Scheduling**: Jobs must be manually queued with a `waitUntil` parameter. For recurring jobs, use external cron services (Vercel Cron, GitHub Actions) to trigger re-queuing.
+9. **Job Scheduling**: Jobs must be manually queued with a `waitUntil` parameter. For recurring jobs, use external cron services (Coolify scheduled tasks, GitHub Actions) to trigger re-queuing.
