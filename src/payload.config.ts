@@ -97,6 +97,7 @@ import { sendTannenbaumMeldungWhatsappJob } from './jobs/sendTannenbaumMeldungWh
 // import { fetchIndividualOrderJob } from './jobs/pretix/fetchIndividualOrder'
 
 import { betterAuthOptions } from './lib/auth/config'
+import { getServerSideURL } from './utilities/getURL'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -239,7 +240,7 @@ export default buildConfig({
   },
   secret: process.env.PAYLOAD_SECRET || '',
   cors: {
-    origins: [`${process.env.NEXT_PUBLIC_SITE_URL}`, 'http://localhost:8081'],
+    origins: [getServerSideURL(), 'http://localhost:8081'],
     headers: ['x-custom-header'],
   },
   typescript: {
@@ -303,9 +304,9 @@ export default buildConfig({
       uploadsCollection: 'media',
       tabbedUI: true,
       generateURL: ({ doc }) =>
-        `${process.env.NEXT_PUBLIC_SITE_URL}/${doc.title?.toLocaleLowerCase() || ''}`,
+        `${getServerSideURL()}/${doc.title?.toLocaleLowerCase() || ''}`,
       generateTitle: ({ doc }) => `${doc.title || ''}`,
-      generateImage: ({ doc }) => `${process.env.NEXT_PUBLIC_SITE_URL}/api/og/?title=${encodeURIComponent(doc.title || '')}`
+      generateImage: ({ doc }) => `${getServerSideURL()}/api/og/?title=${encodeURIComponent(doc.title || '')}`
     }),
     importExportPlugin({
       collections: [{ slug: 'sommerfreizeitAnmeldung' }],

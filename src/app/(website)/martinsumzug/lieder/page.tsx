@@ -15,6 +15,7 @@ import { SongListItem } from '@/components/song/SongListItem'
 // Utilities
 import { formatDateLocale } from '@/components/common/formatDateLocale'
 import { getMartinsumzugSongData, getMartinsumzugSongs } from '@/utilities/songs'
+import { getServerSideURL } from '@/utilities/getURL'
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -47,7 +48,7 @@ export default async function LiederPage() {
       '@type': 'ListItem',
       position: index + 1,
       name: song.title,
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/martinsumzug/lieder/${song.slug}`,
+      url: `${getServerSideURL()}/martinsumzug/lieder/${song.slug}`,
     })),
   }
 

@@ -29,6 +29,7 @@ import { MartinsumzugMap } from './MartinsumzugMap'
 // Utilities
 import { isMartinsumzugToday, MARTINSUMZUG_DEFAULT_ROUTE } from '@/utilities/martinsumzug'
 import { getWalkingRoute } from '@/utilities/valhalla'
+import { getServerSideURL } from '@/utilities/getURL'
 
 export function generateMetadata(): Metadata {
   return {
@@ -86,7 +87,7 @@ export default async function Page() {
     organizer: {
       '@type': 'Organization',
       name: process.env.NEXT_PUBLIC_SITE_NAME,
-      url: process.env.NEXT_PUBLIC_SITE_URL,
+      url: getServerSideURL(),
     },
   }
 

@@ -28,6 +28,7 @@ import type { Metadata } from 'next'
 import { formatDateLocale } from '@/components/common/formatDateLocale'
 import { formatInTimeZone } from 'date-fns-tz/formatInTimeZone'
 import Countdown from '@/components/common/Countdown'
+import { getServerSideURL } from '@/utilities/getURL'
 
 async function getData() {
   const payload = await getPayload({ config })
@@ -65,7 +66,7 @@ export default async function Page() {
     organizer: {
       '@type': 'Organization',
       name: process.env.NEXT_PUBLIC_SITE_NAME,
-      url: process.env.NEXT_PUBLIC_SITE_URL,
+      url: getServerSideURL(),
     },
   }
 

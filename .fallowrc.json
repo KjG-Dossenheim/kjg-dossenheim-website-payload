@@ -3,6 +3,5 @@
   "entry": ["src/index.{ts,tsx,js,jsx}", "src/main.{ts,tsx,js,jsx}"],
   "duplicates": {},
   "rules": {},
-  "ignorePatterns": ["**/payload-types.ts", "**/globals/**", "**/collections/**"],
-  "ignoreDependencies": ["@netlify/plugin-nextjs"]
+  "ignorePatterns": ["**/payload-types.ts", "**/globals/**", "**/collections/**"]
 }

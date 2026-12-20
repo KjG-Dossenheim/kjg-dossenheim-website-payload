@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { getServerSideURL } from '@/utilities/getURL'
 
 import type { MetadataRoute } from 'next'
 
@@ -15,15 +16,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   })
 
+  const siteUrl = getServerSideURL()
+
   return [
     {
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}`,
+      url: siteUrl,
       lastModified: new Date(),
       changeFrequency: 'yearly',
       priority: 1,
     },
     ...blogPosts.docs.map((post) => ({
-      url: `${process.env.NEXT_PUBLIC_SITE_URL}/blog/${post.slug}`,
+      url: `${siteUrl}/blog/${post.slug}`,
       lastModified: new Date(post.updatedAt),
       priority: 0.8,
     }))

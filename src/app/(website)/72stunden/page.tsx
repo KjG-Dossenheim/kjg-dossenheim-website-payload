@@ -10,6 +10,7 @@ import { formatInTimeZone } from 'date-fns-tz/formatInTimeZone'
 import { buttonVariants } from '@/components/ui/button'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
+import { getServerSideURL } from '@/utilities/getURL'
 
 async function getData() {
   const payload = await getPayload({ config })
@@ -52,7 +53,7 @@ export default async function Aktion72StundenPage() {
     organizer: {
       '@type': 'Organization',
       name: process.env.NEXT_PUBLIC_SITE_NAME,
-      url: process.env.NEXT_PUBLIC_SITE_URL,
+      url: getServerSideURL(),
     },
   }
 
