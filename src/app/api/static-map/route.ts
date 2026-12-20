@@ -31,8 +31,8 @@ function latToWorldPixel(lat: number, zoom: number) {
 async function renderMapImage(lat: number, lng: number) {
   const centerX = lonToWorldPixel(lng, ZOOM)
   const centerY = latToWorldPixel(lat, ZOOM)
-  const leftWorld = centerX - IMAGE_WIDTH / 2
-  const topWorld = centerY - IMAGE_HEIGHT / 2
+  const leftWorld = Math.round(centerX - IMAGE_WIDTH / 2)
+  const topWorld = Math.round(centerY - IMAGE_HEIGHT / 2)
 
   const startTileX = Math.floor(leftWorld / TILE_SIZE)
   const endTileX = Math.floor((leftWorld + IMAGE_WIDTH - 1) / TILE_SIZE)
