@@ -82,7 +82,7 @@ pnpm lint:fix      # Auto-fix issues
 pnpm email-dev
 ```
 
-Runs email preview server on port 3030 for React Email components.
+Runs the React Email preview server on port 3030 for the preview wrappers in `src/emails/`.
 
 **Bundle analysis:**
 
@@ -247,7 +247,6 @@ Custom admin panel views are defined in `payload.config.ts` under `admin.compone
 
 - `knallbonbon` (`/knallbonbon`) - Knallbonbon management view
 - `settings` (`/settings`) - Custom settings view
-- `emailPreview` (`/email-preview`) - Email template preview
 
 Components located in `src/components/admin/views/`.
 
@@ -325,7 +324,7 @@ Complex waitlist and confirmation workflow:
 
 5. **Bundle Size**: Next.js bundle analyzer is available via `ANALYZE_BUNDLE=true pnpm build`.
 
-6. **Email Templates**: Email components are in `src/components/email/` and use `@react-email`. Preview with `pnpm email-dev`.
+6. **Email Templates**: Shared layout components are in `src/components/email/`; templates live next to their feature (e.g. `src/app/(website)/.../emailTemplate.tsx`, `src/collections/...`). Each template has a default-exported preview wrapper with `PreviewProps` sample data in `src/emails/`. Preview with `pnpm email-dev` (React Email server on port 3030); add a wrapper in `src/emails/` when adding a new template.
 
 7. **Lexical Blocks**: When adding new blocks to the editor, register them in BOTH:
    - `payload.config.ts` (BlocksFeature)

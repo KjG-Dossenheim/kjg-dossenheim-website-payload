@@ -157,10 +157,6 @@ export default buildConfig({
           path: '/sommerfreizeit/export',
           Component: '@/components/admin/sommerfreizeit/export',
         },
-        emailPreview: {
-          path: '/email-preview',
-          Component: '@/components/admin/views/PreviewEmailView',
-        },
       },
     },
   },

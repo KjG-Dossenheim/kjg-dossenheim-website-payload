@@ -58,6 +58,9 @@ lighthouse-report.json
 lighthouse-report.html
 .fallow/
 
+# React Email preview server build
+.react-email
+
 # Skills
 /.agents/skills
 /.qwen

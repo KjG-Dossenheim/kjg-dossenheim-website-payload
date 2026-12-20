@@ -45,7 +45,7 @@ pnpm build            # Production build (postbuild runs next-sitemap)
 pnpm devsafe          # rm -rf .next && dev (use when cache issues arise)
 pnpm generate:types   # Regenerate src/payload-types.ts after schema changes
 pnpm lint:fix         # Auto-fix ESLint issues
-pnpm email-dev        # Email preview server on :3030
+pnpm email-dev        # React Email preview server on :3030 (wrappers in src/emails/)
 ```
 
 > **No test suite.** The project uses ESLint + Prettier only. After changes, run `pnpm lint` to validate.
