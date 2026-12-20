@@ -1,48 +1,58 @@
-import { Section, Img, Text, Row, Column, Link } from 'react-email'
+import { Section, Img, Text, Link } from 'react-email'
+import { getServerSideURL } from '@/utilities/getURL'
 
 const MailFooter = () => (
-  <Section className="bg-primary text-center">
+  <Section className="bg-primary px-[32px] py-[40px] text-center">
     <table className="w-full">
       <tr className="w-full">
         <td align="center">
           <Img
-            alt="React Email logo"
-            height="42"
-            src="https://react.email/static/logo-without-background.png"
+            alt="KjG Dossenheim Logo"
+            height="56"
+            src={`${getServerSideURL()}/email/kjg-bildmarke-white.svg`}
+            width="56"
           />
         </td>
       </tr>
       <tr className="w-full">
         <td align="center">
           <Text className="my-[8px] text-[16px] leading-[24px] font-semibold text-white">
-            {process.env.NEXT_PUBLIC_SITE_NAME}
+            {process.env.NEXT_PUBLIC_SITE_NAME || 'KjG Dossenheim'}
           </Text>
         </td>
       </tr>
       <tr>
         <td align="center">
-          <Row className="table-cell h-[44px] w-[56px] align-bottom">
-            <Column className="pr-[8px]">
-              <Link href="https://www.facebook.com/kjg.dossenheim/">
-                <Img
-                  alt="Facebook"
-                  height="36"
-                  src="https://react.email/static/facebook-logo.png"
-                  width="36"
-                />
-              </Link>
-            </Column>
-            <Column>
-              <Link href="https://www.instagram.com/kjg.dossenheim/">
-                <Img
-                  alt="Instagram"
-                  height="36"
-                  src="https://react.email/static/instagram-logo.png"
-                  width="36"
-                />
-              </Link>
-            </Column>
-          </Row>
+          <table
+            align="center"
+            cellPadding="0"
+            cellSpacing="0"
+            role="presentation"
+            style={{ margin: '12px auto' }}
+          >
+            <tr>
+              <td style={{ padding: '0 8px' }}>
+                <Link href="https://www.facebook.com/kjg.dossenheim/">
+                  <Img
+                    alt="Facebook"
+                    height="32"
+                    src="https://cdn.simpleicons.org/facebook/ffffff"
+                    width="32"
+                  />
+                </Link>
+              </td>
+              <td style={{ padding: '0 8px' }}>
+                <Link href="https://www.instagram.com/kjg.dossenheim/">
+                  <Img
+                    alt="Instagram"
+                    height="32"
+                    src="https://cdn.simpleicons.org/instagram/ffffff"
+                    width="32"
+                  />
+                </Link>
+              </td>
+            </tr>
+          </table>
         </td>
       </tr>
       <tr>

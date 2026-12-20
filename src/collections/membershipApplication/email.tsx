@@ -1,11 +1,13 @@
 import * as React from 'react'
-import { Html, Button, Hr, Text, Heading } from 'react-email'
+import { Button, Hr, Text, Heading } from 'react-email'
+import MailBase from '@/components/email/Base'
 import { MembershipApplication } from '@/payload-types'
+import { getServerSideURL } from '@/utilities/getURL'
 import { formatDate } from 'date-fns/format'
 
 export function confirmationEmailTemplate(props: MembershipApplication) {
   return (
-    <Html lang="de">
+    <MailBase>
       <Heading>Mitgliedsantrag eingereicht</Heading>
       <Text> Hallo {props.firstName},</Text>
       <Text>
@@ -18,14 +20,13 @@ export function confirmationEmailTemplate(props: MembershipApplication) {
       </Text>
       <Text>Mit freundlichen Grüßen,</Text>
       <Text>Deine KjG Dossenheim</Text>
-      <Hr />
-    </Html>
+    </MailBase>
   )
 }
 
 export function adminNotificationEmailTemplate(props: MembershipApplication) {
   return (
-    <Html lang="de">
+    <MailBase>
       <Text>Neuer Mitgliedschaftsantrag eingegangen</Text>
       <Hr />
       <Text>
@@ -36,11 +37,11 @@ export function adminNotificationEmailTemplate(props: MembershipApplication) {
       <Text>Adresse: {props.address}</Text>
       <Text>Geburtsdatum: {formatDate(props.birthDate, 'dd.MM.yyyy')}</Text>
       <Button
-        className="bg-brand px-3 py-2 leading-4 font-medium text-white"
-        href={`${process.env.NEXT_PUBLIC_SITE_URL}/admin/collections/membershipApplication/${props.id}`}
+        className="bg-primary px-3 py-2 leading-4 font-medium text-white"
+        href={`${getServerSideURL()}/admin/collections/membershipApplication/${props.id}`}
       >
         Antrag ansehen
       </Button>
-    </Html>
+    </MailBase>
   )
 }

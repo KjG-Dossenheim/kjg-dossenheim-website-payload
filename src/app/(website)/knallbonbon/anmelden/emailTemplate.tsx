@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { Text, Heading, Section, Button, Hr, Container } from 'react-email'
 import MailBase from '@/components/email/Base'
+import { getServerSideURL } from '@/utilities/getURL'
 import { FormValues, PICKUP_OPTIONS, GENDER_OPTIONS } from './schema'
 import { format } from 'date-fns-tz/format'
 
@@ -11,7 +12,7 @@ export function confirmationEmailTemplate(
 ) {
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           {isWaitlist ? 'Anmeldung auf Warteliste' : 'Anmeldung erhalten'}
@@ -183,7 +184,7 @@ export function confirmationEmailTemplate(
           {/* Unsubscribe Button */}
           <Section className="my-8 text-center">
             <Button
-              href={process.env.NEXT_PUBLIC_SITE_URL + '/knallbonbon/abmelden'}
+              href={`${getServerSideURL()}/knallbonbon/abmelden`}
               className="inline-block rounded-lg bg-gray-600 px-6 py-2 text-sm font-medium text-white"
               style={{ backgroundColor: '#4b5563', color: '#ffffff' }}
             >
@@ -203,7 +204,7 @@ export function adminNotificationEmailTemplate(
 ) {
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           {isWaitlist ? 'Neue Wartelisten-Anmeldung' : 'Neue Anmeldung'}
@@ -355,7 +356,7 @@ export function spotAvailableEmailTemplate(
 
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           Gute Nachricht! 🎉
@@ -471,7 +472,7 @@ export function spotAvailableEmailTemplate(
 export function confirmationSuccessEmailTemplate(registration: any, eventTitle: string) {
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           Teilnahme bestätigt! ✅
@@ -541,7 +542,7 @@ export function confirmationSuccessEmailTemplate(registration: any, eventTitle: 
           {/* Unsubscribe Button */}
           <Section className="my-8 text-center">
             <Button
-              href={process.env.NEXT_PUBLIC_SITE_URL + '/knallbonbon/abmelden'}
+              href={`${getServerSideURL()}/knallbonbon/abmelden`}
               className="inline-block rounded-lg bg-gray-600 px-6 py-2 text-sm font-medium text-white"
               style={{ backgroundColor: '#4b5563', color: '#ffffff' }}
             >
@@ -563,7 +564,7 @@ export function adminPromotionNotificationEmailTemplate(
 
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           Neue Wartelisten-Beförderung
@@ -633,7 +634,7 @@ export function adminPromotionNotificationEmailTemplate(
 export function adminConfirmationNotificationEmailTemplate(registration: any, eventTitle: string) {
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           Teilnahme bestätigt
@@ -697,7 +698,7 @@ export function adminConfirmationNotificationEmailTemplate(registration: any, ev
 export function adminExpirationNotificationEmailTemplate(registration: any, eventTitle: string) {
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           Bestätigung abgelaufen

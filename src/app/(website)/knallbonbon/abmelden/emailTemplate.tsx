@@ -9,7 +9,7 @@ interface VerificationEmailProps {
 export function verificationEmailTemplate({ verificationUrl }: VerificationEmailProps) {
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           Abmeldung bestätigen

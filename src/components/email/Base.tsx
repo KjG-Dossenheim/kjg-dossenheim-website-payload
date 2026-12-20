@@ -22,7 +22,7 @@ const MailBase = ({ children }: { children: ReactNode }) => (
     >
       <Container>
         <MailHeader />
-        <Section>{children}</Section>
+        <Section className="px-[32px] py-[40px]">{children}</Section>
         <MailFooter />
       </Container>
     </Tailwind>
