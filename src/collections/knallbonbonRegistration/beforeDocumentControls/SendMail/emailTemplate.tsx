@@ -12,7 +12,7 @@ interface EmailTemplateProps {
 export function emailTemplate(props: EmailTemplateProps) {
   return (
     <MailBase>
-      <Container className="p-4">
+      <Container>
         {/* Header */}
         <Heading className="text-center text-3xl font-bold text-gray-900">{props.subject}</Heading>
 

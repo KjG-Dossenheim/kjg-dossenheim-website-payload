@@ -11,7 +11,7 @@ export function confirmationEmailTemplate(
 ) {
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           {isWaitlist ? 'Anmeldung auf Warteliste' : 'Anmeldung erhalten'}
@@ -203,7 +203,7 @@ export function adminNotificationEmailTemplate(
 ) {
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           {isWaitlist ? 'Neue Wartelisten-Anmeldung' : 'Neue Anmeldung'}
@@ -355,7 +355,7 @@ export function spotAvailableEmailTemplate(
 
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           Gute Nachricht! 🎉
@@ -471,7 +471,7 @@ export function spotAvailableEmailTemplate(
 export function confirmationSuccessEmailTemplate(registration: any, eventTitle: string) {
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           Teilnahme bestätigt! ✅
@@ -563,7 +563,7 @@ export function adminPromotionNotificationEmailTemplate(
 
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           Neue Wartelisten-Beförderung
@@ -633,7 +633,7 @@ export function adminPromotionNotificationEmailTemplate(
 export function adminConfirmationNotificationEmailTemplate(registration: any, eventTitle: string) {
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           Teilnahme bestätigt
@@ -697,7 +697,7 @@ export function adminConfirmationNotificationEmailTemplate(registration: any, ev
 export function adminExpirationNotificationEmailTemplate(registration: any, eventTitle: string) {
   return (
     <MailBase>
-      <Container className="px-6 py-8">
+      <Container>
         {/* Header */}
         <Heading className="mb-6 text-center text-3xl font-bold text-gray-900">
           Bestätigung abgelaufen
