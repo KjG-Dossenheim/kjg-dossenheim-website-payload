@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { Text, Heading, Section, Button, Hr, Container } from 'react-email'
 import MailBase from '@/components/email/Base'
+import { getServerSideURL } from '@/utilities/getURL'
 import { FormValues, PICKUP_OPTIONS, GENDER_OPTIONS } from './schema'
 import { format } from 'date-fns-tz/format'
 
@@ -183,7 +184,7 @@ export function confirmationEmailTemplate(
           {/* Unsubscribe Button */}
           <Section className="my-8 text-center">
             <Button
-              href={process.env.NEXT_PUBLIC_SITE_URL + '/knallbonbon/abmelden'}
+              href={`${getServerSideURL()}/knallbonbon/abmelden`}
               className="inline-block rounded-lg bg-gray-600 px-6 py-2 text-sm font-medium text-white"
               style={{ backgroundColor: '#4b5563', color: '#ffffff' }}
             >
@@ -541,7 +542,7 @@ export function confirmationSuccessEmailTemplate(registration: any, eventTitle: 
           {/* Unsubscribe Button */}
           <Section className="my-8 text-center">
             <Button
-              href={process.env.NEXT_PUBLIC_SITE_URL + '/knallbonbon/abmelden'}
+              href={`${getServerSideURL()}/knallbonbon/abmelden`}
               className="inline-block rounded-lg bg-gray-600 px-6 py-2 text-sm font-medium text-white"
               style={{ backgroundColor: '#4b5563', color: '#ffffff' }}
             >
