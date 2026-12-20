@@ -2,6 +2,7 @@ import * as React from 'react'
 import { Heading, Img, Link, Text } from 'react-email'
 import MailBase from '@/components/email/Base'
 import { getServerSideURL } from '@/utilities/getURL'
+import { buildStaticMapUrl } from '@/utilities/staticMap'
 import type { TannenbaumMeldungData } from './schema'
 
 function formatCoordinates(standort: TannenbaumMeldungData['standort']) {
@@ -10,7 +11,7 @@ function formatCoordinates(standort: TannenbaumMeldungData['standort']) {
 
 export function confirmationEmailTemplate(props: TannenbaumMeldungData) {
   const mapUrl = `https://www.openstreetmap.org/?mlat=${props.standort.lat}&mlon=${props.standort.lng}#map=18/${props.standort.lat}/${props.standort.lng}`
-  const mapImageUrl = `${getServerSideURL()}/api/static-map?lat=${props.standort.lat}&lng=${props.standort.lng}`
+  const mapImageUrl = buildStaticMapUrl(getServerSideURL(), props.standort.lat, props.standort.lng)
 
   return (
     <MailBase>

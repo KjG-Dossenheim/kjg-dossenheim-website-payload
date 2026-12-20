@@ -1,4 +1,9 @@
 import sharp from 'sharp'
+import {
+  formatStaticMapCoordinate,
+  hasStaticMapSigningSecret,
+  isStaticMapSignatureValid,
+} from '@/utilities/staticMap'
 
 const TILE_SIZE = 256
 const ZOOM = 18
@@ -7,6 +12,19 @@ const IMAGE_HEIGHT = 300
 const OSM_TILE_URL = 'https://tile.openstreetmap.org'
 const OSM_USER_AGENT =
   'kjg-dossenheim-website/1.0 (https://kjg-dossenheim.org; info@kjg-dossenheim.org)'
+
+const RATE_LIMIT_WINDOW_MS = 60_000
+const MAX_REQUESTS_PER_IP = 30
+const MAX_REQUESTS_GLOBAL = 120
+const MAX_TRACKED_IPS = 5_000
+const MAX_CONCURRENT_RENDERS = 4
+const RENDER_CACHE_TTL_MS = 24 * 60 * 60 * 1000
+const MAX_CACHED_MAPS = 50
+
+const requestsByIp = new Map<string, number[]>()
+let globalRequestTimestamps: number[] = []
+let activeRenders = 0
+const renderedMaps = new Map<string, { image: Buffer; createdAt: number }>()
 
 const MARKER_SVG = Buffer.from(
   `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="40" viewBox="0 0 32 40">
@@ -133,10 +151,93 @@ async function renderMapImage(lat: number, lng: number) {
     .toBuffer()
 }
 
+function getClientIp(request: Request) {
+  const forwardedFor = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+  if (forwardedFor) return forwardedFor
+  return request.headers.get('x-real-ip') || request.headers.get('cf-connecting-ip') || 'unknown'
+}
+
+function checkRateLimit(ip: string, now: number) {
+  globalRequestTimestamps = globalRequestTimestamps.filter(
+    (timestamp) => now - timestamp < RATE_LIMIT_WINDOW_MS,
+  )
+
+  if (globalRequestTimestamps.length >= MAX_REQUESTS_GLOBAL) {
+    const oldest = globalRequestTimestamps[0] ?? now
+    return {
+      limited: true,
+      retryAfterSeconds: Math.max(1, Math.ceil((RATE_LIMIT_WINDOW_MS - (now - oldest)) / 1000)),
+    }
+  }
+
+  const recentForIp = (requestsByIp.get(ip) ?? []).filter(
+    (timestamp) => now - timestamp < RATE_LIMIT_WINDOW_MS,
+  )
+
+  if (recentForIp.length >= MAX_REQUESTS_PER_IP) {
+    requestsByIp.set(ip, recentForIp)
+    const oldest = recentForIp[0] ?? now
+    return {
+      limited: true,
+      retryAfterSeconds: Math.max(1, Math.ceil((RATE_LIMIT_WINDOW_MS - (now - oldest)) / 1000)),
+    }
+  }
+
+  recentForIp.push(now)
+  requestsByIp.set(ip, recentForIp)
+  globalRequestTimestamps.push(now)
+
+  if (requestsByIp.size > MAX_TRACKED_IPS) {
+    for (const [key, timestamps] of requestsByIp) {
+      if (timestamps.every((timestamp) => now - timestamp >= RATE_LIMIT_WINDOW_MS)) {
+        requestsByIp.delete(key)
+      }
+    }
+  }
+
+  return { limited: false, retryAfterSeconds: 0 }
+}
+
+function getCachedMap(key: string, now: number) {
+  const entry = renderedMaps.get(key)
+  if (!entry) return null
+  if (now - entry.createdAt >= RENDER_CACHE_TTL_MS) {
+    renderedMaps.delete(key)
+    return null
+  }
+  return entry.image
+}
+
+function cacheMap(key: string, image: Buffer, now: number) {
+  if (renderedMaps.size >= MAX_CACHED_MAPS) {
+    const oldestKey = renderedMaps.keys().next().value
+    if (oldestKey) renderedMaps.delete(oldestKey)
+  }
+  renderedMaps.set(key, { image, createdAt: now })
+}
+
+function imageResponse(image: Buffer) {
+  return new Response(new Uint8Array(image), {
+    headers: {
+      'Content-Type': 'image/png',
+      'Cache-Control':
+        'public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800',
+    },
+  })
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
-  const lat = Number(searchParams.get('lat'))
-  const lng = Number(searchParams.get('lng'))
+  const latParam = searchParams.get('lat')
+  const lngParam = searchParams.get('lng')
+  const signature = searchParams.get('sig')
+
+  if (!latParam || !lngParam) {
+    return new Response('Ungültige Koordinaten', { status: 400 })
+  }
+
+  const lat = Number(latParam)
+  const lng = Number(lngParam)
 
   if (
     !Number.isFinite(lat) ||
@@ -149,18 +250,46 @@ export async function GET(request: Request) {
     return new Response('Ungültige Koordinaten', { status: 400 })
   }
 
+  if (!hasStaticMapSigningSecret()) {
+    console.error('Static map signing secret is not configured')
+    return new Response('Karte konnte nicht geladen werden', { status: 500 })
+  }
+
+  if (!isStaticMapSignatureValid(lat, lng, signature)) {
+    return new Response('Ungültige oder fehlende Signatur', { status: 403 })
+  }
+
+  const now = Date.now()
+  const rateLimit = checkRateLimit(getClientIp(request), now)
+  if (rateLimit.limited) {
+    return new Response('Zu viele Anfragen – bitte später erneut versuchen.', {
+      status: 429,
+      headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) },
+    })
+  }
+
+  const cacheKey = `${formatStaticMapCoordinate(lat)},${formatStaticMapCoordinate(lng)}`
+  const cachedImage = getCachedMap(cacheKey, now)
+  if (cachedImage) {
+    return imageResponse(cachedImage)
+  }
+
+  if (activeRenders >= MAX_CONCURRENT_RENDERS) {
+    return new Response('Zu viele Anfragen – bitte später erneut versuchen.', {
+      status: 429,
+      headers: { 'Retry-After': '2' },
+    })
+  }
+
+  activeRenders += 1
   try {
     const image = await renderMapImage(lat, lng)
-
-    return new Response(new Uint8Array(image), {
-      headers: {
-        'Content-Type': 'image/png',
-        'Cache-Control':
-          'public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800',
-      },
-    })
+    cacheMap(cacheKey, image, now)
+    return imageResponse(image)
   } catch (error) {
     console.error('Failed to render static map image:', error)
     return new Response('Karte konnte nicht geladen werden', { status: 502 })
+  } finally {
+    activeRenders -= 1
   }
 }
