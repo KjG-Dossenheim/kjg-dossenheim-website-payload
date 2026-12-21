@@ -4,65 +4,66 @@ import { getPayload } from 'payload'
 
 import config from '@payload-config'
 import { getServerSideURL } from '@/utilities/getURL'
+import { getStaticRoutePaths } from '@/utilities/sitemapRoutes'
 import { getMartinsumzugSongs } from '@/utilities/songs'
 
-const STATIC_ROUTES: Array<{
-  path: string
-  changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency']
+type RouteMeta = {
+  changeFrequency: NonNullable<MetadataRoute.Sitemap[number]['changeFrequency']>
   priority: number
-}> = [
-  { path: '', changeFrequency: 'weekly', priority: 1.0 },
-  { path: '/about', changeFrequency: 'monthly', priority: 0.8 },
-  { path: '/aktionen', changeFrequency: 'monthly', priority: 0.8 },
-  { path: '/team', changeFrequency: 'monthly', priority: 0.8 },
-  { path: '/kontakt', changeFrequency: 'yearly', priority: 0.7 },
-  { path: '/mitglied', changeFrequency: 'yearly', priority: 0.7 },
-  { path: '/feedback', changeFrequency: 'yearly', priority: 0.6 },
-  { path: '/sommerfreizeit', changeFrequency: 'weekly', priority: 0.8 },
-  { path: '/sommerfreizeit/anmelden', changeFrequency: 'weekly', priority: 0.7 },
-  { path: '/sommerfreizeit/buchen', changeFrequency: 'weekly', priority: 0.7 },
-  { path: '/sommerfreizeit/informationen', changeFrequency: 'monthly', priority: 0.7 },
-  { path: '/sommerfreizeit/packliste', changeFrequency: 'monthly', priority: 0.7 },
-  { path: '/sommerfreizeit/feedback', changeFrequency: 'monthly', priority: 0.6 },
-  { path: '/knallbonbon', changeFrequency: 'weekly', priority: 0.8 },
-  { path: '/knallbonbon/anmelden', changeFrequency: 'weekly', priority: 0.7 },
-  { path: '/knallbonbon/abmelden', changeFrequency: 'monthly', priority: 0.5 },
-  { path: '/tannenbaumaktion', changeFrequency: 'weekly', priority: 0.8 },
-  { path: '/tannenbaumaktion/melden', changeFrequency: 'weekly', priority: 0.7 },
-  { path: '/martinsumzug', changeFrequency: 'monthly', priority: 0.8 },
-  { path: '/martinsumzug/lieder', changeFrequency: 'monthly', priority: 0.7 },
-  { path: '/adventsmarkt', changeFrequency: 'monthly', priority: 0.8 },
-  { path: '/72stunden', changeFrequency: 'yearly', priority: 0.7 },
-  { path: '/impressum', changeFrequency: 'yearly', priority: 0.3 },
-  { path: '/agb', changeFrequency: 'yearly', priority: 0.3 },
-  { path: '/datenschutz', changeFrequency: 'yearly', priority: 0.3 },
-  { path: '/datenschutz/allgemein', changeFrequency: 'yearly', priority: 0.3 },
-  { path: '/datenschutz/sommerfreizeit', changeFrequency: 'yearly', priority: 0.3 },
-]
+}
+
+const DEFAULT_ROUTE_META: RouteMeta = {
+  changeFrequency: 'monthly',
+  priority: 0.6,
+}
+
+const ROUTE_META_OVERRIDES: Record<string, Partial<RouteMeta>> = {
+  '/': { changeFrequency: 'weekly', priority: 1.0 },
+  '/blog': { changeFrequency: 'weekly', priority: 0.9 },
+  '/sommerfreizeit': { changeFrequency: 'weekly', priority: 0.8 },
+  '/knallbonbon': { changeFrequency: 'weekly', priority: 0.8 },
+  '/tannenbaumaktion': { changeFrequency: 'weekly', priority: 0.8 },
+  '/impressum': { changeFrequency: 'yearly', priority: 0.3 },
+  '/agb': { changeFrequency: 'yearly', priority: 0.3 },
+  '/datenschutz': { changeFrequency: 'yearly', priority: 0.3 },
+  '/datenschutz/allgemein': { changeFrequency: 'yearly', priority: 0.3 },
+  '/datenschutz/sommerfreizeit': { changeFrequency: 'yearly', priority: 0.3 },
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection()
   const siteUrl = getServerSideURL()
   const now = new Date()
 
-  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map(
-    ({ path, changeFrequency, priority }) => ({
-      url: `${siteUrl}${path}`,
-      lastModified: now,
-      changeFrequency,
-      priority,
-    }),
-  )
+  const staticEntries: MetadataRoute.Sitemap = (await getStaticRoutePaths()).map((routePath) => ({
+    url: routePath === '/' ? siteUrl : `${siteUrl}${routePath}`,
+    lastModified: now,
+    ...DEFAULT_ROUTE_META,
+    ...(ROUTE_META_OVERRIDES[routePath] ?? {}),
+  }))
 
   try {
     const payload = await getPayload({ config })
-    const [songs, teamMembers] = await Promise.all([
+    const [songs, teamMembers, blogPosts] = await Promise.all([
       getMartinsumzugSongs(),
       payload.find({
         collection: 'team',
         pagination: false,
         depth: 0,
         select: {
+          updatedAt: true,
+        },
+      }),
+      payload.find({
+        collection: 'blogPosts',
+        pagination: false,
+        depth: 0,
+        overrideAccess: false,
+        where: {
+          _status: { equals: 'published' },
+        },
+        select: {
+          slug: true,
           updatedAt: true,
         },
       }),
@@ -84,7 +85,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }))
 
-    return [...staticEntries, ...songEntries, ...teamEntries]
+    const blogEntries: MetadataRoute.Sitemap = blogPosts.docs
+      .filter((post) => Boolean(post.slug))
+      .map((post) => ({
+        url: `${siteUrl}/blog/${post.slug}`,
+        lastModified: post.updatedAt ? new Date(post.updatedAt) : now,
+        changeFrequency: 'monthly',
+        priority: 0.8,
+      }))
+
+    return [...staticEntries, ...songEntries, ...teamEntries, ...blogEntries]
   } catch (error) {
     console.error('[sitemap] Failed to fetch dynamic entries:', error)
     return staticEntries

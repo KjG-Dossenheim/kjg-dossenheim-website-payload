@@ -48,11 +48,11 @@ Next.js 16 App Router + Payload CMS 3.97 website for a Catholic youth organizati
 - `src/app/(website)/` — public German site: layout (Navbar/Footer/ThemeProvider, Umami script, Geist + Caveat fonts), ISR pages (`export const revalidate` 60–600), Server Actions in colocated `actions.ts` (exceptions: `sommerfreizeit/anmelden/action.ts`, `kontakt/sendMail.ts`), sub-site `/sommerfreizeit/*`.
 - `src/app/(payload)/` — Payload admin + REST/GraphQL. **Generated — never edit** `layout.tsx`, `admin/importMap.js`, `admin/[[...segments]]/page.tsx`, `api/**`.
 - `src/app/api/static-map/` — only custom route handler (signed map PNG). Prefer Server Actions over new API routes.
-- `src/app/robots.ts`, `src/app/sitemap.ts`, `src/app/(website)/blog/sitemap.ts` — Next metadata routes (`await connection()`, `getServerSideURL()`); add new public routes to `src/app/sitemap.ts`.
+- `src/app/robots.ts`, `src/app/sitemap.ts` — Next metadata routes (`await connection()`, `getServerSideURL()`). Static sitemap routes are auto-discovered from the `(website)` route tree (`src/utilities/sitemapRoutes.ts`); add new private sections to `PRIVATE_ROUTE_PREFIXES` (`src/utilities/privateRoutes.ts`), shared with `robots.ts`.
 - `src/collections/`, `src/globals/` — Payload models; hooks colocated in `hooks/`, custom doc controls in `beforeDocumentControls/<Name>/{index.tsx,actions.ts}`.
 - `src/components/` — `admin/` (custom views, list widgets, row labels), `common/`, `email/` (shared `MailBase` = `Base.tsx` + Header/Footer), `layout/`, `ui/` (shadcn), `reui/`, `song/`, `utils/RichText/`.
 - `src/jobs/` — Payload job tasks (`src/jobs/pretix/` helpers + schemas).
-- `src/utilities/` — shared server helpers (`getURL.ts`, `access.ts`, `adminAuth.ts`, `env.ts`, `verifyCaptcha.ts`, `staticMap.ts`, `valhalla.ts`, `openwa.ts`, `pretix.ts`, `sommerfreizeitPage.ts`, `songs.ts`, `validation/`).
+- `src/utilities/` — shared server helpers (`getURL.ts`, `access.ts`, `adminAuth.ts`, `env.ts`, `verifyCaptcha.ts`, `staticMap.ts`, `valhalla.ts`, `openwa.ts`, `pretix.ts`, `sommerfreizeitPage.ts`, `songs.ts`, `sitemapRoutes.ts`, `privateRoutes.ts`, `validation/`).
 - `src/lib/` — `utils.ts` (`cn`), `auth/` (`config.ts`, `client.ts`, `server.ts`).
 - `src/emails/` — React Email preview wrappers. `src/types/` — Pretix types. `src/styles/` — `globals.css`, `theme.css`, `payloadStyles.css`, `typeset.css`.
 
