@@ -85,6 +85,7 @@ pnpm build
 - Access the admin panel at `/admin` for content management.
 - Website pages are available under `/` and subroutes (see folder structure below).
 - Preview React Email templates at http://localhost:3030 with `pnpm email-dev`.
+- Background jobs are documented in [src/jobs/README.md](src/jobs/README.md).
 
 ## Database & Storage
 

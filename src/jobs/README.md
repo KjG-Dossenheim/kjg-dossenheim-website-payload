@@ -4,80 +4,28 @@ This directory contains Payload CMS job tasks that can be queued and executed as
 
 ## Available Jobs
 
-### sendRegistrationEmails
+All tasks are registered in `src/payload.config.ts` under `jobs.tasks`.
 
-Sends registration confirmation emails asynchronously when a new Knallbonbon registration is created.
-
-**What it does:**
-
-- Sends admin notification email about the new registration
-- Sends user confirmation email (different content for waitlist vs. confirmed registrations)
-- Handles email failures gracefully with automatic retries (3 retries)
-
-**Usage:**
-Automatically queued by the registration form submission action. Executes immediately (no delay).
-
-### sendConfirmationEmails
-
-Sends confirmation emails when a waitlisted user confirms their spot.
-
-**What it does:**
-
-- Sends confirmation success email to the user
-- Sends admin notification about the confirmation
-- Handles email failures gracefully with automatic retries (3 retries)
-
-**Usage:**
-Automatically queued by the confirmation action. Executes immediately (no delay).
-
-### cleanupExpiredConfirmations
-
-Cleans up expired waitlist promotion confirmations for the Knallbonbon event system.
-
-**What it does:**
-
-- Finds registrations on the waitlist that were promoted but didn't confirm within the deadline
-- Resets their promotion status (removes `promotionSentAt` and `confirmationDeadline`)
-- Sends admin notification emails
-- Triggers promotion for the next person in line
-
-**Scheduling:**
-
-This job needs to be manually queued. To run it daily at 1:00 AM, you can:
-
-1. **Manually queue it once** (it will need to be re-queued after each run):
-
-```typescript
-import { getPayload } from 'payload'
-import config from '@payload-config'
-
-const payload = await getPayload({ config })
-
-// Calculate next 1:00 AM
-const nextRun = new Date()
-nextRun.setDate(nextRun.getDate() + 1)
-nextRun.setHours(1, 0, 0, 0)
-
-await payload.jobs.queue({
-  task: 'cleanupExpiredConfirmations',
-  input: {},
-  waitUntil: nextRun,
-})
-```
-
-2. **Use a cron service** (recommended for production):
-   - **Coolify Scheduled Tasks**: Create a scheduled task that calls an API endpoint
-   - **GitHub Actions**: Create a workflow that calls an API endpoint
-   - **cron-job.org**: Set up a scheduled HTTP request
+| Slug                            | Trigger                                                                      | Purpose                                                                                                                                                           |
+| ------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sendRegistrationEmails`        | Queued by the Knallbonbon registration action                                | Admin notification + user confirmation/waitlist email (3 retries)                                                                                                 |
+| `sendConfirmationEmails`        | Queued by the Knallbonbon confirmation action                                | Confirmation success email to the user + admin notification                                                                                                       |
+| `cleanupExpiredConfirmations`   | Not queued automatically — queue manually (`payload.jobs.queue`) when needed | Resets expired waitlist promotions, notifies admins, promotes the next person in line                                                                             |
+| `importPretixCustomers`         | Queued by the admin `ImportPretixCustomers` action                           | Imports Pretix customers into `sommerfreizeitUsers`                                                                                                               |
+| `importPretixOrders`            | Queued by the admin `ImportPretixOrders` action                              | Imports Pretix orders into `sommerfreizeitOrders` / `sommerfreizeitAnmeldung`                                                                                     |
+| `syncPretixStatus`              | Not queued in code today — queue manually to reconcile statuses              | Fetches Pretix orders and syncs `status`/`pretixStatus` into orders and Anmeldungen (the collections' `afterChange` hooks already sync status changes on the fly) |
+| `sendTannenbaumMeldungEmails`   | Queued by `tannenbaumaktion/melden/actions.ts`                               | Sends confirmation email to the reporter + admin notification                                                                                                     |
+| `sendTannenbaumMeldungWhatsapp` | Queued by `tannenbaumaktion/melden/actions.ts`                               | Posts the report to the Tannenbaumaktion WhatsApp group via `src/utilities/openwa.ts`                                                                             |
 
 ## How Jobs Work
 
-Jobs in Payload CMS 3.x are stored in the `payload-jobs` MongoDB collection and processed automatically when `autoRun` is enabled in the config.
+Jobs in Payload CMS 3.x are stored in the `payload-jobs` MongoDB collection and processed automatically:
 
-- Jobs are queued using `payload.jobs.queue()`
-- The `waitUntil` parameter allows scheduling jobs for future execution
-- Jobs can be retried automatically on failure (configured with `retries` property)
-- Job status can be monitored through the Payload admin panel
+- `jobs.autoRun` is enabled in `src/payload.config.ts` with the cron `* * * * *` (every minute, batch limit 100), so queued jobs run without an external scheduler or cron service.
+- Jobs are queued using `payload.jobs.queue({ task, input })`; the `waitUntil` parameter schedules a job for the future.
+- Jobs can be retried automatically on failure (configured with the `retries` property).
+- The `payload-jobs` collection is visible to and manageable by staff (`users` collection) only.
+- Job status can be monitored through the Payload admin panel.
 
 ## Creating New Jobs
 
@@ -86,6 +34,7 @@ To create a new job:
 1. Create a new file in `src/jobs/` with your job configuration
 2. Export a task config object with `slug`, `interfaceName`, and `handler`
 3. Import and add it to the `tasks` array in `src/payload.config.ts`
+4. Run `pnpm generate:types` so the task slug is typed in `payload-types.ts`
 
 Example:
 
