@@ -47,9 +47,6 @@ next-env.d.ts
 # local env files
 .env
 /media
-public/sitemap-0.xml
-public/sitemap.xml
-public/robots.txt
 /.vscode
 lighthouse-report.json
 lighthouse-report.html

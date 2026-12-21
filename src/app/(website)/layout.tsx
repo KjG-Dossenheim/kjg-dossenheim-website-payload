@@ -38,12 +38,13 @@ const geistMono = Geist_Mono({
 
 export function generateMetadata(): Metadata {
   return {
+    metadataBase: new URL(getServerSideURL()),
     title: `${process.env.NEXT_PUBLIC_SITE_NAME}`,
     description: `Die ${process.env.NEXT_PUBLIC_SITE_NAME} ist ein katholischer Jugendverband in Dossenheim`,
     openGraph: {
       title: `${process.env.NEXT_PUBLIC_SITE_NAME}`,
       description: `Die ${process.env.NEXT_PUBLIC_SITE_NAME} ist ein katholischer Jugendverband in Dossenheim`,
-      url: getServerSideURL(),
+      url: '/',
       siteName: `${process.env.NEXT_PUBLIC_SITE_NAME}`,
       locale: 'de_DE',
       type: 'website',
