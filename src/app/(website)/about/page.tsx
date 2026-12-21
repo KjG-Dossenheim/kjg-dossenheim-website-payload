@@ -1,76 +1,16 @@
 // React and Next.js
-import React from 'react'
-import Link from 'next/link'
 import type { Metadata } from 'next'
-
-// Third-party libraries
-import {
-  ArrowRight,
-  Calendar,
-  HeartHandshake,
-  Megaphone,
-  Signature,
-  Sparkles,
-  Users,
-} from 'lucide-react'
 
 // Payload CMS
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
 // UI Components
-import { buttonVariants } from '@/components/ui/button'
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
+import { Card, CardContent } from '@/components/ui/card'
 
 // Custom Components
 import { RichText } from '@/components/utils/RichText'
 import CtaSection from '@/app/(website)/_components/home/CtaSection'
-
-const VALUES = [
-  {
-    title: 'Gemeinschaft',
-    description: 'Wir sind ein bunter Haufen und schaffen einen Ort, an dem sich alle wohlfühlen.',
-    icon: HeartHandshake,
-    iconClass: 'bg-primary/10 text-primary',
-  },
-  {
-    title: 'Mitbestimmung',
-    description: 'Kinder und Jugendliche gestalten unser Programm und unsere Aktionen aktiv mit.',
-    icon: Megaphone,
-    iconClass: 'bg-bdkj-yellow/25 text-neutral-900',
-  },
-  {
-    title: 'Abenteuer & Spaß',
-    description: 'Freizeiten, Aktionen und Ausflüge sorgen für unvergessliche Erlebnisse.',
-    icon: Sparkles,
-    iconClass: 'bg-bdkj-green/20 text-foreground',
-  },
-]
-
-const QUICK_LINKS = [
-  {
-    title: 'Unser Team',
-    description: 'Lerne die Menschen kennen, die die KjG Dossenheim gestalten.',
-    href: '/team',
-    icon: Users,
-    iconClass: 'bg-primary/10 text-primary',
-  },
-  {
-    title: 'Unsere Aktionen',
-    description: 'Erfahre, was gerade bei uns los ist und welche Termine anstehen.',
-    href: '/aktionen',
-    icon: Calendar,
-    iconClass: 'bg-bdkj-yellow/25 text-neutral-900',
-  },
-  {
-    title: 'Mitglied werden',
-    description: 'Werde Teil der KjG Dossenheim und gestalte unser Programm mit.',
-    href: '/mitglied',
-    icon: Signature,
-    iconClass: 'bg-bdkj-green/20 text-foreground',
-  },
-]
 
 export function generateMetadata(): Metadata {
   return {
