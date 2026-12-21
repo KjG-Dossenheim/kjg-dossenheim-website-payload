@@ -62,7 +62,7 @@ Next.js 16 App Router + Payload CMS 3.97 website for a Catholic youth organizati
 - Cache: `React.cache()` for per-request (`getSommerfreizeitPage`), `unstable_cache` + `revalidate`/tags for cross-request (`getMartinsumzugSongData`). After CMS edits, hooks call `revalidatePath` / `revalidateTag` (see `src/collections/blogPost/hooks/revalidatePost.ts`).
 - Server Actions: `'use server'` at top, zod `safeParse`, return discriminated result objects (e.g. `{ success: false, error: 'validation-error', message: '…' }`) instead of throwing; user-facing messages in German.
 - Public forms: validate captcha with `verifyCaptchaToken` (`src/utilities/verifyCaptcha.ts`) before writing. Writing as an anonymous visitor requires `overrideAccess: true` **plus** a comment explaining the check that replaces access control.
-- Side effects after a write (email, WhatsApp) go through `payload.jobs.queue({ task, input })` inside try/catch so the primary write still succeeds.
+- Side effects after a write (email, WhatsApp) go through `payload.jobs.queue({ task, queue: JOBS_QUEUE, input })` (`JOBS_QUEUE` from `@/jobs/queue`) inside try/catch so the primary write still succeeds.
 - Auth for actions/pages: `getAdminContext()` (`src/utilities/adminAuth.ts`) for staff actions; `getSommerfreizeitSessionUser(payload, headers)` (`src/lib/auth/server.ts`) for parent accounts; `payload.auth({ headers })` for raw Payload auth.
 
 ## Auth & access control
@@ -93,7 +93,7 @@ Next.js 16 App Router + Payload CMS 3.97 website for a Catholic youth organizati
 ## Jobs
 
 - Tasks registered in `payload.config.ts` (`jobs.tasks`): cleanupExpiredConfirmations, sendRegistrationEmails, sendConfirmationEmails, importPretixCustomers, importPretixOrders, syncPretixStatus, sendTannenbaumMeldungEmails, sendTannenbaumMeldungWhatsapp.
-- `jobs.autoRun` cron runs every minute, so queued jobs execute without an external scheduler; the jobs collection is visible to staff only.
+- `jobs.autoRun` cron runs every minute and polls only the environment's queue (`JOBS_QUEUE` in `src/jobs/queue.ts`; env var `JOBS_QUEUE`, defaults `local` in dev / `default` in prod) — local and hosted servers share the database but never execute each other's jobs. Always pass `queue: JOBS_QUEUE` when queueing; the jobs collection is visible to staff only.
 - Job docs and template: `src/jobs/README.md`.
 
 ## Integrations

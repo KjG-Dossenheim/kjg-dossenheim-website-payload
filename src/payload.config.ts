@@ -94,6 +94,7 @@ import { importPretixOrdersJob } from './jobs/importPretixOrders'
 import { syncPretixStatusJob } from './jobs/syncPretixStatus'
 import { sendTannenbaumMeldungEmailsJob } from './jobs/sendTannenbaumMeldungEmails'
 import { sendTannenbaumMeldungWhatsappJob } from './jobs/sendTannenbaumMeldungWhatsapp'
+import { JOBS_QUEUE } from './jobs/queue'
 // import { fetchIndividualOrderJob } from './jobs/pretix/fetchIndividualOrder'
 
 import { betterAuthOptions } from './lib/auth/config'
@@ -281,7 +282,7 @@ export default buildConfig({
       {
         cron: '* * * * *', // every minute
         limit: 100,
-        queue: 'default',
+        queue: JOBS_QUEUE,
       },
     ],
   },

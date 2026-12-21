@@ -3,6 +3,7 @@
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
+import { JOBS_QUEUE } from '@/jobs/queue'
 
 type QueueImportPretixOrdersResult = {
   success: boolean
@@ -28,6 +29,7 @@ export async function queueImportPretixOrders(args?: {
 
     const queuedJob = await payload.jobs.queue({
       task: 'importPretixOrders',
+      queue: JOBS_QUEUE,
       input: {
         pretixEventId,
         updateExisting: true,

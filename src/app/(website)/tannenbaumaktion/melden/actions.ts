@@ -2,6 +2,7 @@
 
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { JOBS_QUEUE } from '@/jobs/queue'
 import { verifyCaptchaToken } from '@/utilities/verifyCaptcha'
 import { formSchema } from './schema'
 
@@ -62,6 +63,7 @@ export async function submitTannenbaumMeldung(formData: unknown): Promise<Submit
     try {
       await payloadClient.jobs.queue({
         task: 'sendTannenbaumMeldungEmails',
+        queue: JOBS_QUEUE,
         input: {
           formValues: {
             email: formValues.email,
@@ -79,6 +81,7 @@ export async function submitTannenbaumMeldung(formData: unknown): Promise<Submit
     try {
       await payloadClient.jobs.queue({
         task: 'sendTannenbaumMeldungWhatsapp',
+        queue: JOBS_QUEUE,
         input: {
           formValues: {
             email: formValues.email,

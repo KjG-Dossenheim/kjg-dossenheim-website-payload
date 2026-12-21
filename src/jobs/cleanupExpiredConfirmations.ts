@@ -13,6 +13,7 @@ import type { PayloadRequest } from 'payload'
  * // In a server component or API route:
  * import { getPayload } from 'payload'
  * import config from '@payload-config'
+ * import { JOBS_QUEUE } from '@/jobs/queue'
  *
  * const payload = await getPayload({ config })
  *
@@ -23,6 +24,7 @@ import type { PayloadRequest } from 'payload'
  *
  * await payload.jobs.queue({
  *   task: 'cleanupExpiredConfirmations',
+ *   queue: JOBS_QUEUE,
  *   input: {},
  *   waitUntil: nextRun,
  * })

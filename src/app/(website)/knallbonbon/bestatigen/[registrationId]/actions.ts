@@ -3,6 +3,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { createHash } from 'crypto'
+import { JOBS_QUEUE } from '@/jobs/queue'
 
 /**
  * Generate confirmation token for validation
@@ -152,6 +153,7 @@ export async function confirmRegistrationAction(
     // Queue confirmation email sending job
     await payload.jobs.queue({
       task: 'sendConfirmationEmails',
+      queue: JOBS_QUEUE,
       input: {
         registration: JSON.parse(JSON.stringify(newRegistration)), // Serialize for job queue
         eventTitle: event.title,

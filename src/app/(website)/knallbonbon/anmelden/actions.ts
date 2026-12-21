@@ -2,6 +2,7 @@
 
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { JOBS_QUEUE } from '@/jobs/queue'
 import { verifyCaptchaToken } from '@/utilities/verifyCaptcha'
 
 import { formSchema } from './schema'
@@ -129,6 +130,7 @@ export async function submitKnallbonbonRegistration(formData: unknown) {
     try {
       await payloadClient.jobs.queue({
         task: 'sendRegistrationEmails',
+        queue: JOBS_QUEUE,
         input: {
           formValues,
           eventTitle: event.title,

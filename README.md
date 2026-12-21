@@ -51,6 +51,10 @@ Create a `.env` file in the root directory and configure the variables below.
 
 - `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`
 
+**Background jobs**
+
+- `JOBS_QUEUE` — Payload jobs queue for this server (defaults to `local` in development and `default` in production). Local dev and the hosted server share the database, so set distinct values per environment (e.g. `local` locally, `hosted` on the server) so each server only processes its own jobs — see [src/jobs/README.md](src/jobs/README.md).
+
 **Media storage (Cloudflare R2 via the S3 API)**
 
 - `S3_BUCKET_NAME`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `CLOUDFLARE_ACCOUNT_ID`
