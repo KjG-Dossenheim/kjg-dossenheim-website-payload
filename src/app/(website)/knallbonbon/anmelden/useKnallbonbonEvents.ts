@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { PayloadSDK } from '@payloadcms/sdk'
 import type { Config } from '@/payload-types'
-import { getClientSideURL } from '@/utilities/getURL'
 import type { EventOption } from './schema'
 
 /**
@@ -40,7 +39,7 @@ export function useKnallbonbonEvents(initialEvents?: EventOption[]) {
       try {
         // Initialize Payload SDK client with proper typing
         const sdk = new PayloadSDK<Config>({
-          baseURL: `${getClientSideURL()}/api`,
+          baseURL: '/api',
           fetch: fetch.bind(window),
         })
 
