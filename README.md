@@ -2,6 +2,8 @@
 
 This is the source code for the KjG Dossenheim website, built with Next.js and Payload CMS. It provides content management, event registration, and information for the KjG Dossenheim community.
 
+Agent and contributor conventions: see [AGENTS.md](AGENTS.md).
+
 ## Features
 
 - Content management with Payload CMS
