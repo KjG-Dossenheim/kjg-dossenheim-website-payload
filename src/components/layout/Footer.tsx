@@ -2,7 +2,6 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import React from 'react'
 import config from '@payload-config'
-import Link from 'next/link'
 import { CACHE_TAGS } from '@/utilities/revalidate'
 
 import { SiWhatsapp, SiFacebook, SiInstagram } from '@icons-pack/react-simple-icons'
@@ -24,7 +23,7 @@ export default async function FooterServer() {
   const footer = await getFooterCached()
 
   return (
-    <footer className="w-full p-6">
+    <footer className="container mx-auto p-6">
       <div className="flex flex-wrap gap-6 md:flex-row md:justify-between">
         <div className="">
           <div className="max-h-fit space-y-1">
@@ -104,14 +103,6 @@ export default async function FooterServer() {
             </ul>
           </div>
         </div>
-      </div>
-      <div className="pt-6">
-        <span className="flex flex-wrap items-center justify-start gap-1">
-          {new Date().getFullYear()} -
-          <Link href="/" className="hover:underline">
-            {process.env.NEXT_PUBLIC_SITE_FULLNAME}
-          </Link>
-        </span>
       </div>
     </footer>
   )
