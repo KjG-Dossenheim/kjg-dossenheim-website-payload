@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import type { MapMouseEvent } from 'maplibre-gl'
 import { TreePine } from 'lucide-react'
 import { Map, MapMarker, MarkerContent, MapControls, useMap } from '@/components/ui/map'

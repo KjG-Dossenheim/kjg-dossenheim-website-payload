@@ -32,16 +32,6 @@ type CreateChildResult = {
 
 export type UpdateChildInput = CreateChildInput
 
-type UpdateChildResult = {
-  success: boolean
-  message: string
-}
-
-type DeleteChildResult = {
-  success: boolean
-  message: string
-}
-
 export async function updateAccountAction(data: UpdateAccountInput): Promise<UpdateAccountResult> {
   try {
     const validatedData = updateAccountSchema.parse(data)

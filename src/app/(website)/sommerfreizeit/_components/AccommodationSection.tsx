@@ -3,7 +3,6 @@ import Image from 'next/image'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import type { Media } from '@/payload-types'
-import { SommerfreizeitMap } from './SommerfreizeitMap'
 
 interface AccommodationSectionProps {
   unterkunft: {

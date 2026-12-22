@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { Calendar, ChevronRight, Newspaper } from 'lucide-react'
 
 import { buttonVariants } from '@/components/ui/button'
-import Bildmarke from '@/graphics/logo/Bildmarke'
 import { cn } from '@/lib/utils'
 import type { Startseite } from '@/payload-types'
 

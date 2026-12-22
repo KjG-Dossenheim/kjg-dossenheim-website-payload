@@ -5,7 +5,7 @@ import globals from 'globals'
 
 const eslintConfig = tseslint.config(
   {
-    ignores: ['node_modules/**', '.next/**', 'out/**', 'build/**', 'next-env.d.ts'],
+    ignores: ['node_modules/**', '.next/**', 'out/**', 'build/**', 'next-env.d.ts', '.agents'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
