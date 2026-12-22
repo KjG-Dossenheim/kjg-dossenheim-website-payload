@@ -15,11 +15,19 @@ type LoginPageProps = {
 
 const defaultReturnTo = '/sommerfreizeit/account'
 
+// Reject backslashes and control chars which browsers can normalize into external URLs.
+const hasDisallowedReturnToChars = (value: string) => {
+  for (let index = 0; index < value.length; index++) {
+    const code = value.charCodeAt(index)
+    if (code === 0x5c || code <= 0x1f || code === 0x7f) return true
+  }
+  return false
+}
+
 const sanitizeReturnTo = (returnTo?: string) => {
   if (!returnTo) return defaultReturnTo
   if (!returnTo.startsWith('/') || returnTo.startsWith('//')) return defaultReturnTo
-  // Reject backslashes and control chars which browsers can normalize into external URLs.
-  if (/[\\\x00-\x1f\x7f]/.test(returnTo)) return defaultReturnTo
+  if (hasDisallowedReturnToChars(returnTo)) return defaultReturnTo
 
   try {
     const base = getServerSideURL()
