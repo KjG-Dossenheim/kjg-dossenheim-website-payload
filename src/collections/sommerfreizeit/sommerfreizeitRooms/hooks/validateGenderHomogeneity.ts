@@ -1,9 +1,20 @@
 import type { CollectionBeforeChangeHook } from 'payload'
+import type { SommerfreizeitAnmeldung, SommerfreizeitRoom } from '@/payload-types'
 
-interface GenderComposition {
+type GenderComposition = {
   male: number
   female: number
   diverse: number
+}
+
+function readComposition(value: unknown): GenderComposition | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const record = value as Record<string, unknown>
+  return {
+    male: typeof record.male === 'number' ? record.male : 0,
+    female: typeof record.female === 'number' ? record.female : 0,
+    diverse: typeof record.diverse === 'number' ? record.diverse : 0,
+  }
 }
 
 /**
@@ -16,7 +27,7 @@ interface GenderComposition {
  * Skip by setting `context.skipGenderValidation = true` (used when the
  * caller has already validated, e.g. saveRoomAssignments action).
  */
-export const validateGenderHomogeneity: CollectionBeforeChangeHook = async ({
+export const validateGenderHomogeneity: CollectionBeforeChangeHook<SommerfreizeitRoom> = async ({
   data,
   originalDoc,
   req,
@@ -28,8 +39,8 @@ export const validateGenderHomogeneity: CollectionBeforeChangeHook = async ({
   if (!data || data.occupants === undefined) return data
 
   const newOccupantIds: string[] = (data.occupants ?? [])
-    .map((o: any) => (typeof o === 'string' ? o : o?.id ?? o))
-    .filter(Boolean)
+    .map((o) => (typeof o === 'string' ? o : o?.id))
+    .filter((id): id is string => Boolean(id))
 
   // No occupants → clear composition
   if (newOccupantIds.length === 0) {
@@ -38,10 +49,11 @@ export const validateGenderHomogeneity: CollectionBeforeChangeHook = async ({
   }
 
   // Skip the lookup when the occupant list (and stored composition) is unchanged.
-  if (originalDoc && (originalDoc as any).genderComposition) {
-    const originalIds = (((originalDoc as any).occupants ?? []) as any[])
-      .map((o) => (typeof o === 'string' ? o : (o?.id ?? o)))
-      .filter(Boolean)
+  const previousComposition = readComposition(originalDoc?.genderComposition)
+  if (originalDoc && previousComposition) {
+    const originalIds = (originalDoc.occupants ?? [])
+      .map((o) => (typeof o === 'string' ? o : o?.id))
+      .filter((id): id is string => Boolean(id))
 
     if (
       originalIds.length === newOccupantIds.length &&
@@ -62,8 +74,8 @@ export const validateGenderHomogeneity: CollectionBeforeChangeHook = async ({
 
   const composition: GenderComposition = { male: 0, female: 0, diverse: 0 }
   for (const r of registrations.docs) {
-    const g = (r as any).gender ?? 'diverse'
-    composition[g as keyof GenderComposition]++
+    const g: SommerfreizeitAnmeldung['gender'] = r.gender ?? 'diverse'
+    composition[g]++
   }
 
   // Always store the computed composition
@@ -72,9 +84,7 @@ export const validateGenderHomogeneity: CollectionBeforeChangeHook = async ({
   // Validate: no new cross-gender mixing
   if (composition.male > 0 && composition.female > 0) {
     // Check if this was pre-existing via the stored composition on the original doc
-    const prevComp = (originalDoc as any)?.genderComposition as
-      | GenderComposition
-      | undefined
+    const prevComp = previousComposition
     if (prevComp && prevComp.male > 0 && prevComp.female > 0) {
       // Already mixed before — warn but allow
       req.payload.logger.warn(

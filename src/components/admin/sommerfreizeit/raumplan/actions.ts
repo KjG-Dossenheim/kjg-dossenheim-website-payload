@@ -4,6 +4,12 @@ import { getAdminContext } from '@/utilities/adminAuth'
 import { computeChildRoomAssignments, computeTeamerRoomAssignments } from '@/utilities/roomAssignment'
 import type { Payload } from 'payload'
 import type {
+  SommerfreizeitAnmeldung,
+  SommerfreizeitEvent,
+  SommerfreizeitRoom,
+  Team,
+} from '@/payload-types'
+import type {
   ChildAutoAssignPreview,
   CreateFloorResult,
   CreateRoomResult,
@@ -23,6 +29,24 @@ import type {
 type RelationId = string | { id?: string | null } | null | undefined
 
 const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000
+
+type ZimmerwunschEntry = NonNullable<SommerfreizeitAnmeldung['zimmerwunsch']>[number]
+
+type RegistrationSummary = Pick<
+  SommerfreizeitAnmeldung,
+  'id' | 'firstName' | 'lastName' | 'dateOfBirth' | 'age' | 'gender' | 'zimmerwunsch'
+>
+
+function readGenderComposition(value: unknown): { male: number; female: number } {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return { male: 0, female: 0 }
+  }
+  const record = value as Record<string, unknown>
+  return {
+    male: typeof record.male === 'number' ? record.male : 0,
+    female: typeof record.female === 'number' ? record.female : 0,
+  }
+}
 
 async function requireAdminPayload() {
   const ctx = await getAdminContext()
@@ -91,7 +115,9 @@ function normalizeRegistrationGender(value: unknown): 'male' | 'female' | 'diver
  * (see calculateAgeBeforeChange hook); falls back to computing it from
  * `dateOfBirth` for legacy documents where `age` is not yet stored.
  */
-function resolveAge(reg: any): number | null {
+function resolveAge(
+  reg: { age?: number | null; dateOfBirth?: string | null } | null | undefined,
+): number | null {
   if (typeof reg?.age === 'number') return reg.age
   if (reg?.dateOfBirth) {
     const birthDate = new Date(reg.dateOfBirth)
@@ -102,29 +128,36 @@ function resolveAge(reg: any): number | null {
   return null
 }
 
-function resolveWishNames(zimmerwunsch: any[] | undefined, allRegistrations: Map<string, string>): string[] {
-  return (zimmerwunsch ?? []).map((w: any) => {
+function resolveWishNames(
+  zimmerwunsch: ZimmerwunschEntry[] | null | undefined,
+  allRegistrations: Map<string, string>,
+): string[] {
+  return (zimmerwunsch ?? []).map((w) => {
     const targetId = resolveId(w.childRelation)
     const fallbackName = `${w.firstName ?? ''} ${w.lastName ?? ''}`.trim()
     return (targetId && allRegistrations.get(targetId)) || fallbackName
   })
 }
 
-function resolveWishTargets(zimmerwunsch: any[] | undefined): string[] {
+function resolveWishTargets(zimmerwunsch: ZimmerwunschEntry[] | null | undefined): string[] {
   return (zimmerwunsch ?? [])
-    .map((w: any) => resolveId(w.childRelation))
+    .map((w) => resolveId(w.childRelation))
     .filter((id): id is string => Boolean(id))
 }
 
-function getOccupantIds(room: any): string[] {
-  return ((room?.occupants ?? []) as RelationId[])
-    .map(resolveId)
+function getOccupantIds(
+  room: { occupants?: (string | SommerfreizeitAnmeldung)[] | null } | null | undefined,
+): string[] {
+  return (room?.occupants ?? [])
+    .map((o) => resolveId(o))
     .filter((id): id is string => Boolean(id))
 }
 
-function getTeamerOccupantIds(room: any): string[] {
-  return ((room?.teamerOccupants ?? []) as RelationId[])
-    .map(resolveId)
+function getTeamerOccupantIds(
+  room: { teamerOccupants?: (string | Team)[] | null } | null | undefined,
+): string[] {
+  return (room?.teamerOccupants ?? [])
+    .map((o) => resolveId(o))
     .filter((id): id is string => Boolean(id))
 }
 
@@ -142,9 +175,12 @@ function updateRoomOccupants(payload: Payload, roomId: string, occupantIds: stri
   })
 }
 
-async function loadEventTeamers(payload: Payload, rawTeam: any) {
-  const teamIds = ((rawTeam ?? []) as RelationId[])
-    .map(resolveId)
+async function loadEventTeamers(
+  payload: Payload,
+  rawTeam: SommerfreizeitEvent['team'] | null | undefined,
+) {
+  const teamIds = (rawTeam ?? [])
+    .map((t) => resolveId(t))
     .filter((id): id is string => Boolean(id))
 
   const allTeamers = new Map<string, TeamerOccupant>()
@@ -158,7 +194,7 @@ async function loadEventTeamers(payload: Payload, rawTeam: any) {
       select: { firstName: true, lastName: true, gender: true },
     })
 
-    for (const t of teamResult.docs as any[]) {
+    for (const t of teamResult.docs) {
       allTeamers.set(t.id, {
         id: t.id,
         firstName: t.firstName ?? '',
@@ -171,10 +207,11 @@ async function loadEventTeamers(payload: Payload, rawTeam: any) {
   return { teamIds, allTeamers }
 }
 
-function mapRoom(room: any, allRegistrations: Map<string, string>): RoomWithOccupants {
+function mapRoom(room: SommerfreizeitRoom, allRegistrations: Map<string, string>): RoomWithOccupants {
   const floor = room.floor && typeof room.floor === 'object' ? room.floor : null
+  const genderComposition = readGenderComposition(room.genderComposition)
 
-  const occupants = (room.occupants ?? []).map((o: any) => {
+  const occupants = (room.occupants ?? []).map((o) => {
     const reg = typeof o === 'object' ? o : null
     return {
       id: resolveId(o) ?? '',
@@ -187,7 +224,7 @@ function mapRoom(room: any, allRegistrations: Map<string, string>): RoomWithOccu
     }
   })
 
-  const teamerOccupants: TeamerOccupant[] = (room.teamerOccupants ?? []).map((o: any) => {
+  const teamerOccupants: TeamerOccupant[] = (room.teamerOccupants ?? []).map((o) => {
     const t = typeof o === 'object' ? o : null
     return {
       id: resolveId(o) ?? '',
@@ -209,13 +246,14 @@ function mapRoom(room: any, allRegistrations: Map<string, string>): RoomWithOccu
     floorGender: normalizeOptionalGender(floor?.gender),
     occupants,
     teamerOccupants,
-    genderConflict:
-      (room.genderComposition?.male ?? 0) > 0 &&
-      (room.genderComposition?.female ?? 0) > 0,
+    genderConflict: genderComposition.male > 0 && genderComposition.female > 0,
   }
 }
 
-function mapUnassignedChild(reg: any, allRegistrations: Map<string, string>): UnassignedChild {
+function mapUnassignedChild(
+  reg: RegistrationSummary,
+  allRegistrations: Map<string, string>,
+): UnassignedChild {
   return {
     id: reg.id,
     firstName: reg.firstName,
@@ -229,7 +267,7 @@ function mapUnassignedChild(reg: any, allRegistrations: Map<string, string>): Un
 function validateRoomTypes(
   assignments: Record<string, string[]>,
   teamerAssignments: Record<string, string[]> | undefined,
-  roomMap: Map<string, any>,
+  roomMap: Map<string, SommerfreizeitRoom>,
 ): string | null {
   for (const [roomId, regIds] of Object.entries(assignments)) {
     const room = roomMap.get(roomId)
@@ -253,7 +291,7 @@ function validateGenderMixing(
   payload: Payload,
   assignments: Record<string, string[]>,
   regMap: Map<string, 'male' | 'female' | 'diverse'>,
-  roomMap: Map<string, any>,
+  roomMap: Map<string, SommerfreizeitRoom>,
 ): string | null {
   for (const [roomId, regIds] of Object.entries(assignments)) {
     const occupantGenders = regIds
@@ -267,10 +305,8 @@ function validateGenderMixing(
     if (!hasMale || !hasFemale) continue
 
     const existingRoom = roomMap.get(roomId)
-    const comp = existingRoom?.genderComposition as
-      | { male: number; female: number }
-      | undefined
-    const wasMixed = (comp?.male ?? 0) > 0 && (comp?.female ?? 0) > 0
+    const comp = readGenderComposition(existingRoom?.genderComposition)
+    const wasMixed = comp.male > 0 && comp.female > 0
 
     if (!wasMixed) {
       const roomName = existingRoom?.name ?? roomId
@@ -285,9 +321,9 @@ function validateGenderMixing(
   return null
 }
 
-function resolveRoomWishNames(zimmerwunsch: any[] | undefined): string[] {
+function resolveRoomWishNames(zimmerwunsch: ZimmerwunschEntry[] | null | undefined): string[] {
   return (zimmerwunsch ?? [])
-    .map((w: any) => {
+    .map((w) => {
       if (w.childRelation && typeof w.childRelation === 'object' && w.childRelation.firstName) {
         return `${w.childRelation.firstName} ${w.childRelation.lastName ?? ''}`.trim()
       }
@@ -336,16 +372,15 @@ export async function fetchRoomPlanData(eventId: string): Promise<RoomPlanData> 
   ])
 
   const allRegistrations = new Map<string, string>()
-  for (const r of registrationsResult.docs as any[]) {
+  for (const r of registrationsResult.docs) {
     allRegistrations.set(r.id, `${r.firstName} ${r.lastName}`)
   }
 
-  const eventDoc = eventResult as any
-  const { teamIds, allTeamers } = await loadEventTeamers(payload, eventDoc?.team)
+  const { teamIds, allTeamers } = await loadEventTeamers(payload, eventResult.team)
 
   const assignedIds = new Set<string>()
   const assignedTeamerIds = new Set<string>()
-  for (const room of roomsResult.docs as any[]) {
+  for (const room of roomsResult.docs) {
     for (const occupant of room.occupants ?? []) {
       const id = resolveId(occupant)
       if (id) assignedIds.add(id)
@@ -356,9 +391,9 @@ export async function fetchRoomPlanData(eventId: string): Promise<RoomPlanData> 
     }
   }
 
-  const rooms = roomsResult.docs.map((room: any) => mapRoom(room, allRegistrations))
+  const rooms = roomsResult.docs.map((room) => mapRoom(room, allRegistrations))
 
-  const unassigned = (registrationsResult.docs as any[])
+  const unassigned = registrationsResult.docs
     .filter((r) => !assignedIds.has(r.id))
     .map((r) => mapUnassignedChild(r, allRegistrations))
 
@@ -369,7 +404,7 @@ export async function fetchRoomPlanData(eventId: string): Promise<RoomPlanData> 
 
   return {
     eventId,
-    eventName: eventDoc?.name ?? eventId,
+    eventName: eventResult.name ?? eventId,
     rooms,
     unassigned,
     unassignedTeamers,
@@ -382,12 +417,12 @@ export async function fetchRegistrationDetails(
   registrationId: string,
 ): Promise<RegistrationDetailsResult> {
   return runCrudAction('fetch registration details', async (payload) => {
-    const reg = (await payload.findByID({
+    const reg = await payload.findByID({
       collection: 'sommerfreizeitAnmeldung',
       id: registrationId,
       depth: 1, // populate account, child, room and zimmerwunsch.childRelation
       overrideAccess: true,
-    })) as any
+    })
 
     if (!reg) {
       return { success: false, error: 'Anmeldung nicht gefunden.' }
@@ -408,7 +443,7 @@ export async function fetchRegistrationDetails(
       otherAllergies: reg.otherAllergies ?? null,
       medicalConditions: reg.medicalConditions ?? null,
       medikamente: reg.medikamente ?? null,
-      medikamenteList: (reg.medikamenteArray ?? []).map((m: any) => ({
+      medikamenteList: (reg.medikamenteArray ?? []).map((m) => ({
         name: m.name ?? '',
         dosierung: m.dosierung ?? '',
       })),
@@ -477,7 +512,7 @@ export async function saveRoomAssignments(
           limit: 0,
           overrideAccess: true,
         })
-        : Promise.resolve({ docs: [] }),
+        : Promise.resolve({ docs: [] as SommerfreizeitAnmeldung[] }),
       payload.find({
         collection: 'sommerfreizeitRooms',
         where: { id: { in: Array.from(roomIds) } },
@@ -488,10 +523,13 @@ export async function saveRoomAssignments(
     ])
 
     const regMap = new Map<string, 'male' | 'female' | 'diverse'>(
-      (regsResult.docs as any[]).map((reg) => [reg.id, normalizeChildGender(reg.gender)]),
+      regsResult.docs.map((reg): [string, 'male' | 'female' | 'diverse'] => [
+        reg.id,
+        normalizeChildGender(reg.gender),
+      ]),
     )
-    const roomMap = new Map<string, any>(
-      (roomsResult.docs as any[]).map((room) => [room.id, room]),
+    const roomMap = new Map<string, SommerfreizeitRoom>(
+      roomsResult.docs.map((room): [string, SommerfreizeitRoom] => [room.id, room]),
     )
 
     const roomTypeError = validateRoomTypes(assignments, teamerAssignments, roomMap)
@@ -655,7 +693,7 @@ export async function fetchFloors(eventId: string): Promise<FloorInfo[]> {
       })
 
       return result.docs
-        .map((f: any) => ({
+        .map((f) => ({
           id: f.id,
           name: f.name,
           gender: normalizeOptionalGender(f.gender),
@@ -685,8 +723,8 @@ export async function createFloor(
       success: true,
       floor: {
         id: floor.id,
-        name: (floor as any).name,
-        gender: normalizeOptionalGender((floor as any).gender),
+        name: floor.name,
+        gender: normalizeOptionalGender(floor.gender),
       },
     }
   })

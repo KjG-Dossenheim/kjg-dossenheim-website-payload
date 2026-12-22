@@ -86,6 +86,18 @@ function resolveChildGender(
   return child.gender
 }
 
+/** Resolve the denormalized gender composition of a room (defaults to zeros). */
+function readGenderComposition(value: unknown): { male: number; female: number } {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return { male: 0, female: 0 }
+  }
+  const record = value as Record<string, unknown>
+  return {
+    male: typeof record.male === 'number' ? record.male : 0,
+    female: typeof record.female === 'number' ? record.female : 0,
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Gender compatibility helpers (exported for reuse in UI validation)
 // ---------------------------------------------------------------------------
@@ -173,10 +185,8 @@ async function buildRoomInfos(eventId: string, payload: Payload): Promise<RoomIn
       .filter(Boolean) as string[]
 
     // Read conflict state from denormalized genderComposition field (O(1))
-    const comp = (room as any).genderComposition as
-      | { male: number; female: number }
-      | undefined
-    const hasConflict = (comp?.male ?? 0) > 0 && (comp?.female ?? 0) > 0
+    const comp = readGenderComposition(room.genderComposition)
+    const hasConflict = comp.male > 0 && comp.female > 0
 
     return {
       id: room.id,
@@ -238,7 +248,7 @@ async function fetchTeamers(eventId: string, payload: Payload): Promise<TeamerIn
     select: { team: true },
   })
 
-  const rawTeam = ((eventResult as any)?.team ?? []) as (string | { id: string })[]
+  const rawTeam = eventResult.team ?? []
   const teamIds = rawTeam
     .map((t) => (typeof t === 'string' ? t : t?.id))
     .filter((id): id is string => Boolean(id))
@@ -251,7 +261,7 @@ async function fetchTeamers(eventId: string, payload: Payload): Promise<TeamerIn
       limit: 0,
       overrideAccess: true,
     })
-    for (const t of teamResult.docs as any[]) {
+    for (const t of teamResult.docs) {
       teamers.push({
         id: t.id,
         firstName: t.firstName ?? '',

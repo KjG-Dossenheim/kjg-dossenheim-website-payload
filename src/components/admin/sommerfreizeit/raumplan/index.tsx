@@ -50,13 +50,13 @@ export default async function RaumplanView({
   const defaultEventId: string | null =
     typeof settings?.freizeit === 'string' ? settings.freizeit : (settings?.freizeit?.id ?? null)
 
-  const events = eventsResult.docs.map((e: any) => ({
+  const events = eventsResult.docs.map((e) => ({
     id: e.id,
     name: e.name,
     startDate: e.startDate,
   }))
 
-  const floors = floorsResult.docs.map((f: any) => ({
+  const floors = floorsResult.docs.map((f) => ({
     id: f.id,
     name: f.name,
     gender: f.gender === 'male' || f.gender === 'female' ? f.gender : null,
