@@ -1,7 +1,7 @@
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateGlobalHook } from '@/utilities/revalidate'
 
 import { GlobalConfig } from "payload";
-import { revalidatePath } from "next/cache";
 
 export const Footer: GlobalConfig = {
   slug: 'footer',
@@ -102,15 +102,6 @@ export const Footer: GlobalConfig = {
     },
   ],
   hooks: {
-    afterChange: [
-      async () => {
-        try {
-          revalidatePath('/(website)', 'layout');
-          console.log('Revalidated successfully');
-        } catch (error) {
-          console.error('Failed to revalidate:', error);
-        }
-      }
-    ],
+    afterChange: [revalidateGlobalHook([CACHE_TAGS.footer])],
   },
 };

@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation'
 import { getSommerfreizeitPage } from '@/utilities/sommerfreizeitPage'
 import { OrderLookupForm } from './OrderLookupForm'
 
+export const revalidate = 300 // Revalidate every 5 minutes
+
 export default async function AnmeldungPage() {
   const data = await getSommerfreizeitPage()
 

@@ -1,6 +1,3 @@
-// ⬇️ ISR-Zeit (in Sekunden) einstellen
-export const revalidate = 60 // 1 Minute
-
 // React and Next.js
 import React from 'react'
 import type { Metadata } from 'next'
@@ -8,9 +5,12 @@ import type { Metadata } from 'next'
 // Third-party libraries
 import { Users } from 'lucide-react'
 
+import { unstable_cache } from 'next/cache'
+
 // Payload CMS
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 
 // UI Components
 import { Card, CardContent } from '@/components/ui/card'
@@ -18,9 +18,8 @@ import { Card, CardContent } from '@/components/ui/card'
 // Team components
 import TeamMemberCard from './_components/TeamMemberCard'
 
-// Move data fetching to a separate function for better error handling and caching
-async function getTeamMembers() {
-  try {
+const getTeamMembersCached = unstable_cache(
+  async () => {
     const payload = await getPayload({ config })
     const response = await payload.find({
       collection: 'team',
@@ -37,6 +36,15 @@ async function getTeamMembers() {
     })
 
     return response.docs
+  },
+  ['team-members'],
+  { tags: [CACHE_TAGS.team, CACHE_TAGS.teambilder, CACHE_TAGS.media] },
+)
+
+// Move data fetching to a separate function for better error handling
+async function getTeamMembers() {
+  try {
+    return await getTeamMembersCached()
   } catch (error) {
     console.error('Failed to fetch team members:', error)
     return []

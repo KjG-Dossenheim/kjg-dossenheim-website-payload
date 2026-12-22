@@ -1,4 +1,5 @@
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateGlobalHook } from '@/utilities/revalidate'
 
 import { GlobalConfig } from "payload";
 
@@ -20,4 +21,7 @@ export const About: GlobalConfig = {
       required: true,
     },
   ],
+  hooks: {
+    afterChange: [revalidateGlobalHook([CACHE_TAGS.about])],
+  },
 };

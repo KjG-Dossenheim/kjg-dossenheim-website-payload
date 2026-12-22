@@ -2,8 +2,10 @@
 import type { Metadata } from 'next'
 
 // Payload CMS
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 
 // UI Components
 import { Card, CardContent } from '@/components/ui/card'
@@ -11,6 +13,17 @@ import { Card, CardContent } from '@/components/ui/card'
 // Custom Components
 import { RichText } from '@/components/utils/RichText'
 import CtaSection from '@/app/(website)/_components/home/CtaSection'
+
+const getAbout = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    return payload.findGlobal({
+      slug: 'about',
+    })
+  },
+  ['about'],
+  { tags: [CACHE_TAGS.about, CACHE_TAGS.media] },
+)
 
 export function generateMetadata(): Metadata {
   return {
@@ -20,10 +33,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function Page() {
-  const payload = await getPayload({ config })
-  const about = await payload.findGlobal({
-    slug: 'about',
-  })
+  const about = await getAbout()
 
   return (
     <>

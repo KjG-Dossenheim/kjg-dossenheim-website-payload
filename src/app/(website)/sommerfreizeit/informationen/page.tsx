@@ -12,8 +12,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { getSommerfreizeitPage } from '@/utilities/sommerfreizeitPage'
 
-// ⬇️ ISR-Zeit (in Sekunden) einstellen
-export const revalidate = 60 // alle 60s neue Daten abrufen
+export const revalidate = 300 // Revalidate every 5 minutes
 
 async function getData() {
   const data = await getSommerfreizeitPage()

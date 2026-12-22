@@ -1,8 +1,10 @@
 import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
 
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { formatDateLocale } from '@/components/common/formatDateLocale'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 import type { SommerfreizeitEvent, SommerfreizeitSetting } from '@/payload-types'
 
 type SommerfreizeitPageBase = {
@@ -16,11 +18,11 @@ type SommerfreizeitPageBase = {
 export type SommerfreizeitPageData =
   | (SommerfreizeitPageBase & { mode: 'event'; event: SommerfreizeitEvent })
   | (SommerfreizeitPageBase & {
-      mode: 'universal'
-      event: null
-      /** Jahr der Freizeit, die auf die vergangene folgt. `null`, wenn kein Jahr bekannt ist. */
-      nextYear: number | null
-    })
+    mode: 'universal'
+    event: null
+    /** Jahr der Freizeit, die auf die vergangene folgt. `null`, wenn kein Jahr bekannt ist. */
+    nextYear: number | null
+  })
 
 /** Ist die Freizeit vorbei? Ohne Enddatum wird das Startdatum verwendet. */
 function isFreizeitOver(endDate: string | null | undefined, now = new Date()): boolean {
@@ -46,6 +48,39 @@ function resolveNextYear(finishedEvent: SommerfreizeitEvent | null): number | nu
   return Number.isFinite(startYear) ? startYear + 1 : null
 }
 
+const SOMMERFREIZEIT_LOADER_TAGS = [
+  CACHE_TAGS.sommerfreizeit,
+  CACHE_TAGS.team,
+  CACHE_TAGS.teambilder,
+  CACHE_TAGS.media,
+]
+
+const getSommerfreizeitSettingsCached = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    return payload.findGlobal({
+      slug: 'sommerfreizeitSettings',
+      depth: 2,
+      overrideAccess: true,
+    })
+  },
+  ['sommerfreizeit-settings'],
+  { tags: SOMMERFREIZEIT_LOADER_TAGS },
+)
+
+const getSommerfreizeitEventCached = unstable_cache(
+  async (eventId: string) => {
+    const payload = await getPayload({ config })
+    return (await payload.findByID({
+      collection: 'sommerfreizeitEvents',
+      id: eventId,
+      depth: 2,
+    })) as SommerfreizeitEvent | null
+  },
+  ['sommerfreizeit-event'],
+  { tags: SOMMERFREIZEIT_LOADER_TAGS },
+)
+
 /**
  * Ermittelt, welche Landing Page ausgespielt wird:
  * - `event`: die verknuepfte Freizeit laeuft noch oder steht bevor
@@ -58,13 +93,7 @@ function resolveNextYear(finishedEvent: SommerfreizeitEvent | null): number | nu
  * Serverfehler antwortet. Innerhalb eines Requests wird das Ergebnis geteilt.
  */
 export const getSommerfreizeitPage = cache(async (): Promise<SommerfreizeitPageData> => {
-  const payload = await getPayload({ config })
-
-  const settings = await payload.findGlobal({
-    slug: 'sommerfreizeitSettings',
-    depth: 2,
-    overrideAccess: true,
-  })
+  const settings = await getSommerfreizeitSettingsCached()
 
   const base: SommerfreizeitPageBase = {
     settings,
@@ -81,11 +110,7 @@ export const getSommerfreizeitPage = cache(async (): Promise<SommerfreizeitPageD
 
   if (eventId) {
     try {
-      const event = (await payload.findByID({
-        collection: 'sommerfreizeitEvents',
-        id: eventId,
-        depth: 2,
-      })) as SommerfreizeitEvent | null
+      const event = await getSommerfreizeitEventCached(eventId)
 
       if (event) {
         if (isFreizeitOver(event.endDate ?? event.startDate)) {

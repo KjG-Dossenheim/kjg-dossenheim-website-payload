@@ -1,6 +1,6 @@
 import { GlobalConfig } from 'payload'
 import { isStaff } from '@/utilities/access'
-import { revalidatePath } from 'next/cache'
+import { CACHE_TAGS, revalidateGlobalHook } from '@/utilities/revalidate'
 
 import {
   MetaDescriptionField,
@@ -142,14 +142,6 @@ export const sommerfreizeitSettings: GlobalConfig = {
     },
   ],
   hooks: {
-    afterChange: [
-      async () => {
-        try {
-          revalidatePath('/sommerfreizeit')
-        } catch (error) {
-          console.error('Failed to revalidate:', error)
-        }
-      },
-    ],
+    afterChange: [revalidateGlobalHook([CACHE_TAGS.sommerfreizeit])],
   },
 }

@@ -1,6 +1,3 @@
-// ⬇️ ISR-Zeit (in Sekunden) einstellen
-export const revalidate = 60 // 1 Minute
-
 // React and Next.js
 import React from 'react'
 import type { Metadata } from 'next'
@@ -8,12 +5,14 @@ import Link from 'next/link'
 import type { Song } from '@/payload-types'
 
 // Payload CMS
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 
 // UI Components
-import { ArrowRight, Flame, MapPin, Music } from 'lucide-react'
+import { ArrowRight, MapPin, Music } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ShootingStars } from '@/components/ui/shooting-stars'
 import { StarsBackground } from '@/components/ui/stars-background'
@@ -31,6 +30,8 @@ import { isMartinsumzugToday, MARTINSUMZUG_DEFAULT_ROUTE } from '@/utilities/mar
 import { getWalkingRoute } from '@/utilities/valhalla'
 import { getServerSideURL } from '@/utilities/getURL'
 
+export const revalidate = 300 // Revalidate every 5 minutes
+
 export function generateMetadata(): Metadata {
   return {
     title: `Martinsumzug | ${process.env.NEXT_PUBLIC_SITE_NAME}`,
@@ -38,12 +39,19 @@ export function generateMetadata(): Metadata {
   }
 }
 
-export default async function Page() {
-  const payload = await getPayload({ config })
+const getMartinsumzugCached = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    return payload.findGlobal({
+      slug: 'martinsumzug',
+    })
+  },
+  ['martinsumzug-global'],
+  { tags: [CACHE_TAGS.martinsumzug, CACHE_TAGS.media] },
+)
 
-  const martinsumzug = await payload.findGlobal({
-    slug: 'martinsumzug',
-  })
+export default async function Page() {
+  const martinsumzug = await getMartinsumzugCached()
 
   /*
    * The walking route is resolved here rather than in the map component: the

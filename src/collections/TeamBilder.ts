@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateCollectionHooks } from '@/utilities/revalidate'
 
 export const TeamBilder: CollectionConfig = {
   slug: 'teambilder',
@@ -24,4 +25,5 @@ export const TeamBilder: CollectionConfig = {
     },
   ],
   upload: true,
+  hooks: revalidateCollectionHooks([CACHE_TAGS.teambilder]),
 }

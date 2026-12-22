@@ -1,5 +1,3 @@
-export const revalidate = 300 // 5 minutes - more frequent updates for events
-
 // React and Next.js
 import React from 'react'
 import Link from 'next/link'
@@ -9,8 +7,10 @@ import type { Metadata } from 'next'
 import { MapPin, Calendar, ArrowRight } from 'lucide-react'
 
 // Payload CMS
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 import type { Jahresplan, KnallbonbonEvent } from '@/payload-types'
 
 // UI Components
@@ -30,6 +30,8 @@ import {
 import { formatDateLocale } from '@/components/common/formatDateLocale'
 import { cn } from '@/lib/utils'
 
+export const revalidate = 300 // Revalidate every 5 minutes
+
 export function generateMetadata(): Metadata {
   return {
     title: `Aktionen | ${process.env.NEXT_PUBLIC_SITE_NAME}`,
@@ -48,12 +50,10 @@ type TimelineEvent = {
   source: 'jahresplan' | 'knallbonbon'
 }
 
-export default async function Page() {
-  try {
+const getJahresplanEventsCached = unstable_cache(
+  async () => {
     const payload = await getPayload({ config })
-
-    // Fetch Jahresplan events
-    const { docs: jahresplanEvents } = await payload.find({
+    const { docs } = await payload.find({
       collection: 'jahresplan',
       overrideAccess: false,
       where: {
@@ -72,9 +72,16 @@ export default async function Page() {
         url: true,
       },
     })
+    return docs
+  },
+  ['jahresplan-aktionen'],
+  { tags: [CACHE_TAGS.jahresplan], revalidate: 300 },
+)
 
-    // Fetch Knallbonbon events
-    const { docs: knallbonbonEvents } = await payload.find({
+const getKnallbonbonEventsCached = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
       collection: 'knallbonbonEvents',
       where: {
         date: {
@@ -91,6 +98,18 @@ export default async function Page() {
         location: true,
       },
     })
+    return docs
+  },
+  ['knallbonbon-events-aktionen'],
+  { tags: [CACHE_TAGS.knallbonbonEvents], revalidate: 300 },
+)
+
+export default async function Page() {
+  try {
+    const [jahresplanEvents, knallbonbonEvents] = await Promise.all([
+      getJahresplanEventsCached(),
+      getKnallbonbonEventsCached(),
+    ])
 
     // Normalize events to unified format
     const normalizedJahresplan: TimelineEvent[] = jahresplanEvents.map((event: Jahresplan) => ({

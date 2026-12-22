@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload'
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateGlobalHook } from '@/utilities/revalidate'
 
 export const Header: GlobalConfig = {
   slug: "header",
@@ -110,4 +111,7 @@ export const Header: GlobalConfig = {
       },
     }
   ],
+  hooks: {
+    afterChange: [revalidateGlobalHook([CACHE_TAGS.header])],
+  },
 };

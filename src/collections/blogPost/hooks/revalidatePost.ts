@@ -1,7 +1,6 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload'
 
-import { revalidatePath, revalidateTag } from 'next/cache'
-
+import { CACHE_TAGS, revalidateCacheTags } from '@/utilities/revalidate'
 import type { BlogPost } from '@/payload-types'
 
 export const revalidatePost: CollectionAfterChangeHook<BlogPost> = ({
@@ -10,23 +9,12 @@ export const revalidatePost: CollectionAfterChangeHook<BlogPost> = ({
   req: { payload, context },
 }) => {
   if (!context.disableRevalidate) {
-    if (doc._status === 'published') {
-      const path = `/blog/${doc.slug}`
+    const isPublished = doc._status === 'published'
+    const wasPublished = previousDoc?._status === 'published'
 
-      payload.logger.info(`Revalidating post at path: ${path}`)
-
-      revalidatePath(path)
-      revalidateTag('posts-sitemap', path)
-    }
-
-    // If the post was previously published, we need to revalidate the old path
-    if (previousDoc._status === 'published' && doc._status !== 'published') {
-      const oldPath = `/blog/${previousDoc.slug}`
-
-      payload.logger.info(`Revalidating old post at path: ${oldPath}`)
-
-      revalidatePath(oldPath)
-      revalidateTag('posts-sitemap', oldPath)
+    if (isPublished || wasPublished) {
+      payload.logger.info(`Revalidating cache tag: ${CACHE_TAGS.blog}`)
+      revalidateCacheTags([CACHE_TAGS.blog])
     }
   }
   return doc
@@ -34,10 +22,7 @@ export const revalidatePost: CollectionAfterChangeHook<BlogPost> = ({
 
 export const revalidateDelete: CollectionAfterDeleteHook<BlogPost> = ({ doc, req: { context } }) => {
   if (!context.disableRevalidate) {
-    const path = `/blog/${doc?.slug}`
-
-    revalidatePath(path)
-    revalidateTag('posts-sitemap', path)
+    revalidateCacheTags([CACHE_TAGS.blog])
   }
 
   return doc

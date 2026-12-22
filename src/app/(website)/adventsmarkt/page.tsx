@@ -6,8 +6,10 @@ import type { Metadata } from 'next'
 import { Snowflake, MapPin } from 'lucide-react'
 
 // Payload CMS
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 
 // Custom Components
 import { RichText } from '@/components/utils/RichText'
@@ -20,12 +22,16 @@ import { formatDateLocale } from '@/components/common/formatDateLocale'
 import { formatInTimeZone } from 'date-fns-tz/formatInTimeZone'
 import { getServerSideURL } from '@/utilities/getURL'
 
-async function getData() {
-  const payload = await getPayload({ config })
-  return payload.findGlobal({
-    slug: 'adventsmarkt',
-  })
-}
+const getData = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    return payload.findGlobal({
+      slug: 'adventsmarkt',
+    })
+  },
+  ['adventsmarkt'],
+  { tags: [CACHE_TAGS.adventsmarkt, CACHE_TAGS.media] },
+)
 
 export async function generateMetadata(): Promise<Metadata> {
   const adventsmarkt = await getData()

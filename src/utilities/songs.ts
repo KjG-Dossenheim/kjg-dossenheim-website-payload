@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { Song } from '@/payload-types'
 import { isMartinsumzugToday } from '@/utilities/martinsumzug'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 
 /** Felder der Liederübersicht — bewusst ohne `lyrics`, die Übersicht ist nur eine Liste. */
 export type MartinsumzugSongListItem = Pick<Song, 'title' | 'slug' | 'artist' | 'year'>
@@ -59,7 +60,7 @@ export const getMartinsumzugSongData = unstable_cache(
   ['martinsumzug-data'],
   {
     revalidate: 60,
-    tags: ['martinsumzug'],
+    tags: [CACHE_TAGS.martinsumzug],
   },
 )
 

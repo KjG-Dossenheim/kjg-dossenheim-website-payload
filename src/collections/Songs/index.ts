@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateCollectionHooks } from '@/utilities/revalidate'
 
 export const Songs: CollectionConfig = {
   slug: 'songs',
@@ -75,4 +76,5 @@ export const Songs: CollectionConfig = {
       required: true,
     },
   ],
+  hooks: revalidateCollectionHooks([CACHE_TAGS.martinsumzug]),
 }

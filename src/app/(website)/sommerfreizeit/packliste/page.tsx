@@ -1,12 +1,11 @@
-// ⬇️ ISR-Zeit (in Sekunden) einstellen
-export const revalidate = 60 // 1 Minute
-
 import React from 'react'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { PacklisteDownloadButton } from '@/components/common/PacklisteDownloadButton'
 import { getSommerfreizeitPage } from '@/utilities/sommerfreizeitPage'
+
+export const revalidate = 300 // Revalidate every 5 minutes
 
 async function getData() {
   const data = await getSommerfreizeitPage()

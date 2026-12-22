@@ -8,7 +8,7 @@ import {
   OverviewField,
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
-import { revalidatePath } from "next/cache";
+import { CACHE_TAGS, revalidateGlobalHook } from '@/utilities/revalidate';
 
 export const Martinsumzug: GlobalConfig = {
   slug: "martinsumzug",
@@ -113,19 +113,6 @@ export const Martinsumzug: GlobalConfig = {
     },
   ],
   hooks: {
-    afterChange: [
-      async () => {
-        try {
-          await revalidatePath('/martinsumzug', 'page');
-          console.log('Revalidated /martinsumzug successfully');
-          await revalidatePath('/martinsumzug/lieder', 'page');
-          console.log('Revalidated /martinsumzug/lieder successfully');
-          await revalidatePath('/martinsumzug/lieder/[slug]', 'page');
-          console.log('Revalidated /martinsumzug/lieder/[slug] successfully');
-        } catch (error) {
-          console.error('Failed to revalidate path:', error);
-        }
-      }
-    ],
+    afterChange: [revalidateGlobalHook([CACHE_TAGS.martinsumzug])],
   },
 };

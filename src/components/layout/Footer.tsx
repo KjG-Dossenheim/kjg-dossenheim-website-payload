@@ -1,19 +1,27 @@
-export const revalidate = 600 // seconds (regenerate every 1 minute)
-
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import React from 'react'
 import config from '@payload-config'
 import Link from 'next/link'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 
 import { SiWhatsapp, SiFacebook, SiInstagram } from '@icons-pack/react-simple-icons'
 
 import { Mail, Phone } from 'lucide-react'
 
+const getFooterCached = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    return payload.findGlobal({
+      slug: 'footer',
+    })
+  },
+  ['footer'],
+  { tags: [CACHE_TAGS.footer] },
+)
+
 export default async function FooterServer() {
-  const payload = await getPayload({ config })
-  const footer = await payload.findGlobal({
-    slug: 'footer',
-  })
+  const footer = await getFooterCached()
 
   return (
     <footer className="w-full p-6">

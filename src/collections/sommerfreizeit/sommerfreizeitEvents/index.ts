@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateCollectionHooks } from '@/utilities/revalidate'
 
 export const sommerfreizeitEvents: CollectionConfig = {
   slug: 'sommerfreizeitEvents',
@@ -306,4 +307,5 @@ export const sommerfreizeitEvents: CollectionConfig = {
       ],
     }
   ],
+  hooks: revalidateCollectionHooks([CACHE_TAGS.sommerfreizeit]),
 }

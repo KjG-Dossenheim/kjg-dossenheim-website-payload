@@ -2,9 +2,12 @@
 import React from 'react'
 import type { Metadata } from 'next'
 
+import { unstable_cache } from 'next/cache'
+
 // Payload CMS
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 
 // Homepage components
 import HeroSection from './_components/home/HeroSection'
@@ -16,13 +19,17 @@ const FALLBACK_SUBLINE =
   'Die KjG Dossenheim vertritt die Interessen der Kinder und Jugendlichen in der katholischen Gemeinde Dossenheim'
 const UPCOMING_ACTIONS_LIMIT = 3
 
-async function getStartseite() {
-  const payload = await getPayload({ config })
-  return payload.findGlobal({ slug: 'startseite' })
-}
+const getStartseite = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    return payload.findGlobal({ slug: 'startseite' })
+  },
+  ['startseite'],
+  { tags: [CACHE_TAGS.startseite] },
+)
 
-async function getUpcomingActions(): Promise<HomeAction[]> {
-  try {
+const getUpcomingActionsCached = unstable_cache(
+  async (): Promise<HomeAction[]> => {
     const payload = await getPayload({ config })
     const { docs } = await payload.find({
       collection: 'jahresplan',
@@ -54,6 +61,14 @@ async function getUpcomingActions(): Promise<HomeAction[]> {
       location: event.location,
       url: event.url,
     }))
+  },
+  ['jahresplan-upcoming'],
+  { tags: [CACHE_TAGS.jahresplan], revalidate: 300 },
+)
+
+async function getUpcomingActions(): Promise<HomeAction[]> {
+  try {
+    return await getUpcomingActionsCached()
   } catch (error) {
     console.error('Failed to load upcoming actions:', error)
     return []

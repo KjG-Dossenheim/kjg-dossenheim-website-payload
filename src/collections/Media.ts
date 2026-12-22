@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateCollectionHooks } from '@/utilities/revalidate'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -58,5 +59,6 @@ export const Media: CollectionConfig = {
         crop: 'center',
       },
     ],
-  }
+  },
+  hooks: revalidateCollectionHooks([CACHE_TAGS.media]),
 }

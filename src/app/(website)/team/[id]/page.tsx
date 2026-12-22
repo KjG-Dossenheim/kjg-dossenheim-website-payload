@@ -1,6 +1,3 @@
-// ⬇️ ISR-Zeit (in Sekunden) einstellen
-export const revalidate = 60 // 1 Minute
-
 // React and Next.js
 import React, { cache } from 'react'
 import Link from 'next/link'
@@ -8,12 +5,15 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 
 // Third-party libraries
-import { ArrowLeft, Mail, Phone } from 'lucide-react'
+import { Mail, Phone } from 'lucide-react'
 import { RichText } from '@payloadcms/richtext-lexical/react'
+
+import { unstable_cache } from 'next/cache'
 
 // Payload CMS
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 
 // UI Components
 import { Badge } from '@/components/ui/badge'
@@ -24,16 +24,24 @@ import { cn } from '@/lib/utils'
 import TeamMemberAvatar from '@/app/(website)/team/_components/TeamMemberAvatar'
 import { getPositionBadgeClass } from '@/app/(website)/team/_components/positionStyles'
 
-// Shared function to fetch team member data to avoid code duplication
-const getTeamMember = cache(async (id: string) => {
-  if (!id) return null
-
-  try {
+const getTeamMemberCached = unstable_cache(
+  async (id: string) => {
     const payload = await getPayload({ config })
     return await payload.findByID({
       collection: 'team',
       id,
     })
+  },
+  ['team-member'],
+  { tags: [CACHE_TAGS.team, CACHE_TAGS.teambilder, CACHE_TAGS.media] },
+)
+
+// Shared function to fetch team member data to avoid code duplication
+const getTeamMember = cache(async (id: string) => {
+  if (!id) return null
+
+  try {
+    return await getTeamMemberCached(id)
   } catch (error) {
     console.error('Error fetching team member:', error)
     return null

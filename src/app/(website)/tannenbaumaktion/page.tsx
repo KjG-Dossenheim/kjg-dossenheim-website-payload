@@ -1,6 +1,3 @@
-// ⬇️ ISR-Zeit (in Sekunden) einstellen
-export const revalidate = 60 // 1 Minute
-
 // React and Next.js
 import React from 'react'
 import Link from 'next/link'
@@ -10,8 +7,10 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import { TreePine } from 'lucide-react'
 
 // Payload CMS
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 
 // UI Components
 import {
@@ -30,12 +29,16 @@ import { formatInTimeZone } from 'date-fns-tz/formatInTimeZone'
 import Countdown from '@/components/common/Countdown'
 import { getServerSideURL } from '@/utilities/getURL'
 
-async function getData() {
-  const payload = await getPayload({ config })
-  return payload.findGlobal({
-    slug: 'tannenbaumaktion',
-  })
-}
+const getData = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    return payload.findGlobal({
+      slug: 'tannenbaumaktion',
+    })
+  },
+  ['tannenbaumaktion'],
+  { tags: [CACHE_TAGS.tannenbaumaktion, CACHE_TAGS.media] },
+)
 
 export async function generateMetadata(): Promise<Metadata> {
   const tannenbaumaktion = await getData()

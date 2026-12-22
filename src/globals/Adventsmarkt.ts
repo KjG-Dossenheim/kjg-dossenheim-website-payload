@@ -1,7 +1,6 @@
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateGlobalHook } from '@/utilities/revalidate'
 import { GlobalConfig } from "payload";
-
-import { revalidatePath } from "next/cache";
 
 import {
   MetaDescriptionField,
@@ -148,15 +147,6 @@ export const Adventsmarkt: GlobalConfig = {
     },
   ],
   hooks: {
-    afterChange: [
-      async () => {
-        try {
-          await revalidatePath('/adventsmarkt');
-          console.log('Revalidated successfully');
-        } catch (error) {
-          console.error('Failed to revalidate:', error);
-        }
-      }
-    ],
+    afterChange: [revalidateGlobalHook([CACHE_TAGS.adventsmarkt])],
   },
 };

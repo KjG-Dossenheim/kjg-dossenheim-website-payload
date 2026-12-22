@@ -1,4 +1,5 @@
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateGlobalHook } from '@/utilities/revalidate'
 import { GlobalConfig } from "payload";
 
 export const Knallbonbon: GlobalConfig = {
@@ -40,4 +41,7 @@ export const Knallbonbon: GlobalConfig = {
       },
     },
   ],
+  hooks: {
+    afterChange: [revalidateGlobalHook([CACHE_TAGS.knallbonbon])],
+  },
 };

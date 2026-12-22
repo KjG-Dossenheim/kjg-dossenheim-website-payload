@@ -1,4 +1,5 @@
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateGlobalHook } from '@/utilities/revalidate'
 
 import { GlobalConfig } from "payload";
 
@@ -118,4 +119,7 @@ export const Tannenbaumaktion: GlobalConfig = {
       ],
     },
   ],
+  hooks: {
+    afterChange: [revalidateGlobalHook([CACHE_TAGS.tannenbaumaktion])],
+  },
 }

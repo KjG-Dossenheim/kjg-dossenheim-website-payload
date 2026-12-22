@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateCollectionHooks } from '@/utilities/revalidate'
 
 export const blogCategory: CollectionConfig = {
   slug: 'blogCategory',
@@ -33,4 +34,5 @@ export const blogCategory: CollectionConfig = {
       }
     },
   ],
+  hooks: revalidateCollectionHooks([CACHE_TAGS.blog]),
 }

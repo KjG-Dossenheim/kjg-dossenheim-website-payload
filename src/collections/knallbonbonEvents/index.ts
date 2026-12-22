@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateCollectionHooks } from '@/utilities/revalidate'
 import { populateParticipantCount } from './hooks/populateParticipantCount'
 
 export const knallbonbonEvents: CollectionConfig = {
@@ -10,6 +11,7 @@ export const knallbonbonEvents: CollectionConfig = {
   },
   hooks: {
     beforeChange: [populateParticipantCount],
+    ...revalidateCollectionHooks([CACHE_TAGS.knallbonbonEvents]),
   },
   access: {
     read: () => true,

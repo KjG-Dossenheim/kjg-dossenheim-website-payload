@@ -7,8 +7,7 @@ import EventLandingPage from './_components/EventLandingPage'
 import UniversalLandingPage from './_components/UniversalLandingPage'
 import { getSommerfreizeitPage } from '@/utilities/sommerfreizeitPage'
 
-// ⬇️ ISR-Zeit (in Sekunden) einstellen
-export const revalidate = 600
+export const revalidate = 300 // Revalidate every 5 minutes
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings, meta } = await getSommerfreizeitPage()

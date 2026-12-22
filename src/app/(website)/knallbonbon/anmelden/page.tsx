@@ -3,8 +3,10 @@ import React from 'react'
 import dynamic from 'next/dynamic'
 
 // Payload
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 
 // UI Components
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
@@ -13,8 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import type { Metadata } from 'next'
 import type { EventOption } from './schema'
 
-// ISR: revalidate every 60 seconds — events change infrequently
-export const revalidate = 60
+export const revalidate = 300 // Revalidate every 5 minutes
 
 // Form Component - dynamically imported for better performance
 const KnallbonbonAnmeldungForm = dynamic(
@@ -48,8 +49,25 @@ export function generateMetadata(): Metadata {
   }
 }
 
+const getUpcomingEventsCached = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
+      collection: 'knallbonbonEvents',
+      where: {
+        date: { greater_than: new Date().toISOString() },
+      },
+      sort: 'date',
+      depth: 0, // Prevents the 'participants' join field from resolving all registration docs
+    })
+    return docs
+  },
+  ['knallbonbon-events-anmelden'],
+  { tags: [CACHE_TAGS.knallbonbonEvents], revalidate: 300 },
+)
+
 /**
- * Server Component — fetches event data at request time (ISR'd for 60s)
+ * Server Component — fetches event data at request time (ISR'd for 300s)
  * so the form renders with pre-populated event options, eliminating the
  * client-side REST API waterfall.
  */
@@ -65,16 +83,7 @@ export default async function KnallbonbonAnmeldungPage() {
   let initialEvents: EventOption[] = []
 
   try {
-    const payload = await getPayload({ config })
-
-    const { docs } = await payload.find({
-      collection: 'knallbonbonEvents',
-      where: {
-        date: { greater_than: new Date().toISOString() },
-      },
-      sort: 'date',
-      depth: 0, // Prevents the 'participants' join field from resolving all registration docs
-    })
+    const docs = await getUpcomingEventsCached()
 
     initialEvents = docs.map((event) => {
       const eventDate = event.date ? new Date(event.date) : null

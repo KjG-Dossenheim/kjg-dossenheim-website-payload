@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateCollectionHooks } from '@/utilities/revalidate'
 
 export const Team: CollectionConfig = {
   slug: 'team',
@@ -148,40 +149,41 @@ export const Team: CollectionConfig = {
       ],
     },
     {
-          name: 'street',
-          label: 'Straße',
-          type: 'text',
+      name: 'street',
+      label: 'Straße',
+      type: 'text',
     },
-        {
-          name: 'houseNumber',
-          label: 'Hausnummer',
-          type: 'text',
-        },
-        {
-          name: 'postalCode',
-          label: 'Postleitzahl',
-          type: 'text',
-        },
-        {
-          name: 'city',
-          label: 'Ort',
-          type: 'text',
-        },
-        {
-          name: 'country',
-          label: 'Land',
-          type: 'text',
-          admin: {
-            description: 'Ländercode, z. B. "de"',
-          },
-        },
-        {
-          name: 'juleica',
-          label: 'Juleica',
-          type: 'text',
-          admin: {
-            description: 'Juleica-Nummer des Team-Mitglieds',
-          },
-        },
+    {
+      name: 'houseNumber',
+      label: 'Hausnummer',
+      type: 'text',
+    },
+    {
+      name: 'postalCode',
+      label: 'Postleitzahl',
+      type: 'text',
+    },
+    {
+      name: 'city',
+      label: 'Ort',
+      type: 'text',
+    },
+    {
+      name: 'country',
+      label: 'Land',
+      type: 'text',
+      admin: {
+        description: 'Ländercode, z. B. "de"',
+      },
+    },
+    {
+      name: 'juleica',
+      label: 'Juleica',
+      type: 'text',
+      admin: {
+        description: 'Juleica-Nummer des Team-Mitglieds',
+      },
+    },
   ],
+  hooks: revalidateCollectionHooks([CACHE_TAGS.team]),
 }

@@ -1,6 +1,3 @@
-// ⬇️ ISR-Zeit (in Sekunden) einstellen
-export const revalidate = 60 // 1 Minute
-
 // React and Next.js
 import React from 'react'
 import Link from 'next/link'
@@ -10,6 +7,7 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft, Calendar, User } from 'lucide-react'
 
 // Payload CMS
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { BlogPost } from '@/payload-types'
@@ -24,12 +22,11 @@ import { RichText } from '@/components/utils/RichText'
 import { formatDateLocale } from '@/components/common/formatDateLocale'
 import { normalizeCategories } from '@/app/(website)/blog/_utils'
 import { getServerSideURL } from '@/utilities/getURL'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 
-// Create a React component for the blog post page
-export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params
-  const payload = await getPayload({ config })
-  try {
+const getBlogPostBySlug = unstable_cache(
+  async (slug: string) => {
+    const payload = await getPayload({ config })
     const posts = await payload.find({
       collection: 'blogPosts',
       limit: 1,
@@ -47,9 +44,19 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         _status: true,
       },
     })
-    if (!posts?.docs?.length) return notFound()
 
-    const post = posts.docs[0] as BlogPost
+    return (posts.docs[0] as BlogPost | undefined) ?? null
+  },
+  ['blog-post'],
+  { tags: [CACHE_TAGS.blog, CACHE_TAGS.media] },
+)
+
+// Create a React component for the blog post page
+export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  try {
+    const post = await getBlogPostBySlug(slug)
+    if (!post) return notFound()
     const categories = normalizeCategories(post.category)
     const publishedLabel = post.publishedAt
       ? formatDateLocale(post.publishedAt, 'd. MMMM yyyy')

@@ -1,12 +1,11 @@
-// ⬇️ ISR-Zeit (in Sekunden) einstellen
-export const revalidate = 60 // 1 Minute
-
 // React and Next.js
 import React from 'react'
 
 // Payload CMS
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 
 // Icons
 import { Calendar } from 'lucide-react'
@@ -19,9 +18,8 @@ import { formatDateLocale } from '@/components/common/formatDateLocale'
 import { BlogList } from './_components/BlogList'
 import { getPostExcerpt, normalizeCategories, type BlogListItem } from './_utils'
 
-// Fetch blog posts from Payload CMS
-async function getBlogPosts(): Promise<BlogListItem[]> {
-  try {
+const getBlogPostsCached = unstable_cache(
+  async (): Promise<BlogListItem[]> => {
     const payload = await getPayload({ config })
     const { docs } = await payload.find({
       collection: 'blogPosts',
@@ -53,6 +51,15 @@ async function getBlogPosts(): Promise<BlogListItem[]> {
       categories: normalizeCategories(post.category),
       excerpt: getPostExcerpt(post.content),
     }))
+  },
+  ['blog-posts'],
+  { tags: [CACHE_TAGS.blog, CACHE_TAGS.media] },
+)
+
+// Fetch blog posts from Payload CMS
+async function getBlogPosts(): Promise<BlogListItem[]> {
+  try {
+    return await getBlogPostsCached()
   } catch (error) {
     console.error('Error fetching blog posts:', error)
     return []

@@ -1,4 +1,5 @@
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateGlobalHook } from '@/utilities/revalidate'
 import { GlobalConfig } from "payload";
 
 export const Rechtliches: GlobalConfig = {
@@ -76,4 +77,7 @@ export const Rechtliches: GlobalConfig = {
       ],
     },
   ],
+  hooks: {
+    afterChange: [revalidateGlobalHook([CACHE_TAGS.rechtliches])],
+  },
 }

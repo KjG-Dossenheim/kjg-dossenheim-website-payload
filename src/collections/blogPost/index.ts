@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 import { isStaff } from '@/utilities/access'
 import { getClientSideURL } from '@/utilities/getURL'
-import { revalidatePost } from './hooks/revalidatePost'
+import { revalidateDelete, revalidatePost } from './hooks/revalidatePost'
 
 export const blogPosts: CollectionConfig = {
   slug: 'blogPosts',
@@ -26,6 +26,7 @@ export const blogPosts: CollectionConfig = {
   },
   hooks: {
     afterChange: [revalidatePost],
+    afterDelete: [revalidateDelete],
     beforeChange: [({ req, data, operation }) => {
       if (operation === 'create' && req.user) data.author = req.user.id
       return data

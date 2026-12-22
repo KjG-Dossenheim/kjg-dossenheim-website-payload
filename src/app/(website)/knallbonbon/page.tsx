@@ -1,13 +1,13 @@
-export const revalidate = 60
-
 // React and Next.js
 import React from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
 // Payload CMS
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 import type { Knallbonbon, KnallbonbonEvent } from '@/payload-types'
 
 // UI Components
@@ -23,6 +23,8 @@ import { User, Mail } from 'lucide-react'
 
 // Client Components
 import { QRDialog } from './QRDialog'
+
+export const revalidate = 300 // Revalidate every 5 minutes
 
 export function generateMetadata(): Metadata {
   return {
@@ -90,15 +92,21 @@ function NoEventsCard() {
   )
 }
 
-export default async function Page() {
-  const payload = await getPayload({ config })
-
-  // Fetch data in parallel for better performance
-  const [knallbonbon, knallbonbonEvents] = await Promise.all([
-    payload.findGlobal({
+const getKnallbonbonCached = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    return payload.findGlobal({
       slug: 'knallbonbon',
-    }) as Promise<Knallbonbon>,
-    payload.find({
+    }) as Promise<Knallbonbon>
+  },
+  ['knallbonbon'],
+  { tags: [CACHE_TAGS.knallbonbon] },
+)
+
+const getUpcomingEventsCached = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    return payload.find({
       collection: 'knallbonbonEvents',
       where: {
         date: {
@@ -107,7 +115,17 @@ export default async function Page() {
       },
       sort: 'date',
       limit: 100,
-    }),
+    })
+  },
+  ['knallbonbon-events-upcoming'],
+  { tags: [CACHE_TAGS.knallbonbonEvents], revalidate: 300 },
+)
+
+export default async function Page() {
+  // Fetch data in parallel for better performance
+  const [knallbonbon, knallbonbonEvents] = await Promise.all([
+    getKnallbonbonCached(),
+    getUpcomingEventsCached(),
   ])
 
   return (

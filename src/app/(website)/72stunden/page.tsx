@@ -1,8 +1,10 @@
 import React from 'react'
 
 // Payload CMS
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 import Countdown from '@/components/common/Countdown'
 import Logo72Stunden from './Logo72Stunden'
 import { formatDateLocale } from '@/components/common/formatDateLocale'
@@ -12,12 +14,16 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { getServerSideURL } from '@/utilities/getURL'
 
-async function getData() {
-  const payload = await getPayload({ config })
-  return payload.findGlobal({
-    slug: '72stunden',
-  })
-}
+const getData = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    return payload.findGlobal({
+      slug: '72stunden',
+    })
+  },
+  ['72stunden'],
+  { tags: [CACHE_TAGS.aktion72Stunden, CACHE_TAGS.media] },
+)
 
 export default async function Aktion72StundenPage() {
   const aktion72Stunden = await getData()

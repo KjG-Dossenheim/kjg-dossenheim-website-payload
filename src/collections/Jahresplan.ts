@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff } from '@/utilities/access'
+import { CACHE_TAGS, revalidateCollectionHooks } from '@/utilities/revalidate'
 
 export const Jahresplan: CollectionConfig = {
   slug: 'jahresplan',
@@ -23,7 +24,7 @@ export const Jahresplan: CollectionConfig = {
     update: isStaff,
     delete: isStaff,
   },
-  hooks: {},
+  hooks: revalidateCollectionHooks([CACHE_TAGS.jahresplan]),
   fields: [
     {
       name: 'title',

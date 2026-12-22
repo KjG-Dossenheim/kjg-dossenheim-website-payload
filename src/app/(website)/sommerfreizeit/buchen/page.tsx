@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 
 import { getSommerfreizeitPage } from '@/utilities/sommerfreizeitPage'
 
-export const revalidate = 600
+export const revalidate = 300 // Revalidate every 5 minutes
 
 async function getPretixEvent() {
   const data = await getSommerfreizeitPage()

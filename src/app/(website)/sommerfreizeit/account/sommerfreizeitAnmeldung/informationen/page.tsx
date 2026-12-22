@@ -14,9 +14,6 @@ import config from '@payload-config'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 
-// ⬇️ ISR-Zeit (in Sekunden) einstellen
-export const revalidate = 60 // alle 60s neue Daten abrufen
-
 type InformationenPageProps = {
   searchParams?: Promise<{
     eventID?: string | string[]

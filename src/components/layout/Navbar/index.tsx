@@ -1,9 +1,12 @@
 import React, { cache } from 'react'
 import Link from 'next/link'
 
+import { unstable_cache } from 'next/cache'
+
 // Payload CMS
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { CACHE_TAGS } from '@/utilities/revalidate'
 
 // Lucide Icons
 import { HandCoins, Menu, Signature } from 'lucide-react'
@@ -63,10 +66,16 @@ function hasSubNavigation(item: NavigationItem): item is NavigationItem & {
   return Boolean(item.subNavigation && item.subNavigation.length > 0)
 }
 
-const getHeaderData = cache(async () => {
-  const payload = await getPayload({ config })
-  return payload.findGlobal({ slug: 'header' })
-})
+const getHeaderDataCached = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    return payload.findGlobal({ slug: 'header' })
+  },
+  ['header'],
+  { tags: [CACHE_TAGS.header] },
+)
+
+const getHeaderData = cache(getHeaderDataCached)
 
 // Logo Component
 const NavbarLogo = React.memo(function NavbarLogo() {

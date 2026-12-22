@@ -1,17 +1,10 @@
-import { getPayload } from 'payload'
 import React from 'react'
-import config from '@payload-config'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { getRechtliches } from '@/utilities/rechtliches'
 
 export default async function Page() {
-  const payload = await getPayload({ config })
-  const rechtliches = await payload.findGlobal({
-    slug: 'rechtliches',
-    select: {
-      impressum: true,
-    },
-  })
+  const rechtliches = await getRechtliches()
 
   return (
     <section className="container mx-auto">
