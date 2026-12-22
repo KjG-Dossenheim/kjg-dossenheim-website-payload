@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url'
 
 // External packages
 import sharp from 'sharp'
-import { buildConfig } from 'payload'
+import { buildConfig, type Access } from 'payload'
 import { betterAuth } from 'better-auth'
 import { magicLink } from 'better-auth/plugins'
 import { emailOTP } from "better-auth/plugins"
@@ -102,6 +102,9 @@ import { getServerSideURL } from './utilities/getURL'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+const staffOnlyAccess: Access = ({ req: { user } }) =>
+  Boolean(user && user.collection === 'users')
 
 export default buildConfig({
   admin: {
@@ -367,10 +370,10 @@ export default buildConfig({
           ...collection,
           access: {
             ...(collection.access || {}),
-            read: ({ req: { user } }: any) => !!user && user.collection === 'users',
-            create: ({ req: { user } }: any) => !!user && user.collection === 'users',
-            update: ({ req: { user } }: any) => !!user && user.collection === 'users',
-            delete: ({ req: { user } }: any) => !!user && user.collection === 'users',
+            read: staffOnlyAccess,
+            create: staffOnlyAccess,
+            update: staffOnlyAccess,
+            delete: staffOnlyAccess,
           },
         }
       }),
