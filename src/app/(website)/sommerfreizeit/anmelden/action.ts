@@ -10,12 +10,16 @@ import {
   findSommerfreizeitUserByEmail,
   normalizeSommerfreizeitEmail,
 } from '@/utilities/sommerfreizeitAccount'
-import { lookupOrderSchema, completeOrderSchema } from '@/utilities/validation/sommerfreizeit'
+import {
+  lookupOrderSchema,
+  completeOrderSchema,
+  type ChildInput,
+} from '@/utilities/validation/sommerfreizeit'
 import { getSommerfreizeitPage } from '@/utilities/sommerfreizeitPage'
 import { getRequiredEnv } from '@/utilities/env'
 import type { Payload } from 'payload'
 import type { PretixOrder } from '@/types/pretixSchema'
-import type { SommerfreizeitChild } from '@/payload-types'
+import type { SommerfreizeitAnmeldung, SommerfreizeitChild } from '@/payload-types'
 
 type LookupOrderResult = {
   success: boolean
@@ -453,19 +457,6 @@ function verifyOwnership(sessionUser: { email?: string | null } | null, flowEmai
   return normalizeSommerfreizeitEmail(sessionUser.email) === normalizeSommerfreizeitEmail(flowEmail)
 }
 
-async function ensureUserAccount(payload: Payload, flow: ResolvedOrderFlow) {
-  const existingUser = await findSommerfreizeitUserByEmail(payload, flow.email)
-  if (existingUser) return existingUser
-
-  const accountResult = await ensureSommerfreizeitUser(payload, {
-    email: flow.email,
-    firstName: flow.invoiceFirstName || flow.positions[0]?.firstName || '',
-    lastName: flow.invoiceLastName || flow.positions[0]?.lastName || '',
-  })
-
-  return accountResult.user
-}
-
 async function updateUserContactInfo(payload: Payload, userId: string, data: { phone?: string; address?: string; postalCode?: string; city?: string }) {
   await payload.update({
     collection: 'sommerfreizeitUsers',
@@ -502,7 +493,7 @@ async function hasExistingRegistration(payload: Payload, orderCode: string, posi
 async function createChildAndRegistration(
   payload: Payload,
   userId: string,
-  childInput: any,
+  childInput: ChildInput,
   eventId: string,
   orderCode: string,
   pretixParams?: {
@@ -536,7 +527,7 @@ async function createChildAndRegistration(
   if (childRecord) {
     payload.logger.info(`Bestehendes Kind wiederverwendet: ${childRecord.firstName} ${childRecord.lastName} (id=${childRecord.id}).`)
 
-    const updateData: any = {}
+    const updateData: Partial<Pick<SommerfreizeitChild, 'gender' | 'dateOfBirth'>> = {}
     if (!childRecord.gender && childInput.gender) updateData.gender = childInput.gender
     if (!childRecord.dateOfBirth && childInput.dateOfBirth) updateData.dateOfBirth = childInput.dateOfBirth
 
@@ -575,7 +566,8 @@ async function createChildAndRegistration(
       lastName: childInput.lastName,
       dateOfBirth: childInput.dateOfBirth,
       gender: childInput.gender,
-      class: childInput.class,
+      // Schema validates `class` permissively (nullish); Payload enforces the required field.
+      class: childInput.class as SommerfreizeitAnmeldung['class'],
       krankenversicherung: childInput.krankenversicherung,
       krankenversicherungArt: childInput.krankenversicherungArt,
       krankenversicherungNummer: childInput.krankenversicherungNummer,
