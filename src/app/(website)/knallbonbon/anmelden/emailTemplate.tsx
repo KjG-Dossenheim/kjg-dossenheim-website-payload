@@ -5,6 +5,23 @@ import { getServerSideURL } from '@/utilities/getURL'
 import { FormValues, PICKUP_OPTIONS, GENDER_OPTIONS } from './schema'
 import { format } from 'date-fns-tz/format'
 
+type KnallbonbonEmailChild = {
+  firstName: string
+  lastName: string
+  dateOfBirth: string
+  gender?: 'male' | 'female' | 'diverse' | 'noInfo' | null
+  pickupInfo?: 'pickedUp' | 'goesAlone' | null
+  healthInfo?: string | null
+}
+
+type KnallbonbonEmailRegistration = {
+  firstName: string
+  lastName?: string | null
+  email?: string | null
+  phone?: string | null
+  child?: KnallbonbonEmailChild[] | null
+}
+
 export function confirmationEmailTemplate(
   props: Omit<FormValues, 'captchaToken'>,
   eventTitle: string,
@@ -347,7 +364,7 @@ export function adminNotificationEmailTemplate(
 // ========== WAITLIST PROMOTION TEMPLATES ==========
 
 export function spotAvailableEmailTemplate(
-  registration: any,
+  registration: KnallbonbonEmailRegistration,
   eventTitle: string,
   confirmationUrl: string,
   deadlineDate: Date,
@@ -400,7 +417,7 @@ export function spotAvailableEmailTemplate(
               >
                 Angemeldete Kinder ({registration.child.length})
               </Text>
-              {registration.child.map((child: any, index: number) => (
+              {registration.child.map((child, index) => (
                 <div
                   key={index}
                   className="rounded-lg border border-blue-100 bg-blue-50 p-5"
@@ -469,7 +486,10 @@ export function spotAvailableEmailTemplate(
   )
 }
 
-export function confirmationSuccessEmailTemplate(registration: any, eventTitle: string) {
+export function confirmationSuccessEmailTemplate(
+  registration: KnallbonbonEmailRegistration,
+  eventTitle: string,
+) {
   return (
     <MailBase>
       <Container>
@@ -515,7 +535,7 @@ export function confirmationSuccessEmailTemplate(registration: any, eventTitle: 
               >
                 Bestätigte Kinder ({registration.child.length})
               </Text>
-              {registration.child.map((child: any, index: number) => (
+              {registration.child.map((child, index) => (
                 <div
                   key={index}
                   className="rounded-lg border border-blue-100 bg-blue-50 p-5"
@@ -556,7 +576,7 @@ export function confirmationSuccessEmailTemplate(registration: any, eventTitle: 
 }
 
 export function adminPromotionNotificationEmailTemplate(
-  registration: any,
+  registration: KnallbonbonEmailRegistration,
   eventTitle: string,
   confirmationDeadline: Date,
 ) {
@@ -631,7 +651,10 @@ export function adminPromotionNotificationEmailTemplate(
   )
 }
 
-export function adminConfirmationNotificationEmailTemplate(registration: any, eventTitle: string) {
+export function adminConfirmationNotificationEmailTemplate(
+  registration: KnallbonbonEmailRegistration,
+  eventTitle: string,
+) {
   return (
     <MailBase>
       <Container>
@@ -695,7 +718,10 @@ export function adminConfirmationNotificationEmailTemplate(registration: any, ev
   )
 }
 
-export function adminExpirationNotificationEmailTemplate(registration: any, eventTitle: string) {
+export function adminExpirationNotificationEmailTemplate(
+  registration: KnallbonbonEmailRegistration,
+  eventTitle: string,
+) {
   return (
     <MailBase>
       <Container>

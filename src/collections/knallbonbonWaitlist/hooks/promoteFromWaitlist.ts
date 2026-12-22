@@ -1,4 +1,5 @@
 import type { PayloadRequest } from 'payload'
+import type { KnallbonbonWaitlist } from '@/payload-types'
 import { createHash } from 'crypto'
 import { render } from '@react-email/render'
 import {
@@ -32,7 +33,7 @@ async function markEntryPromoted(req: PayloadRequest, entryId: string, now: Date
   })
 }
 
-async function sendPromotionEmails(req: PayloadRequest, entry: any, eventTitle: string, confirmationUrl: string, confirmationDeadline: Date) {
+async function sendPromotionEmails(req: PayloadRequest, entry: KnallbonbonWaitlist, eventTitle: string, confirmationUrl: string, confirmationDeadline: Date) {
   try {
     const registrationData = {
       firstName: entry.firstName,
