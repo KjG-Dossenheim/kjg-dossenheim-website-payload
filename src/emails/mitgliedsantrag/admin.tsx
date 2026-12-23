@@ -1,4 +1,4 @@
-import { adminNotificationEmailTemplate } from '@/collections/membershipApplication/email'
+import { adminNotificationEmailTemplate } from '@/emails/templates/mitgliedsantrag'
 import type { MembershipApplication } from '@/payload-types'
 import { membershipApplication } from '@/emails/_data/sampleData'
 

@@ -1,8 +1,6 @@
 import type { CollectionConfig } from 'payload'
-import { isStaff } from '@/utilities/access'
-
-import { confirmationEmailTemplate, adminNotificationEmailTemplate } from './email';
-import { render } from '@react-email/render';
+import { JOBS_QUEUE } from '@/jobs/queue'
+import { isStaff } from '@/utilities/core/access'
 
 export const membershipApplication: CollectionConfig = {
   slug: 'membershipApplication',
@@ -115,26 +113,22 @@ export const membershipApplication: CollectionConfig = {
   ],
   hooks: {
     afterChange: [
-      // Send email to admin
       async ({ operation, req, doc }) => {
-        if (operation === 'create') {
-          const html = await render(adminNotificationEmailTemplate(doc));
-          req.payload.sendEmail({
-            to: 'ben.wallner@kjg-dossenheim.org',
-            subject: 'Neuer Mitgliedschaftsantrag eingegangen',
-            html,
-          });
-        }
-      },
-      // Send confirmation email to applicant
-      async ({ operation, doc, req }) => {
-        if (operation === 'create') {
-          const html = await render(confirmationEmailTemplate(doc));
-          req.payload.sendEmail({
-            to: doc.email,
-            subject: 'Dein Mitgliedschaftsantrag ist eingegangen',
-            html,
-          });
+        if (operation !== 'create') return
+
+        try {
+          await req.payload.jobs.queue({
+            workflow: 'processMembershipApplication',
+            queue: JOBS_QUEUE,
+            input: {
+              application: doc,
+            },
+          })
+        } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : String(error)
+          req.payload.logger.error(
+            `Failed to queue processMembershipApplication workflow: ${errorMessage}`,
+          )
         }
       },
     ],

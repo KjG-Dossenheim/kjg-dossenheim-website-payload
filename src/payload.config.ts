@@ -80,12 +80,22 @@ import { Tannenbaumaktion } from './globals/aktionen/Tannenbaumaktion'
 import { aktion72Stunden } from './globals/aktionen/72stunden'
 import { sommerfreizeitSettings } from './globals/sommerfreizeit/sommerfreizeitSettings'
 
-// Relative imports - jobs
-import { importPretixCustomersJob } from './jobs/importPretixCustomers'
-import { importPretixOrdersJob } from './jobs/importPretixOrders'
-import { syncPretixStatusJob } from './jobs/syncPretixStatus'
-import { sendTannenbaumMeldungEmailsJob } from './jobs/sendTannenbaumMeldungEmails'
-import { sendTannenbaumMeldungWhatsappJob } from './jobs/sendTannenbaumMeldungWhatsapp'
+// Relative imports - jobs (tasks)
+import { importPretixCustomersJob } from './jobs/tasks/pretix/importPretixCustomers'
+import { importPretixOrdersJob } from './jobs/tasks/pretix/importPretixOrders'
+import { syncPretixStatusJob } from './jobs/tasks/pretix/syncPretixStatus'
+import { sendTannenbaumMeldungEmailsJob } from './jobs/tasks/tannenbaumaktion/sendTannenbaumMeldungEmails'
+import { sendTannenbaumMeldungWhatsappJob } from './jobs/tasks/tannenbaumaktion/sendTannenbaumMeldungWhatsapp'
+import { sendKontaktAdminEmailJob } from './jobs/tasks/forms/sendKontaktAdminEmail'
+import { sendKontaktConfirmationEmailJob } from './jobs/tasks/forms/sendKontaktConfirmationEmail'
+import { sendMembershipApplicationAdminEmailJob } from './jobs/tasks/forms/sendMembershipApplicationAdminEmail'
+import { sendMembershipApplicationConfirmationEmailJob } from './jobs/tasks/forms/sendMembershipApplicationConfirmationEmail'
+
+// Relative imports - jobs (workflows)
+import { tannenbaumMeldungWorkflow } from './jobs/workflows/tannenbaumMeldung'
+import { kontaktWorkflow } from './jobs/workflows/kontakt'
+import { membershipApplicationWorkflow } from './jobs/workflows/membershipApplication'
+import { pretixFullImportWorkflow } from './jobs/workflows/pretixFullImport'
 import { JOBS_QUEUE } from './jobs/queue'
 
 import { betterAuthOptions } from './lib/auth/config'
@@ -228,15 +238,24 @@ export default buildConfig({
     url: process.env.DATABASE_URI || '',
   }),
   jobs: {
+    enableConcurrencyControl: true,
     tasks: [
       importPretixCustomersJob,
       importPretixOrdersJob,
       syncPretixStatusJob,
       sendTannenbaumMeldungEmailsJob,
       sendTannenbaumMeldungWhatsappJob,
-      // fetchIndividualOrderJob,
+      sendKontaktAdminEmailJob,
+      sendKontaktConfirmationEmailJob,
+      sendMembershipApplicationAdminEmailJob,
+      sendMembershipApplicationConfirmationEmailJob,
     ],
-    workflows: [],
+    workflows: [
+      tannenbaumMeldungWorkflow,
+      kontaktWorkflow,
+      membershipApplicationWorkflow,
+      pretixFullImportWorkflow,
+    ],
     jobsCollectionOverrides: ({ defaultJobsCollection }) => {
       if (!defaultJobsCollection.admin) {
         defaultJobsCollection.admin = {}

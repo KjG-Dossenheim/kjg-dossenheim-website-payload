@@ -59,10 +59,11 @@ export async function submitTannenbaumMeldung(formData: unknown): Promise<Submit
       },
     })
 
-    // Queue email sending so the form stays responsive and failures can be retried.
+    // Queue a single workflow so email and WhatsApp notifications run sequentially
+    // and each step retries independently without re-sending completed steps.
     try {
       await payloadClient.jobs.queue({
-        task: 'sendTannenbaumMeldungEmails',
+        workflow: 'processTannenbaumMeldung',
         queue: JOBS_QUEUE,
         input: {
           formValues: {
@@ -73,25 +74,7 @@ export async function submitTannenbaumMeldung(formData: unknown): Promise<Submit
         },
       })
     } catch (queueError) {
-      console.error('Failed to queue Tannenbaum-Meldung email job:', queueError)
-      // Don't fail the form submission — the report was already created
-    }
-
-    // Notify the Tannenbaumaktion WhatsApp group about the new report.
-    try {
-      await payloadClient.jobs.queue({
-        task: 'sendTannenbaumMeldungWhatsapp',
-        queue: JOBS_QUEUE,
-        input: {
-          formValues: {
-            email: formValues.email,
-            standort,
-            message: formValues.message,
-          },
-        },
-      })
-    } catch (queueError) {
-      console.error('Failed to queue Tannenbaum-Meldung WhatsApp job:', queueError)
+      console.error('Failed to queue Tannenbaum-Meldung workflow:', queueError)
       // Don't fail the form submission — the report was already created
     }
 

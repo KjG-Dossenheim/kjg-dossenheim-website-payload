@@ -1,4 +1,4 @@
-import { confirmationEmailTemplate } from '@/app/(website)/kontakt/emailTemplate'
+import { confirmationEmailTemplate } from '@/emails/templates/kontakt'
 import type { FormValues } from '@/app/(website)/kontakt/schema'
 import { kontaktFormValues } from '@/emails/_data/sampleData'
 

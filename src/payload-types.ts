@@ -187,6 +187,10 @@ export interface Config {
       syncPretixStatus: SyncPretixStatusJob;
       sendTannenbaumMeldungEmails: SendTannenbaumMeldungEmailsJob;
       sendTannenbaumMeldungWhatsapp: SendTannenbaumMeldungWhatsappJob;
+      sendKontaktAdminEmail: SendKontaktAdminEmailJob;
+      sendKontaktConfirmationEmail: SendKontaktConfirmationEmailJob;
+      sendMembershipApplicationAdminEmail: SendMembershipApplicationAdminEmailJob;
+      sendMembershipApplicationConfirmationEmail: SendMembershipApplicationConfirmationEmailJob;
       createCollectionExport: TaskCreateCollectionExport;
       createCollectionImport: TaskCreateCollectionImport;
       schedulePublish: TaskSchedulePublish;
@@ -195,7 +199,12 @@ export interface Config {
         output: unknown;
       };
     };
-    workflows: unknown;
+    workflows: {
+      processTannenbaumMeldung: ProcessTannenbaumMeldungWorkflow;
+      processKontakt: ProcessKontaktWorkflow;
+      processMembershipApplication: ProcessMembershipApplicationWorkflow;
+      pretixFullImport: PretixFullImportWorkflow;
+    };
   };
 }
 export interface SommerfreizeitUserAuthOperations {
@@ -1426,6 +1435,10 @@ export interface PayloadJob {
           | 'syncPretixStatus'
           | 'sendTannenbaumMeldungEmails'
           | 'sendTannenbaumMeldungWhatsapp'
+          | 'sendKontaktAdminEmail'
+          | 'sendKontaktConfirmationEmail'
+          | 'sendMembershipApplicationAdminEmail'
+          | 'sendMembershipApplicationConfirmationEmail'
           | 'createCollectionExport'
           | 'createCollectionImport'
           | 'schedulePublish';
@@ -1461,6 +1474,8 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
+  workflowSlug?:
+    ('processTannenbaumMeldung' | 'processKontakt' | 'processMembershipApplication' | 'pretixFullImport') | null;
   taskSlug?:
     | (
         | 'inline'
@@ -1469,6 +1484,10 @@ export interface PayloadJob {
         | 'syncPretixStatus'
         | 'sendTannenbaumMeldungEmails'
         | 'sendTannenbaumMeldungWhatsapp'
+        | 'sendKontaktAdminEmail'
+        | 'sendKontaktConfirmationEmail'
+        | 'sendMembershipApplicationAdminEmail'
+        | 'sendMembershipApplicationConfirmationEmail'
         | 'createCollectionExport'
         | 'createCollectionImport'
         | 'schedulePublish'
@@ -1477,6 +1496,10 @@ export interface PayloadJob {
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
+  /**
+   * Used for concurrency control. Jobs with the same key are subject to exclusive/supersedes rules.
+   */
+  concurrencyKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2426,10 +2449,12 @@ export interface PayloadJobsSelect<T extends boolean = true> {
         error?: T;
         id?: T;
       };
+  workflowSlug?: T;
   taskSlug?: T;
   queue?: T;
   waitUntil?: T;
   processing?: T;
+  concurrencyKey?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3225,6 +3250,78 @@ export interface SendTannenbaumMeldungWhatsappJob {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SendKontaktAdminEmailJob".
+ */
+export interface SendKontaktAdminEmailJob {
+  input: {
+    formValues:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SendKontaktConfirmationEmailJob".
+ */
+export interface SendKontaktConfirmationEmailJob {
+  input: {
+    formValues:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SendMembershipApplicationAdminEmailJob".
+ */
+export interface SendMembershipApplicationAdminEmailJob {
+  input: {
+    application:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SendMembershipApplicationConfirmationEmailJob".
+ */
+export interface SendMembershipApplicationConfirmationEmailJob {
+  input: {
+    application:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskCreateCollectionExport".
  */
 export interface TaskCreateCollectionExport {
@@ -3318,6 +3415,70 @@ export interface TaskSchedulePublish {
         } | null);
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProcessTannenbaumMeldungWorkflow".
+ */
+export interface ProcessTannenbaumMeldungWorkflow {
+  input: {
+    formValues:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProcessKontaktWorkflow".
+ */
+export interface ProcessKontaktWorkflow {
+  input: {
+    formValues:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProcessMembershipApplicationWorkflow".
+ */
+export interface ProcessMembershipApplicationWorkflow {
+  input: {
+    application:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PretixFullImportWorkflow".
+ */
+export interface PretixFullImportWorkflow {
+  input: {
+    maxPages?: number | null;
+    pretixEventId?: string | null;
+    statuses?: string | null;
+    updateExisting?: boolean | null;
+    syncUserData?: boolean | null;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

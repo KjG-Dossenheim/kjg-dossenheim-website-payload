@@ -1,4 +1,4 @@
-import { confirmationEmailTemplate } from '@/collections/membershipApplication/email'
+import { confirmationEmailTemplate } from '@/emails/templates/mitgliedsantrag'
 import type { MembershipApplication } from '@/payload-types'
 import { membershipApplication } from '@/emails/_data/sampleData'
 

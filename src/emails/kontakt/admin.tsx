@@ -1,4 +1,4 @@
-import { adminNotificationEmailTemplate } from '@/app/(website)/kontakt/emailTemplate'
+import { adminNotificationEmailTemplate } from '@/emails/templates/kontakt'
 import type { FormValues } from '@/app/(website)/kontakt/schema'
 import { kontaktFormValues } from '@/emails/_data/sampleData'
 

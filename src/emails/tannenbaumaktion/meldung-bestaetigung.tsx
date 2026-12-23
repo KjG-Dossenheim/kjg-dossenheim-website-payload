@@ -1,4 +1,4 @@
-import { confirmationEmailTemplate } from '@/app/(website)/tannenbaumaktion/melden/emailTemplate'
+import { confirmationEmailTemplate } from '@/emails/templates/tannenbaumaktion'
 import type { TannenbaumMeldungData } from '@/app/(website)/tannenbaumaktion/melden/schema'
 import { tannenbaumMeldung } from '@/emails/_data/sampleData'
 
