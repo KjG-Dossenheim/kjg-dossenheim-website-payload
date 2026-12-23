@@ -182,7 +182,7 @@ export const sommerfreizeitEvents: CollectionConfig = {
               required: true,
               admin: {
                 components: {
-                  RowLabel: "src/components/admin/rowLable/ArrayRowLabelName.tsx",
+                  RowLabel: "@/components/admin/rowLabel/ArrayRowLabelName.tsx",
                 },
               },
               fields: [
@@ -219,7 +219,7 @@ export const sommerfreizeitEvents: CollectionConfig = {
                   required: true,
                   admin: {
                     components: {
-                      RowLabel: "src/components/admin/rowLable/ArrayRowLabelName.tsx",
+                      RowLabel: "@/components/admin/rowLabel/ArrayRowLabelName.tsx",
                     },
                   },
                   fields: [
@@ -251,7 +251,7 @@ export const sommerfreizeitEvents: CollectionConfig = {
               minRows: 1,
               admin: {
                 components: {
-                  RowLabel: "src/components/admin/rowLable/ArrayRowLabel.tsx",
+                  RowLabel: "@/components/admin/rowLabel/ArrayRowLabel.tsx",
                 },
               },
               fields: [

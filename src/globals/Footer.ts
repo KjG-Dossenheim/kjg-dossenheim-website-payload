@@ -47,7 +47,7 @@ export const Footer: GlobalConfig = {
       ],
       admin: {
         components: {
-          RowLabel: "src/components/admin/rowLable/ArrayRowLabel.tsx",
+          RowLabel: "@/components/admin/rowLabel/ArrayRowLabel.tsx",
         },
       },
     },
@@ -74,7 +74,7 @@ export const Footer: GlobalConfig = {
       ],
       admin: {
         components: {
-          RowLabel: "src/components/admin/rowLable/ArrayRowLabel.tsx",
+          RowLabel: "@/components/admin/rowLabel/ArrayRowLabel.tsx",
         },
       },
     },

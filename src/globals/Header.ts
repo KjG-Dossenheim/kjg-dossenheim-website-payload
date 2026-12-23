@@ -64,14 +64,14 @@ export const Header: GlobalConfig = {
           ],
           admin: {
             components: {
-              RowLabel: "src/components/admin/rowLable/ArrayRowLabel.tsx",
+              RowLabel: "@/components/admin/rowLabel/ArrayRowLabel.tsx",
             },
           },
         }
       ],
       admin: {
         components: {
-          RowLabel: "src/components/admin/rowLable/ArrayRowLabel.tsx",
+          RowLabel: "@/components/admin/rowLabel/ArrayRowLabel.tsx",
         },
       },
     },
@@ -106,7 +106,7 @@ export const Header: GlobalConfig = {
       ],
       admin: {
         components: {
-          RowLabel: "src/components/admin/rowLable/ArrayRowLabel.tsx",
+          RowLabel: "@/components/admin/rowLabel/ArrayRowLabel.tsx",
         },
       },
     }

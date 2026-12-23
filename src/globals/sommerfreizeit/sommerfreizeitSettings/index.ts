@@ -89,7 +89,7 @@ export const sommerfreizeitSettings: GlobalConfig = {
               admin: {
                 description: 'Inhalte des Akkordeons "Was uns ausmacht".',
                 components: {
-                  RowLabel: 'src/components/admin/rowLable/ArrayRowLabel.tsx',
+                  RowLabel: '@/components/admin/rowLabel/ArrayRowLabel.tsx',
                 },
               },
               fields: [
