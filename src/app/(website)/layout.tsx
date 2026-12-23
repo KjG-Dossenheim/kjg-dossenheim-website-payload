@@ -15,8 +15,8 @@ import '@/styles/globals.css'
 // Fonts
 import { Caveat } from 'next/font/google'
 import { Geist, Geist_Mono } from 'next/font/google'
-import { WebVitals } from '@/utilities/web-vitals'
-import { getServerSideURL } from '@/utilities/getURL'
+import { WebVitals } from '@/utilities/client/web-vitals'
+import { getServerSideURL } from '@/utilities/core/getURL'
 import { Toaster } from 'sonner'
 
 const caveat = Caveat({

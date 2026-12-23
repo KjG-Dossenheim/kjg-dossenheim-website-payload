@@ -1,6 +1,6 @@
 import React from 'react'
 import { formatInTimeZone } from 'date-fns-tz/formatInTimeZone'
-import { getServerSideURL } from '@/utilities/getURL'
+import { getServerSideURL } from '@/utilities/core/getURL'
 
 import type { SommerfreizeitEvent, SommerfreizeitSetting } from '@/payload-types'
 import { formatDateLocale } from '@/components/common/formatDateLocale'

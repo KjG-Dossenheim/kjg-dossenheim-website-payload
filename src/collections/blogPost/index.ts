@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
-import { isStaff } from '@/utilities/access'
-import { getClientSideURL } from '@/utilities/getURL'
+import { isStaff } from '@/utilities/core/access'
+import { getClientSideURL } from '@/utilities/core/getURL'
 import { revalidateDelete, revalidatePost } from './hooks/revalidatePost'
 
 export const blogPosts: CollectionConfig = {

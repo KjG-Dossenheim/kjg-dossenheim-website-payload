@@ -5,7 +5,7 @@ import type { Metadata } from 'next'
 // Custom Components
 import EventLandingPage from './_components/EventLandingPage'
 import UniversalLandingPage from './_components/UniversalLandingPage'
-import { getSommerfreizeitPage } from '@/utilities/sommerfreizeitPage'
+import { getSommerfreizeitPage } from '@/utilities/domain/sommerfreizeitPage'
 
 export const revalidate = 300 // Revalidate every 5 minutes
 

@@ -1,6 +1,6 @@
 'use server'
 
-import { getAdminContext } from '@/utilities/adminAuth'
+import { getAdminContext } from '@/utilities/core/adminAuth'
 import {
   importJsonSchema,
 } from '@/utilities/validation/sommerfreizeit'

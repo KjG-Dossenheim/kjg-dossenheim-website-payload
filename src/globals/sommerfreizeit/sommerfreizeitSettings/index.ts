@@ -1,6 +1,6 @@
 import { GlobalConfig } from 'payload'
-import { isStaff } from '@/utilities/access'
-import { CACHE_TAGS, revalidateGlobalHook } from '@/utilities/revalidate'
+import { isStaff } from '@/utilities/core/access'
+import { CACHE_TAGS, revalidateGlobalHook } from '@/utilities/core/revalidate'
 
 import {
   MetaDescriptionField,

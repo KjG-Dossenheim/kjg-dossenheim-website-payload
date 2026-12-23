@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isStaff } from '@/utilities/access'
+import { isStaff } from '@/utilities/core/access'
 import { validateGenderHomogeneity } from './hooks/validateGenderHomogeneity'
 
 export const sommerfreizeitRooms: CollectionConfig = {

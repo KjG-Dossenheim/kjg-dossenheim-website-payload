@@ -7,12 +7,12 @@ import type { Metadata } from 'next'
 import { ArrowLeft, Music } from 'lucide-react'
 
 // UI Components
-import { SongListItem } from '@/components/song/SongListItem'
+import { SongListItem } from '@/app/(website)/martinsumzug/lieder/_components/SongListItem'
 
 // Utilities
 import { formatDateLocale } from '@/components/common/formatDateLocale'
-import { getMartinsumzugSongData, getMartinsumzugSongs } from '@/utilities/songs'
-import { getServerSideURL } from '@/utilities/getURL'
+import { getMartinsumzugSongData, getMartinsumzugSongs } from '@/utilities/domain/songs'
+import { getServerSideURL } from '@/utilities/core/getURL'
 
 export async function generateMetadata(): Promise<Metadata> {
   return {

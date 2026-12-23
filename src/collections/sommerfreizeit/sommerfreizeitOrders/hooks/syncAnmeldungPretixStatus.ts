@@ -1,5 +1,5 @@
 import type { CollectionAfterChangeHook } from 'payload'
-import { normalizeOrderCode } from '@/utilities/pretix'
+import { normalizeOrderCode } from '@/utilities/integrations/pretix'
 
 type AnmeldungStatusDoc = {
   id: string

@@ -4,7 +4,7 @@ import { HandCoins, Signature } from 'lucide-react'
 
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { PAYPAL_DONATE_URL } from '@/utilities/links'
+import { PAYPAL_DONATE_URL } from '@/utilities/client/links'
 
 export default function CtaSection() {
   return (

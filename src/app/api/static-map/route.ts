@@ -3,7 +3,7 @@ import {
   formatStaticMapCoordinate,
   hasStaticMapSigningSecret,
   isStaticMapSignatureValid,
-} from '@/utilities/staticMap'
+} from '@/utilities/integrations/staticMap'
 
 const TILE_SIZE = 256
 const ZOOM = 18

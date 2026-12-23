@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isStaff } from '@/utilities/access'
+import { isStaff } from '@/utilities/core/access'
 import { syncAnmeldungenAfterChange } from './hooks/syncAnmeldungen'
 
 export const sommerfreizeitChild: CollectionConfig = {

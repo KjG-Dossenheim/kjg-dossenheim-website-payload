@@ -2,7 +2,7 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import React from 'react'
 import config from '@payload-config'
-import { CACHE_TAGS } from '@/utilities/revalidate'
+import { CACHE_TAGS } from '@/utilities/core/revalidate'
 
 import { SiWhatsapp, SiFacebook, SiInstagram } from '@icons-pack/react-simple-icons'
 

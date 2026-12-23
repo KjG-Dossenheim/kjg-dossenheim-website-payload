@@ -1,5 +1,5 @@
 import type { BetterAuthOptions } from 'better-auth'
-import { getServerSideURL } from '@/utilities/getURL'
+import { getServerSideURL } from '@/utilities/core/getURL'
 
 const betterAuthBaseUrl = process.env.BETTER_AUTH_URL || getServerSideURL()
 

@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isStaff } from '@/utilities/access'
+import { isStaff } from '@/utilities/core/access'
 import { syncChildDataBeforeChange } from './hooks/syncChildData'
 import { populateZimmerwunschChildRelation } from './hooks/populateZimmerwunschChildRelation'
 import { calculateAgeBeforeChange } from './hooks/calculateAge'

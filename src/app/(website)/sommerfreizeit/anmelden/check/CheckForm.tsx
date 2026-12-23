@@ -31,7 +31,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 
 import type { SommerfreizeitAnmeldung, SommerfreizeitChild } from '@/payload-types'
 
-import { completeOrderCheckAction, getOrderFlowView } from '../action'
+import { completeOrderCheckAction, getOrderFlowView } from '../actions'
 import { Pen, RefreshCw, Trash, Plus, Download } from 'lucide-react'
 import {
   Field,

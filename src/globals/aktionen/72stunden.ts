@@ -1,7 +1,7 @@
 
 import { GlobalConfig } from "payload";
-import { isStaff } from '@/utilities/access'
-import { CACHE_TAGS, revalidateGlobalHook } from '@/utilities/revalidate'
+import { isStaff } from '@/utilities/core/access'
+import { CACHE_TAGS, revalidateGlobalHook } from '@/utilities/core/revalidate'
 
 export const aktion72Stunden: GlobalConfig = {
   slug: "72stunden",

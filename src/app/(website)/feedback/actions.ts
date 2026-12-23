@@ -3,7 +3,7 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import type { Feedback } from '@/payload-types'
-import { verifyCaptchaToken } from '@/utilities/verifyCaptcha'
+import { verifyCaptchaToken } from '@/utilities/core/verifyCaptcha'
 
 type FeedbackData = Omit<Feedback, 'id' | 'updatedAt' | 'createdAt' | 'status'> & {
   captchaToken: string

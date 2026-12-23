@@ -2,8 +2,8 @@ import React from 'react'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { Metadata } from 'next'
 import { redirect } from 'next/navigation'
-import { PacklisteDownloadButton } from '@/components/common/PacklisteDownloadButton'
-import { getSommerfreizeitPage } from '@/utilities/sommerfreizeitPage'
+import { PacklisteDownloadButton } from '@/app/(website)/sommerfreizeit/_components/PacklisteDownloadButton'
+import { getSommerfreizeitPage } from '@/utilities/domain/sommerfreizeitPage'
 
 export const revalidate = 300 // Revalidate every 5 minutes
 

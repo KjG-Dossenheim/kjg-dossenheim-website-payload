@@ -8,7 +8,7 @@ import type { Song } from '@/payload-types'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { CACHE_TAGS } from '@/utilities/revalidate'
+import { CACHE_TAGS } from '@/utilities/core/revalidate'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 
 // UI Components
@@ -26,9 +26,9 @@ import { formatInTimeZone } from 'date-fns-tz'
 import { MartinsumzugMap } from './MartinsumzugMap'
 
 // Utilities
-import { isMartinsumzugToday, MARTINSUMZUG_DEFAULT_ROUTE } from '@/utilities/martinsumzug'
-import { getWalkingRoute } from '@/utilities/valhalla'
-import { getServerSideURL } from '@/utilities/getURL'
+import { isMartinsumzugToday, MARTINSUMZUG_DEFAULT_ROUTE } from '@/utilities/domain/martinsumzug'
+import { getWalkingRoute } from '@/utilities/integrations/valhalla'
+import { getServerSideURL } from '@/utilities/core/getURL'
 
 export const revalidate = 300 // Revalidate every 5 minutes
 

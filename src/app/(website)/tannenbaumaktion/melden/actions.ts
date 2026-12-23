@@ -3,7 +3,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { JOBS_QUEUE } from '@/jobs/queue'
-import { verifyCaptchaToken } from '@/utilities/verifyCaptcha'
+import { verifyCaptchaToken } from '@/utilities/core/verifyCaptcha'
 import { formSchema } from './schema'
 
 type SubmitResult = {

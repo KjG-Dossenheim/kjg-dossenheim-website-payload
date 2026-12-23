@@ -12,7 +12,7 @@ import { Loader2 } from 'lucide-react'
 
 import { toast, Toaster } from 'sonner'
 
-import { lookupOrderAndStartFlowAction } from './action'
+import { lookupOrderAndStartFlowAction } from './actions'
 
 export function OrderLookupForm() {
   const router = useRouter()

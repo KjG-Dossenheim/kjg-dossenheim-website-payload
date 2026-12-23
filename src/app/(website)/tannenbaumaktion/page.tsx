@@ -10,7 +10,7 @@ import { TreePine } from 'lucide-react'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { CACHE_TAGS } from '@/utilities/revalidate'
+import { CACHE_TAGS } from '@/utilities/core/revalidate'
 
 // UI Components
 import {
@@ -27,7 +27,7 @@ import type { Metadata } from 'next'
 import { formatDateLocale } from '@/components/common/formatDateLocale'
 import { formatInTimeZone } from 'date-fns-tz/formatInTimeZone'
 import Countdown from '@/components/common/Countdown'
-import { getServerSideURL } from '@/utilities/getURL'
+import { getServerSideURL } from '@/utilities/core/getURL'
 
 const getData = unstable_cache(
   async () => {

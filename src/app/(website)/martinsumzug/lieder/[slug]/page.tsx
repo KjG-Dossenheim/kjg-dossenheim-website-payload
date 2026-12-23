@@ -9,10 +9,10 @@ import { ArrowLeft, Lock, Music } from 'lucide-react'
 
 // UI Components
 import { Card, CardContent } from '@/components/ui/card'
-import { SongLyrics } from '@/components/song/SongLyrics'
+import { SongLyrics } from '@/app/(website)/martinsumzug/lieder/_components/SongLyrics'
 
 // Utilities
-import { getMartinsumzugSongData, getMartinsumzugSongs, getSongBySlug } from '@/utilities/songs'
+import { getMartinsumzugSongData, getMartinsumzugSongs, getSongBySlug } from '@/utilities/domain/songs'
 
 // Generate metadata for SEO
 export async function generateMetadata({

@@ -13,7 +13,7 @@ import { unstable_cache } from 'next/cache'
 // Payload CMS
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { CACHE_TAGS } from '@/utilities/revalidate'
+import { CACHE_TAGS } from '@/utilities/core/revalidate'
 
 // UI Components
 import { Badge } from '@/components/ui/badge'

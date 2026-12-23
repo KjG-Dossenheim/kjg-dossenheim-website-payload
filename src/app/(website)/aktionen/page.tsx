@@ -10,7 +10,7 @@ import { MapPin, Calendar, ArrowRight } from 'lucide-react'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { CACHE_TAGS } from '@/utilities/revalidate'
+import { CACHE_TAGS } from '@/utilities/core/revalidate'
 import type { Jahresplan } from '@/payload-types'
 
 // UI Components

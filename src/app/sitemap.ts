@@ -3,9 +3,9 @@ import { connection } from 'next/server'
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
-import { getServerSideURL } from '@/utilities/getURL'
-import { getStaticRoutePaths } from '@/utilities/sitemapRoutes'
-import { getMartinsumzugSongs } from '@/utilities/songs'
+import { getServerSideURL } from '@/utilities/core/getURL'
+import { getStaticRoutePaths } from '@/utilities/core/sitemapRoutes'
+import { getMartinsumzugSongs } from '@/utilities/domain/songs'
 
 type RouteMeta = {
   changeFrequency: NonNullable<MetadataRoute.Sitemap[number]['changeFrequency']>

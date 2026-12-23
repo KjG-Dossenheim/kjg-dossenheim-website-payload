@@ -13,7 +13,7 @@ import {
   deleteRoom,
   deleteFloor,
 } from './actions'
-import { getEffectiveRoomGender, isGenderCompatible } from '@/utilities/roomAssignment'
+import { getEffectiveRoomGender, isGenderCompatible } from '@/utilities/domain/roomAssignment'
 import type {
   EventFloor,
   FloorInfo,

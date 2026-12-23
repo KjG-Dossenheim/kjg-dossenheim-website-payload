@@ -9,7 +9,7 @@ import { buttonVariants } from '@/components/ui/button'
 
 // Utilities
 import { cn } from '@/lib/utils'
-import { PAYPAL_DONATE_URL } from '@/utilities/links'
+import { PAYPAL_DONATE_URL } from '@/utilities/client/links'
 
 // CTA Buttons Component
 export const CTAButtons = React.memo(function CTAButtons({

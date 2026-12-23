@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
-import { isStaff } from '@/utilities/access'
-import { CACHE_TAGS, revalidateCollectionHooks } from '@/utilities/revalidate'
+import { isStaff } from '@/utilities/core/access'
+import { CACHE_TAGS, revalidateCollectionHooks } from '@/utilities/core/revalidate'
 
 export const Team: CollectionConfig = {
   slug: 'team',

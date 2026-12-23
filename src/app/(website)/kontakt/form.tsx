@@ -30,7 +30,7 @@ import {
 import { PhoneInput } from '@/components/ui/phone-input'
 
 import { CapWidget } from '@/components/common/cap-widget'
-import { sendMail } from './sendMail'
+import { sendMail } from './actions'
 
 import { formSchema, type FormValues } from './schema'
 

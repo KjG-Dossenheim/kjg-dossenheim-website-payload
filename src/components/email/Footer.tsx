@@ -1,5 +1,5 @@
 import { Section, Img, Text, Link } from 'react-email'
-import { getServerSideURL } from '@/utilities/getURL'
+import { getServerSideURL } from '@/utilities/core/getURL'
 
 const MailFooter = () => (
   <Section className="bg-primary px-[32px] py-[40px] text-center">

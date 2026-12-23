@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 
-import { getSommerfreizeitPage } from '@/utilities/sommerfreizeitPage'
+import { getSommerfreizeitPage } from '@/utilities/domain/sommerfreizeitPage'
 
 export const revalidate = 300 // Revalidate every 5 minutes
 

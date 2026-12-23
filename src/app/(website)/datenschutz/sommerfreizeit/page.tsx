@@ -1,6 +1,6 @@
 import React from 'react'
 import { RichText } from '@payloadcms/richtext-lexical/react'
-import { getRechtliches } from '@/utilities/rechtliches'
+import { getRechtliches } from '@/utilities/domain/rechtliches'
 
 export default async function Page() {
   const rechtliches = await getRechtliches()

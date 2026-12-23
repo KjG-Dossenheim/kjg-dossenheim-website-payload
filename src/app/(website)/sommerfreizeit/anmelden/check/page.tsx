@@ -4,9 +4,9 @@ import config from '@payload-config'
 import { headers as getHeaders } from 'next/headers'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { getSommerfreizeitSessionUser } from '@/lib/auth/server'
-import { getOrderFlowView } from '../action'
+import { getOrderFlowView } from '../actions'
 import { CheckForm } from './CheckForm'
-import { normalizeSommerfreizeitEmail } from '@/utilities/sommerfreizeitAccount'
+import { normalizeSommerfreizeitEmail } from '@/utilities/domain/sommerfreizeitAccount'
 
 type CheckPageProps = {
   searchParams?: Promise<{

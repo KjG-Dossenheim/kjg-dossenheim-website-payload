@@ -1,6 +1,6 @@
 'use server'
 
-import { getRequiredEnv } from '@/utilities/env'
+import { getRequiredEnv } from '@/utilities/core/env'
 
 type ApprovePretixOrderResult = {
   success: boolean

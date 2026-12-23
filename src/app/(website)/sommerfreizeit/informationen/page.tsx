@@ -10,7 +10,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 // UI Components
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { getSommerfreizeitPage } from '@/utilities/sommerfreizeitPage'
+import { getSommerfreizeitPage } from '@/utilities/domain/sommerfreizeitPage'
 
 export const revalidate = 300 // Revalidate every 5 minutes
 

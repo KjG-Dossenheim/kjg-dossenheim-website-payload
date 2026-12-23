@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { betterAuthStrategy } from '@delmaredigital/payload-better-auth'
-import { isStaff } from '@/utilities/access'
+import { isStaff } from '@/utilities/core/access'
 
 export const sommerfreizeitUser: CollectionConfig = {
   slug: 'sommerfreizeitUsers',

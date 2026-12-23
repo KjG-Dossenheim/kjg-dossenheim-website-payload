@@ -1,5 +1,5 @@
 import { Section, Row, Column, Img, Link } from 'react-email'
-import { getServerSideURL } from '@/utilities/getURL'
+import { getServerSideURL } from '@/utilities/core/getURL'
 
 const MailHeader = () => {
   const siteUrl = getServerSideURL()

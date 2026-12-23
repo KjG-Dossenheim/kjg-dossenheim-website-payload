@@ -9,7 +9,7 @@ import type {
   SommerfreizeitUser,
   Team,
 } from '@/payload-types'
-import { splitStreetAndHouseNumber } from '@/utilities/address'
+import { splitStreetAndHouseNumber } from '@/utilities/client/address'
 import { generateCSV } from './csvGenerator'
 import type { ExportPeriod, ExportRow } from './types'
 

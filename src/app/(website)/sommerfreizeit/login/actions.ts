@@ -3,7 +3,7 @@
 import { z } from 'zod'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { normalizeSommerfreizeitEmail } from '@/utilities/sommerfreizeitAccount'
+import { normalizeSommerfreizeitEmail } from '@/utilities/domain/sommerfreizeitAccount'
 
 const checkEmailSchema = z.object({
   email: z.string().trim().email('Bitte gib eine gültigen E-Mail-Adresse ein.'),

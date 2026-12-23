@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 import type { PretixOrder } from '@/types/pretixSchema'
-import { splitStreetAndHouseNumber } from '@/utilities/address'
-import { normalizeOrderCode } from '@/utilities/pretix'
+import { splitStreetAndHouseNumber } from '@/utilities/client/address'
+import { normalizeOrderCode } from '@/utilities/integrations/pretix'
 
 /** Minimal order reference needed to locate the matching Pretix order. */
 type OrderRef = {

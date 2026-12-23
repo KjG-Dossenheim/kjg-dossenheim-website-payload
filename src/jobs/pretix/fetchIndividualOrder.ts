@@ -81,7 +81,7 @@ type FetchIndividualPretixOrderArgs = {
   includeCanceledFees?: boolean
 }
 
-export async function fetchIndividualOrderJob(
+export async function fetchIndividualOrder(
   args: FetchIndividualPretixOrderArgs,
 ): Promise<PretixIndividualOrder> {
   const endpoint = new URL(

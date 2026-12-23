@@ -4,7 +4,7 @@ import React from 'react'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { CACHE_TAGS } from '@/utilities/revalidate'
+import { CACHE_TAGS } from '@/utilities/core/revalidate'
 import Countdown from '@/components/common/Countdown'
 import Logo72Stunden from './Logo72Stunden'
 import { formatDateLocale } from '@/components/common/formatDateLocale'
@@ -12,7 +12,7 @@ import { formatInTimeZone } from 'date-fns-tz/formatInTimeZone'
 import { buttonVariants } from '@/components/ui/button'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { getServerSideURL } from '@/utilities/getURL'
+import { getServerSideURL } from '@/utilities/core/getURL'
 
 const getData = unstable_cache(
   async () => {

@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
 
-import { getSommerfreizeitPage } from '@/utilities/sommerfreizeitPage'
+import { getSommerfreizeitPage } from '@/utilities/domain/sommerfreizeitPage'
 import { OrderLookupForm } from './OrderLookupForm'
 
 export const revalidate = 300 // Revalidate every 5 minutes

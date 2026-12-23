@@ -21,8 +21,8 @@ import { cn } from '@/lib/utils'
 import { RichText } from '@/components/utils/RichText'
 import { formatDateLocale } from '@/components/common/formatDateLocale'
 import { normalizeCategories } from '@/app/(website)/blog/_utils'
-import { getServerSideURL } from '@/utilities/getURL'
-import { CACHE_TAGS } from '@/utilities/revalidate'
+import { getServerSideURL } from '@/utilities/core/getURL'
+import { CACHE_TAGS } from '@/utilities/core/revalidate'
 
 const getBlogPostBySlug = unstable_cache(
   async (slug: string) => {

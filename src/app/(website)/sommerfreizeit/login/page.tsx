@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { headers as getHeaders } from 'next/headers.js'
 import { getSommerfreizeitSessionUser } from '@/lib/auth/server'
-import { getServerSideURL } from '@/utilities/getURL'
+import { getServerSideURL } from '@/utilities/core/getURL'
 
 import { LoginForm } from './LoginForm'
 

@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { buttonVariants } from '@/components/ui/button'
 
-const Aurora = dynamic(() => import('@/components/Aurora'), {
+const Aurora = dynamic(() => import('@/components/common/Aurora'), {
   loading: () => (
     <div className="h-full w-full animate-pulse bg-gradient-to-br from-blue-500/10 to-purple-500/10" />
   ),

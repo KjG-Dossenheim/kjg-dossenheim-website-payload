@@ -1,6 +1,6 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload'
 
-import { CACHE_TAGS, revalidateCacheTags } from '@/utilities/revalidate'
+import { CACHE_TAGS, revalidateCacheTags } from '@/utilities/core/revalidate'
 import type { BlogPost } from '@/payload-types'
 
 export const revalidatePost: CollectionAfterChangeHook<BlogPost> = ({

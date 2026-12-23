@@ -1,7 +1,7 @@
 'use server'
 
-import { getAdminContext } from '@/utilities/adminAuth'
-import { computeChildRoomAssignments, computeTeamerRoomAssignments } from '@/utilities/roomAssignment'
+import { getAdminContext } from '@/utilities/core/adminAuth'
+import { computeChildRoomAssignments, computeTeamerRoomAssignments } from '@/utilities/domain/roomAssignment'
 import type { Payload } from 'payload'
 import type {
   SommerfreizeitAnmeldung,

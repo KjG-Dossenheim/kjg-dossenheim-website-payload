@@ -3,7 +3,7 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import type { MembershipApplication } from '@/payload-types'
-import { verifyCaptchaToken } from '@/utilities/verifyCaptcha'
+import { verifyCaptchaToken } from '@/utilities/core/verifyCaptcha'
 
 type MembershipApplicationData = MembershipApplication & {
   captchaToken: string
