@@ -21,7 +21,6 @@ const ROUTE_META_OVERRIDES: Record<string, Partial<RouteMeta>> = {
   '/': { changeFrequency: 'weekly', priority: 1.0 },
   '/blog': { changeFrequency: 'weekly', priority: 0.9 },
   '/sommerfreizeit': { changeFrequency: 'weekly', priority: 0.8 },
-  '/knallbonbon': { changeFrequency: 'weekly', priority: 0.8 },
   '/tannenbaumaktion': { changeFrequency: 'weekly', priority: 0.8 },
   '/impressum': { changeFrequency: 'yearly', priority: 0.3 },
   '/agb': { changeFrequency: 'yearly', priority: 0.3 },

@@ -26,8 +26,6 @@ export const CACHE_TAGS = {
   adventsmarkt: 'adventsmarkt',
   tannenbaumaktion: 'tannenbaumaktion',
   aktion72Stunden: '72stunden',
-  knallbonbon: 'knallbonbon',
-  knallbonbonEvents: 'knallbonbon-events',
   blog: 'blog',
   martinsumzug: 'martinsumzug',
 } as const

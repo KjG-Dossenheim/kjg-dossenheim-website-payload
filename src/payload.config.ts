@@ -55,9 +55,6 @@ import { TeamBilder } from './collections/TeamBilder'
 import { Jahresplan } from './collections/Jahresplan'
 import { blogPosts } from './collections/blogPost'
 import { blogCategory } from './collections/blogCategory'
-import { knallbonbonRegistration } from './collections/knallbonbonRegistration'
-import { knallbonbonEvents } from './collections/knallbonbonEvents'
-import { knallbonbonWaitlist } from './collections/knallbonbonWaitlist'
 import { membershipApplication } from './collections/membershipApplication'
 import { Songs } from './collections/Songs'
 import { sommerfreizeitAnmeldung } from './collections/sommerfreizeit/sommerfreizeitAnmeldung'
@@ -80,15 +77,10 @@ import { About } from './globals/About'
 import { Adventsmarkt } from './globals/Adventsmarkt'
 import { Martinsumzug } from './globals/Martinsumzug'
 import { Tannenbaumaktion } from './globals/Tannenbaumaktion'
-import { Knallbonbon } from './globals/Knallbonbon'
-import { knallbonbonSettings } from './globals/knallbonbonSettings'
 import { aktion72Stunden } from './globals/aktionen/72stunden'
 import { sommerfreizeitSettings } from './globals/sommerfreizeit/sommerfreizeitSettings'
 
 // Relative imports - jobs
-import { cleanupExpiredConfirmationsJob } from './jobs/cleanupExpiredConfirmations'
-import { sendRegistrationEmailsJob } from './jobs/sendRegistrationEmails'
-import { sendConfirmationEmailsJob } from './jobs/sendConfirmationEmails'
 import { importPretixCustomersJob } from './jobs/importPretixCustomers'
 import { importPretixOrdersJob } from './jobs/importPretixOrders'
 import { syncPretixStatusJob } from './jobs/syncPretixStatus'
@@ -130,18 +122,6 @@ export default buildConfig({
       ],
       settingsMenu: ['@/components/admin/settingsMenu/MySettingsMenu'],
       views: {
-        /*         knallbonbon: {
-                  path: '/knallbonbon',
-                  Component: '@/components/admin/Knallbonbon/Views/DefaultView',
-                }, */
-        knallbonbonChildren: {
-          path: '/knallbonbon/list-children',
-          Component: '@/components/admin/Knallbonbon/Views/ChildrenListView',
-        },
-        knallbonbonWaitlist: {
-          path: '/knallbonbon/waitlist',
-          Component: '@/components/admin/Knallbonbon/Views/WaitlistView',
-        },
         settings: {
           path: '/settings',
           Component: '@/components/admin/views/SettingsView',
@@ -181,9 +161,6 @@ export default buildConfig({
     TeamBilder,
     Users,
     Media,
-    knallbonbonRegistration,
-    knallbonbonEvents,
-    knallbonbonWaitlist,
     membershipApplication,
     Feedback,
     TannenbaumMeldung,
@@ -199,8 +176,6 @@ export default buildConfig({
     Header,
     Footer,
     Rechtliches,
-    Knallbonbon,
-    knallbonbonSettings,
     sommerfreizeitSettings,
   ],
   editor: lexicalEditor({
@@ -255,9 +230,6 @@ export default buildConfig({
   }),
   jobs: {
     tasks: [
-      cleanupExpiredConfirmationsJob,
-      sendRegistrationEmailsJob,
-      sendConfirmationEmailsJob,
       importPretixCustomersJob,
       importPretixOrdersJob,
       syncPretixStatusJob,
@@ -496,13 +468,6 @@ export default buildConfig({
             },
           ],
         },
-        {
-          id: 'knallbonbon',
-          type: 'tab',
-          icon: 'PartyPopper',
-          label: 'Knallbonbon',
-          collections: ['knallbonbonRegistration', 'knallbonbonEvents', 'knallbonbonWaitlist'],
-        }
       ],
       disabled: true,
     }),

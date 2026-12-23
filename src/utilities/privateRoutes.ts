@@ -3,7 +3,6 @@ export const PRIVATE_ROUTE_PREFIXES = [
   '/sommerfreizeit/login',
   '/sommerfreizeit/logout',
   '/sommerfreizeit/anmelden/check',
-  '/knallbonbon/bestatigen',
 ] as const
 
 export function isPrivateRoute(pathname: string): boolean {

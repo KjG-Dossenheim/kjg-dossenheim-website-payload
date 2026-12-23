@@ -11,7 +11,7 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { CACHE_TAGS } from '@/utilities/revalidate'
-import type { Jahresplan, KnallbonbonEvent } from '@/payload-types'
+import type { Jahresplan } from '@/payload-types'
 
 // UI Components
 import { buttonVariants } from '@/components/ui/button'
@@ -47,7 +47,6 @@ type TimelineEvent = {
   description?: string | null
   location?: string | null
   url?: string | null
-  source: 'jahresplan' | 'knallbonbon'
 }
 
 const getJahresplanEventsCached = unstable_cache(
@@ -78,66 +77,21 @@ const getJahresplanEventsCached = unstable_cache(
   { tags: [CACHE_TAGS.jahresplan], revalidate: 300 },
 )
 
-const getKnallbonbonEventsCached = unstable_cache(
-  async () => {
-    const payload = await getPayload({ config })
-    const { docs } = await payload.find({
-      collection: 'knallbonbonEvents',
-      where: {
-        date: {
-          greater_than_equal: new Date().toISOString(),
-        },
-      },
-      sort: 'date',
-      limit: 50,
-      select: {
-        id: true,
-        title: true,
-        date: true,
-        additionalInfo: true,
-        location: true,
-      },
-    })
-    return docs
-  },
-  ['knallbonbon-events-aktionen'],
-  { tags: [CACHE_TAGS.knallbonbonEvents], revalidate: 300 },
-)
-
 export default async function Page() {
   try {
-    const [jahresplanEvents, knallbonbonEvents] = await Promise.all([
-      getJahresplanEventsCached(),
-      getKnallbonbonEventsCached(),
-    ])
+    const jahresplanEvents = await getJahresplanEventsCached()
 
     // Normalize events to unified format
-    const normalizedJahresplan: TimelineEvent[] = jahresplanEvents.map((event: Jahresplan) => ({
-      id: event.id,
-      title: event.title,
-      date: event.startDate,
-      description: event.description,
-      location: event.location,
-      url: event.url,
-      source: 'jahresplan' as const,
-    }))
-
-    const normalizedKnallbonbon: TimelineEvent[] = knallbonbonEvents.map(
-      (event: KnallbonbonEvent) => ({
+    const allEvents: TimelineEvent[] = jahresplanEvents
+      .map((event: Jahresplan) => ({
         id: event.id,
         title: event.title,
-        date: event.date,
-        description: event.additionalInfo,
+        date: event.startDate,
+        description: event.description,
         location: event.location,
-        url: '/knallbonbon',
-        source: 'knallbonbon' as const,
-      }),
-    )
-
-    // Merge and sort all events by date
-    const allEvents = [...normalizedJahresplan, ...normalizedKnallbonbon].sort(
-      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-    )
+        url: event.url,
+      }))
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 
     // Find the index of the first future event (defaultValue is 1-based)
     const now = new Date()
@@ -161,7 +115,7 @@ export default async function Page() {
               className="mx-auto max-w-md"
             >
               {allEvents.map((event: TimelineEvent, index: number) => (
-                <TimelineItem key={`${event.source}-${event.id}`} step={index + 1}>
+                <TimelineItem key={event.id} step={index + 1}>
                   <TimelineHeader>
                     <TimelineSeparator />
                     <TimelineDate className="flex items-center gap-1.5">

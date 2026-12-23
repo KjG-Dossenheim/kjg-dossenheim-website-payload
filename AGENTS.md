@@ -76,13 +76,13 @@ Next.js 16 App Router + Payload CMS 3.97 website for a Catholic youth organizati
 - Access patterns: public read `read: () => true`; staff-only `isStaff`; owner-scoped `{ id: { equals: user.id } }`. `exports`/`imports` and `forms`/`form-submissions` are locked to staff in `payload.config.ts` — keep that pattern when adding plugins.
 - Draft visibility is enforced in the access `where` clause (see `blogPosts`: non-staff only see `_status: 'published'`); don't bypass it with `overrideAccess`.
 - Secrets: never expose `PAYLOAD_SECRET` / `BETTER_AUTH_SECRET`; use `getRequiredEnv(name)` (`src/utilities/env.ts`, throws `ENV_MISSING:<name>`).
-- Invariants — do not change: Knallbonbon confirmation token is `sha256(waitlistEntryId + PAYLOAD_SECRET + createdAt)` compared in constant time (`knallbonbon/bestatigen/[registrationId]/actions.ts`); static-map image URLs are HMAC-signed (`STATIC_MAP_SECRET`, falls back to `PAYLOAD_SECRET`) and `/api/static-map` rejects unsigned requests with 403 and rate-limits with 429; admin server actions go through `getAdminContext()` or an equivalent `user.collection === 'users'` check.
+- Invariants — do not change: static-map image URLs are HMAC-signed (`STATIC_MAP_SECRET`, falls back to `PAYLOAD_SECRET`) and `/api/static-map` rejects unsigned requests with 403 and rate-limits with 429; admin server actions go through `getAdminContext()` or an equivalent `user.collection === 'users'` check.
 
 ## Payload conventions
 
 - Registration is explicit: add collections to `collections[]`, globals to `globals[]`, jobs to `jobs.tasks[]`, admin views to `admin.components.views` in `src/payload.config.ts`. Then run `pnpm generate:types` (and `pnpm generate:importmap` if any admin component was added/changed).
 - `payload.config.ts` imports collections/globals/jobs with relative `./…` paths; admin component strings use `@/…` aliases. Keep both styles there.
-- Labels/descriptions in German (`labels.singular/plural`, field `label`, `admin.description`), identifiers in English; `admin.group` is set on every collection/global (values: Blog, Sommerfreizeit, Knallbonbon, Aktionen, Medien, Team, Mitgliedschaft, Einstellungen, Allgemein). Sidebar meta fields use `admin.position: 'sidebar'`; list views set `useAsTitle` / `defaultColumns`.
+- Labels/descriptions in German (`labels.singular/plural`, field `label`, `admin.description`), identifiers in English; `admin.group` is set on every collection/global (values: Blog, Sommerfreizeit, Aktionen, Medien, Team, Mitgliedschaft, Einstellungen, Allgemein). Sidebar meta fields use `admin.position: 'sidebar'`; list views set `useAsTitle` / `defaultColumns`.
 - Dates: admin `dateFormat: 'dd.MM.yyyy'`, field display `'dd.MM.yyyy HH:mm'`; site timezone from `NEXT_PUBLIC_DEFAULT_TIMEZONE`.
 - Folder style: `src/collections/<name>/index.ts` + `hooks/` for large models, single file for small ones; globals mirror this.
 - Blog (`blogPosts`) has `versions.drafts` + autosave + `schedulePublish`, `trash: true`, live preview.
@@ -92,7 +92,7 @@ Next.js 16 App Router + Payload CMS 3.97 website for a Catholic youth organizati
 
 ## Jobs
 
-- Tasks registered in `payload.config.ts` (`jobs.tasks`): cleanupExpiredConfirmations, sendRegistrationEmails, sendConfirmationEmails, importPretixCustomers, importPretixOrders, syncPretixStatus, sendTannenbaumMeldungEmails, sendTannenbaumMeldungWhatsapp.
+- Tasks registered in `payload.config.ts` (`jobs.tasks`): importPretixCustomers, importPretixOrders, syncPretixStatus, sendTannenbaumMeldungEmails, sendTannenbaumMeldungWhatsapp.
 - `jobs.autoRun` cron runs every minute and polls only the environment's queue (`JOBS_QUEUE` in `src/jobs/queue.ts`; env var `JOBS_QUEUE`, defaults `local` in dev / `default` in prod) — local and hosted servers share the database but never execute each other's jobs. Always pass `queue: JOBS_QUEUE` when queueing; the jobs collection is visible to staff only.
 - Job docs and template: `src/jobs/README.md`.
 

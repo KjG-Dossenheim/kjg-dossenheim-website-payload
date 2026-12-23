@@ -33,7 +33,7 @@ Create a `.env` file in the root directory and configure the variables below.
 **Core**
 
 - `DATABASE_URI` — MongoDB connection string
-- `PAYLOAD_SECRET` — Payload CMS secret (also signs Knallbonbon confirmation tokens and static-map URLs)
+- `PAYLOAD_SECRET` — Payload CMS secret (also signs static-map URLs)
 - `BETTER_AUTH_SECRET` — better-auth secret for Sommerfreizeit logins (falls back to `PAYLOAD_SECRET`)
 - `BETTER_AUTH_URL` — optional base URL for better-auth (defaults to `getServerSideURL()`)
 
@@ -111,7 +111,7 @@ src/
 		(website)/              # public German site (ISR pages + Server Actions)
 		(payload)/              # generated Payload admin + API — do not edit
 		api/static-map/         # signed static map image route
-	collections/              # Payload collections (blogPost/, knallbonbon*/, sommerfreizeit/, ...)
+	collections/              # Payload collections (blogPost/, sommerfreizeit/, ...)
 	globals/                  # Payload globals / singletons
 	jobs/                     # Payload job tasks (see src/jobs/README.md)
 	utilities/                # shared server helpers (getURL, access, pretix, ...)

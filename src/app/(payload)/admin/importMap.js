@@ -31,10 +31,6 @@ import { default as default_3114f6896e65c6486d201259c98e238e } from 'src/compone
 import { default as default_7c8823cbd34840620a2db0530f2b8bda } from '@/collections/sommerfreizeit/sommerfreizeitUser/actions/ImportPretixCustomers'
 import { default as default_4ed9989d41c95985a298547b3254a9cd } from '@/collections/sommerfreizeit/sommerfreizeitOrders/actions/ImportPretixOrders'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
-import { default as default_ecfd65651f73f4e70148c6a3f45da9ef } from '@/collections/knallbonbonRegistration/beforeDocumentControls/SendMail'
-import { default as default_98a00ed7a1da5fc44dc587f84bf0657c } from '@/collections/knallbonbonRegistration/beforeDocumentControls/MoveToWaillist'
-import { default as default_5aa9f2157222a9673aadf0b556aefd79 } from '@/components/admin/Knallbonbon/Views/DefaultView'
-import { default as default_543488da7a3cf2c9ab7168d32f6f86a3 } from '@/components/admin/Knallbonbon/Actions/ExportAction'
 import { FormatField as FormatField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { LimitField as LimitField_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { Page as Page_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
@@ -56,8 +52,6 @@ import { default as default_a8ed57560afaff4535f43ca83a9fecbd } from '@/graphics/
 import { default as default_d3e265f969641a4ccf3d5a195904e268 } from '@/graphics/Logo'
 import { default as default_d4a5371c3bfcd973abc37a1ee6c57fde } from '@/components/admin/beforeNavLinks/NavLogo'
 import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
-import { default as default_290e0a8c59d7e067b68e692ff1af72ee } from '@/components/admin/Knallbonbon/Views/ChildrenListView'
-import { default as default_eb46b223f8c1acb340a8fe94711c71e2 } from '@/components/admin/Knallbonbon/Views/WaitlistView'
 import { default as default_ab50c006cc520cf36af67ec593724ed8 } from '@/components/admin/views/SettingsView'
 import { default as default_b9b5c78380620634560a69810a73cbb8 } from '@/components/admin/sommerfreizeit/dashboard'
 import { default as default_b20d6190c880518d6f010f0c0fae90ce } from '@/components/admin/sommerfreizeit/importJson'
@@ -101,10 +95,6 @@ export const importMap = {
   "@/collections/sommerfreizeit/sommerfreizeitUser/actions/ImportPretixCustomers#default": default_7c8823cbd34840620a2db0530f2b8bda,
   "@/collections/sommerfreizeit/sommerfreizeitOrders/actions/ImportPretixOrders#default": default_4ed9989d41c95985a298547b3254a9cd,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
-  "@/collections/knallbonbonRegistration/beforeDocumentControls/SendMail#default": default_ecfd65651f73f4e70148c6a3f45da9ef,
-  "@/collections/knallbonbonRegistration/beforeDocumentControls/MoveToWaillist#default": default_98a00ed7a1da5fc44dc587f84bf0657c,
-  "@/components/admin/Knallbonbon/Views/DefaultView#default": default_5aa9f2157222a9673aadf0b556aefd79,
-  "@/components/admin/Knallbonbon/Actions/ExportAction#default": default_543488da7a3cf2c9ab7168d32f6f86a3,
   "@payloadcms/plugin-import-export/rsc#FormatField": FormatField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#LimitField": LimitField_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#Page": Page_cdf7e044479f899a31f804427d568b36,
@@ -126,8 +116,6 @@ export const importMap = {
   "@/graphics/Logo#default": default_d3e265f969641a4ccf3d5a195904e268,
   "@/components/admin/beforeNavLinks/NavLogo#default": default_d4a5371c3bfcd973abc37a1ee6c57fde,
   "@payloadcms/plugin-import-export/rsc#ImportExportProvider": ImportExportProvider_cdf7e044479f899a31f804427d568b36,
-  "@/components/admin/Knallbonbon/Views/ChildrenListView#default": default_290e0a8c59d7e067b68e692ff1af72ee,
-  "@/components/admin/Knallbonbon/Views/WaitlistView#default": default_eb46b223f8c1acb340a8fe94711c71e2,
   "@/components/admin/views/SettingsView#default": default_ab50c006cc520cf36af67ec593724ed8,
   "@/components/admin/sommerfreizeit/dashboard#default": default_b9b5c78380620634560a69810a73cbb8,
   "@/components/admin/sommerfreizeit/importJson#default": default_b20d6190c880518d6f010f0c0fae90ce,

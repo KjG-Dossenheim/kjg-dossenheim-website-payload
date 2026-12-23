@@ -83,9 +83,6 @@ export interface Config {
     teambilder: Teambilder;
     users: User;
     media: Media;
-    knallbonbonRegistration: KnallbonbonRegistration;
-    knallbonbonEvents: KnallbonbonEvent;
-    knallbonbonWaitlist: KnallbonbonWaitlist;
     membershipApplication: MembershipApplication;
     feedback: Feedback;
     tannenbaumMeldung: TannenbaumMeldung;
@@ -116,9 +113,6 @@ export interface Config {
     blogCategory: {
       relatedPosts: 'blogPosts';
     };
-    knallbonbonEvents: {
-      participants: 'knallbonbonRegistration';
-    };
   };
   collectionsSelect: {
     jahresplan: JahresplanSelect<false> | JahresplanSelect<true>;
@@ -136,9 +130,6 @@ export interface Config {
     teambilder: TeambilderSelect<false> | TeambilderSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
-    knallbonbonRegistration: KnallbonbonRegistrationSelect<false> | KnallbonbonRegistrationSelect<true>;
-    knallbonbonEvents: KnallbonbonEventsSelect<false> | KnallbonbonEventsSelect<true>;
-    knallbonbonWaitlist: KnallbonbonWaitlistSelect<false> | KnallbonbonWaitlistSelect<true>;
     membershipApplication: MembershipApplicationSelect<false> | MembershipApplicationSelect<true>;
     feedback: FeedbackSelect<false> | FeedbackSelect<true>;
     tannenbaumMeldung: TannenbaumMeldungSelect<false> | TannenbaumMeldungSelect<true>;
@@ -170,8 +161,6 @@ export interface Config {
     header: Header;
     footer: Footer;
     rechtliches: Rechtlich;
-    knallbonbon: Knallbonbon;
-    knallbonbonSettings: KnallbonbonSetting;
     sommerfreizeitSettings: SommerfreizeitSetting;
   };
   globalsSelect: {
@@ -184,8 +173,6 @@ export interface Config {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     rechtliches: RechtlichesSelect<false> | RechtlichesSelect<true>;
-    knallbonbon: KnallbonbonSelect<false> | KnallbonbonSelect<true>;
-    knallbonbonSettings: KnallbonbonSettingsSelect<false> | KnallbonbonSettingsSelect<true>;
     sommerfreizeitSettings: SommerfreizeitSettingsSelect<false> | SommerfreizeitSettingsSelect<true>;
   };
   locale: null;
@@ -195,9 +182,6 @@ export interface Config {
   user: SommerfreizeitUser | User;
   jobs: {
     tasks: {
-      cleanupExpiredConfirmations: CleanupExpiredConfirmationsJob;
-      sendRegistrationEmails: SendRegistrationEmailsJob;
-      sendConfirmationEmails: SendConfirmationEmailsJob;
       importPretixCustomers: ImportPretixCustomersJob;
       importPretixOrders: ImportPretixOrdersJob;
       syncPretixStatus: SyncPretixStatusJob;
@@ -945,151 +929,6 @@ export interface BlogCategory {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "knallbonbonRegistration".
- */
-export interface KnallbonbonRegistration {
-  id: string;
-  event: string | KnallbonbonEvent;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  address?: string | null;
-  postalCode?: string | null;
-  city?: string | null;
-  child?:
-    | {
-        firstName: string;
-        lastName: string;
-        fullName?: string | null;
-        dateOfBirth: string;
-        age?: number | null;
-        gender: 'male' | 'female' | 'diverse' | 'noInfo';
-        pickupInfo: 'pickedUp' | 'goesAlone';
-        photoConsent?: boolean | null;
-        healthInfo?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "knallbonbonEvents".
- */
-export interface KnallbonbonEvent {
-  id: string;
-  title: string;
-  /**
-   * Datum und Uhrzeit der Veranstaltung
-   */
-  date: string;
-  /**
-   * Veranstaltungsort
-   */
-  location: string;
-  /**
-   * Weitere Details zum Termin, z.B. Treffpunkt oder besondere Hinweise.
-   */
-  additionalInfo?: string | null;
-  /**
-   * Lege eine maximale Anzahl an Teilnehmern für diesen Termin fest. Lass es leer, wenn es keine Begrenzung geben soll.
-   */
-  maxParticipants?: number | null;
-  /**
-   * Mindestalter der Kinder zum Veranstaltungsdatum. Leer lassen für keine Begrenzung.
-   */
-  minAge?: number | null;
-  /**
-   * Höchstalter der Kinder zum Veranstaltungsdatum. Leer lassen für keine Begrenzung.
-   */
-  maxAge?: number | null;
-  /**
-   * Verknüpfte Anmeldungen zu diesem Termin anzeigen.
-   */
-  participants?: {
-    docs?: (string | KnallbonbonRegistration)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  participantCount: number;
-  /**
-   * Automatisch gesetzt, wenn die maximale Teilnehmerzahl erreicht ist.
-   */
-  isFull?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "knallbonbonWaitlist".
- */
-export interface KnallbonbonWaitlist {
-  id: string;
-  /**
-   * Referenz zur Veranstaltung
-   */
-  event: string | KnallbonbonEvent;
-  /**
-   * Vor- und Nachname des Elternteils
-   */
-  parentName: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  address?: string | null;
-  postalCode?: string | null;
-  city?: string | null;
-  children: {
-    firstName: string;
-    lastName: string;
-    dateOfBirth: string;
-    age?: number | null;
-    gender: 'male' | 'female' | 'diverse' | 'noInfo';
-    pickupInfo: 'pickedUp' | 'goesAlone';
-    photoConsent?: boolean | null;
-    healthInfo?: string | null;
-    id?: string | null;
-  }[];
-  /**
-   * Anzahl der Kinder in dieser Anmeldung
-   */
-  childrenCount: number;
-  /**
-   * Aktueller Status des Wartelisten-Eintrags
-   */
-  status: 'pending' | 'promoted' | 'confirmed' | 'expired' | 'cancelled';
-  /**
-   * Position in der FIFO-Warteschlange (niedrigere Nummer = früher in der Reihe)
-   */
-  queuePosition: number;
-  /**
-   * Zeitpunkt, wann die Benachrichtigung über verfügbare Plätze gesendet wurde
-   */
-  promotionSentAt?: string | null;
-  /**
-   * Frist bis zur Bestätigung der Teilnahme
-   */
-  confirmationDeadline?: string | null;
-  /**
-   * Zeitpunkt der Bestätigung durch Eltern
-   */
-  confirmedAt?: string | null;
-  /**
-   * Zeitpunkt der Stornierung
-   */
-  cancelledAt?: string | null;
-  /**
-   * Zeitpunkt, wann die Bestätigungsfrist abgelaufen ist
-   */
-  expiredAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "membershipApplication".
  */
 export interface MembershipApplication {
@@ -1582,9 +1421,6 @@ export interface PayloadJob {
         completedAt: string;
         taskSlug:
           | 'inline'
-          | 'cleanupExpiredConfirmations'
-          | 'sendRegistrationEmails'
-          | 'sendConfirmationEmails'
           | 'importPretixCustomers'
           | 'importPretixOrders'
           | 'syncPretixStatus'
@@ -1628,9 +1464,6 @@ export interface PayloadJob {
   taskSlug?:
     | (
         | 'inline'
-        | 'cleanupExpiredConfirmations'
-        | 'sendRegistrationEmails'
-        | 'sendConfirmationEmails'
         | 'importPretixCustomers'
         | 'importPretixOrders'
         | 'syncPretixStatus'
@@ -1713,18 +1546,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: string | Media;
-      } | null)
-    | ({
-        relationTo: 'knallbonbonRegistration';
-        value: string | KnallbonbonRegistration;
-      } | null)
-    | ({
-        relationTo: 'knallbonbonEvents';
-        value: string | KnallbonbonEvent;
-      } | null)
-    | ({
-        relationTo: 'knallbonbonWaitlist';
-        value: string | KnallbonbonWaitlist;
       } | null)
     | ({
         relationTo: 'membershipApplication';
@@ -2261,92 +2082,6 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "knallbonbonRegistration_select".
- */
-export interface KnallbonbonRegistrationSelect<T extends boolean = true> {
-  event?: T;
-  firstName?: T;
-  lastName?: T;
-  email?: T;
-  phone?: T;
-  address?: T;
-  postalCode?: T;
-  city?: T;
-  child?:
-    | T
-    | {
-        firstName?: T;
-        lastName?: T;
-        fullName?: T;
-        dateOfBirth?: T;
-        age?: T;
-        gender?: T;
-        pickupInfo?: T;
-        photoConsent?: T;
-        healthInfo?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "knallbonbonEvents_select".
- */
-export interface KnallbonbonEventsSelect<T extends boolean = true> {
-  title?: T;
-  date?: T;
-  location?: T;
-  additionalInfo?: T;
-  maxParticipants?: T;
-  minAge?: T;
-  maxAge?: T;
-  participants?: T;
-  participantCount?: T;
-  isFull?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "knallbonbonWaitlist_select".
- */
-export interface KnallbonbonWaitlistSelect<T extends boolean = true> {
-  event?: T;
-  parentName?: T;
-  firstName?: T;
-  lastName?: T;
-  email?: T;
-  phone?: T;
-  address?: T;
-  postalCode?: T;
-  city?: T;
-  children?:
-    | T
-    | {
-        firstName?: T;
-        lastName?: T;
-        dateOfBirth?: T;
-        age?: T;
-        gender?: T;
-        pickupInfo?: T;
-        photoConsent?: T;
-        healthInfo?: T;
-        id?: T;
-      };
-  childrenCount?: T;
-  status?: T;
-  queuePosition?: T;
-  promotionSentAt?: T;
-  confirmationDeadline?: T;
-  confirmedAt?: T;
-  cancelledAt?: T;
-  expiredAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3084,37 +2819,6 @@ export interface Rechtlich {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "knallbonbon".
- */
-export interface Knallbonbon {
-  id: string;
-  title: string;
-  /**
-   * Kurze Beschreibung, die auf der Website angezeigt wird.
-   */
-  description: string;
-  /**
-   * Wähle die Teammitglieder aus, die für Knallbonbon verantwortlich sind.
-   */
-  team: (string | Team)[];
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "knallbonbonSettings".
- */
-export interface KnallbonbonSetting {
-  id: string;
-  /**
-   * Anzahl der Tage, die Eltern Zeit haben, um ihre Teilnahme zu bestätigen, nachdem sie von der Warteliste befördert wurden.
-   */
-  confirmationDeadlineDays: number;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sommerfreizeitSettings".
  */
 export interface SommerfreizeitSetting {
@@ -3409,28 +3113,6 @@ export interface RechtlichesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "knallbonbon_select".
- */
-export interface KnallbonbonSelect<T extends boolean = true> {
-  title?: T;
-  description?: T;
-  team?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "knallbonbonSettings_select".
- */
-export interface KnallbonbonSettingsSelect<T extends boolean = true> {
-  confirmationDeadlineDays?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sommerfreizeitSettings_select".
  */
 export interface SommerfreizeitSettingsSelect<T extends boolean = true> {
@@ -3466,53 +3148,6 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CleanupExpiredConfirmationsJob".
- */
-export interface CleanupExpiredConfirmationsJob {
-  input?: unknown;
-  output?: unknown;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "SendRegistrationEmailsJob".
- */
-export interface SendRegistrationEmailsJob {
-  input: {
-    formValues:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    eventTitle: string;
-    isWaitlist: boolean;
-  };
-  output?: unknown;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "SendConfirmationEmailsJob".
- */
-export interface SendConfirmationEmailsJob {
-  input: {
-    registration:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    eventTitle: string;
-  };
-  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3613,9 +3248,6 @@ export interface TaskCreateCollectionExport {
       | 'teambilder'
       | 'users'
       | 'media'
-      | 'knallbonbonRegistration'
-      | 'knallbonbonEvents'
-      | 'knallbonbonWaitlist'
       | 'membershipApplication'
       | 'feedback'
       | 'tannenbaumMeldung'

@@ -14,7 +14,7 @@ export async function SettingsView({ initPageResult, params, searchParams }: Adm
   } = initPageResult
 
   if (!user || user.collection !== 'users') {
-    redirect('/admin/login?redirect=/admin/knallbonbon')
+    redirect('/admin/login?redirect=/admin/settings')
   }
 
   // Fetch the Header global data
