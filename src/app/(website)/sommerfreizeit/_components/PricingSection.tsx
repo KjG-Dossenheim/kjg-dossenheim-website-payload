@@ -26,11 +26,11 @@ interface PricingItem {
 interface PricingSectionProps {
   pricing: PricingItem[]
   signupStartDate?: string | null
-  pretixEventId?: string | null
 }
 
 export default function PricingSection({ pricing, signupStartDate }: PricingSectionProps) {
   const signupOpen = !signupStartDate || new Date() >= new Date(signupStartDate)
+  const campPlannerUrl = process.env.NEXT_PUBLIC_CAMP_PLANNER_URL?.trim() || null
 
   return (
     <section className="mx-auto max-w-(--breakpoint-lg) space-y-6 p-6">
@@ -72,9 +72,9 @@ export default function PricingSection({ pricing, signupStartDate }: PricingSect
               </CardContent>
 
               <CardFooter className="flex flex-col gap-1 pt-0">
-                {signupOpen ? (
+                {signupOpen && campPlannerUrl ? (
                   <Link
-                    href="/sommerfreizeit/buchen/"
+                    href={campPlannerUrl}
                     className={cn(
                       buttonVariants({ size: 'lg' }),
                       'h-12 w-full text-base transition-all',
@@ -87,12 +87,14 @@ export default function PricingSection({ pricing, signupStartDate }: PricingSect
                     Jetzt Buchen
                   </Button>
                 )}
-                <Link
-                  href="/sommerfreizeit/anmelden/"
-                  className={buttonVariants({ variant: 'link', size: 'xs' })}
-                >
-                  Anmeldung abschließen <ArrowRight data-icon="inline-end" />
-                </Link>
+                {campPlannerUrl && (
+                  <Link
+                    href={campPlannerUrl}
+                    className={buttonVariants({ variant: 'link', size: 'xs' })}
+                  >
+                    Anmeldung abschließen <ArrowRight data-icon="inline-end" />
+                  </Link>
+                )}
               </CardFooter>
             </Card>
           )

@@ -4,21 +4,12 @@ import { fileURLToPath } from 'url'
 
 // External packages
 import sharp from 'sharp'
-import { buildConfig, type Access } from 'payload'
-import { betterAuth } from 'better-auth'
-import { magicLink } from 'better-auth/plugins'
-import { emailOTP } from "better-auth/plugins"
+import { buildConfig } from 'payload'
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { seoPlugin } from '@payloadcms/plugin-seo'
-import { importExportPlugin } from '@payloadcms/plugin-import-export'
 import { payloadEnhancedSidebar } from '@veiag/payload-enhanced-sidebar'
-import {
-  betterAuthCollections,
-  createBetterAuthPlugin,
-  payloadAdapter,
-} from '@delmaredigital/payload-better-auth'
 import {
   BoldFeature,
   lexicalEditor,
@@ -57,16 +48,9 @@ import { blogPosts } from './collections/blogPost'
 import { blogCategory } from './collections/blogCategory'
 import { membershipApplication } from './collections/membershipApplication'
 import { Songs } from './collections/songs'
-import { sommerfreizeitAnmeldung } from './collections/sommerfreizeit/sommerfreizeitAnmeldung'
-import { sommerfreizeitUser } from './collections/sommerfreizeit/sommerfreizeitUser'
-import { sommerfreizeitFeedback } from './collections/sommerfreizeit/sommerfreizeitFeedback'
 import { Feedback } from './collections/feedback'
 import { TannenbaumMeldung } from './collections/tannenbaumMeldung'
-import { sommerfreizeitChild } from './collections/sommerfreizeit/sommerfreizeitChild'
 import { sommerfreizeitEvents } from './collections/sommerfreizeit/sommerfreizeitEvents'
-import { sommerfreizeitOrders } from './collections/sommerfreizeit/sommerfreizeitOrders'
-import { sommerfreizeitRooms } from './collections/sommerfreizeit/sommerfreizeitRooms'
-import { sommerfreizeitFloors } from './collections/sommerfreizeit/sommerfreizeitFloors'
 
 // Relative imports - globals
 import { Header } from './globals/Header'
@@ -81,9 +65,6 @@ import { aktion72Stunden } from './globals/aktionen/72stunden'
 import { sommerfreizeitSettings } from './globals/sommerfreizeit/sommerfreizeitSettings'
 
 // Relative imports - jobs (tasks)
-import { importPretixCustomersJob } from './jobs/tasks/pretix/importPretixCustomers'
-import { importPretixOrdersJob } from './jobs/tasks/pretix/importPretixOrders'
-import { syncPretixStatusJob } from './jobs/tasks/pretix/syncPretixStatus'
 import { sendTannenbaumMeldungEmailsJob } from './jobs/tasks/tannenbaumaktion/sendTannenbaumMeldungEmails'
 import { sendTannenbaumMeldungWhatsappJob } from './jobs/tasks/tannenbaumaktion/sendTannenbaumMeldungWhatsapp'
 import { sendKontaktAdminEmailJob } from './jobs/tasks/forms/sendKontaktAdminEmail'
@@ -95,17 +76,12 @@ import { sendMembershipApplicationConfirmationEmailJob } from './jobs/tasks/form
 import { tannenbaumMeldungWorkflow } from './jobs/workflows/tannenbaumMeldung'
 import { kontaktWorkflow } from './jobs/workflows/kontakt'
 import { membershipApplicationWorkflow } from './jobs/workflows/membershipApplication'
-import { pretixFullImportWorkflow } from './jobs/workflows/pretixFullImport'
 import { JOBS_QUEUE } from './jobs/queue'
 
-import { betterAuthOptions } from './lib/auth/config'
 import { getServerSideURL } from './utilities/core/getURL'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-
-const staffOnlyAccess: Access = ({ req: { user } }) =>
-  Boolean(user && user.collection === 'users')
 
 export default buildConfig({
   admin: {
@@ -135,35 +111,12 @@ export default buildConfig({
           path: '/settings',
           Component: '@/components/admin/views/SettingsView',
         },
-        sommerfreizeitDashboard: {
-          path: '/sommerfreizeit/dashboard',
-          Component: '@/components/admin/sommerfreizeit/dashboard',
-        },
-        sommerfreizeitImportJson: {
-          path: '/sommerfreizeit/import-json',
-          Component: '@/components/admin/sommerfreizeit/importJson',
-        },
-        sommerfreizeitRaumplan: {
-          path: '/sommerfreizeit/raumplan',
-          Component: '@/components/admin/sommerfreizeit/raumplan',
-        },
-        sommerfreizeitExport: {
-          path: '/sommerfreizeit/export',
-          Component: '@/components/admin/sommerfreizeit/export',
-        },
       },
     },
   },
   collections: [
     Jahresplan,
-    sommerfreizeitAnmeldung,
-    sommerfreizeitChild,
-    sommerfreizeitRooms,
-    sommerfreizeitFloors,
     sommerfreizeitEvents,
-    sommerfreizeitUser,
-    sommerfreizeitOrders,
-    sommerfreizeitFeedback,
     blogPosts,
     blogCategory,
     Team,
@@ -238,11 +191,7 @@ export default buildConfig({
     url: process.env.DATABASE_URI || '',
   }),
   jobs: {
-    enableConcurrencyControl: true,
     tasks: [
-      importPretixCustomersJob,
-      importPretixOrdersJob,
-      syncPretixStatusJob,
       sendTannenbaumMeldungEmailsJob,
       sendTannenbaumMeldungWhatsappJob,
       sendKontaktAdminEmailJob,
@@ -254,7 +203,6 @@ export default buildConfig({
       tannenbaumMeldungWorkflow,
       kontaktWorkflow,
       membershipApplicationWorkflow,
-      pretixFullImportWorkflow,
     ],
     jobsCollectionOverrides: ({ defaultJobsCollection }) => {
       if (!defaultJobsCollection.admin) {
@@ -302,9 +250,6 @@ export default buildConfig({
       generateTitle: ({ doc }) => `${doc.title || ''}`,
       generateImage: ({ doc }) => `${getServerSideURL()}/api/og/?title=${encodeURIComponent(doc.title || '')}`
     }),
-    importExportPlugin({
-      collections: [{ slug: 'sommerfreizeitAnmeldung' }],
-    }),
     formBuilderPlugin({
       formOverrides: {
         slug: 'forms',
@@ -346,81 +291,6 @@ export default buildConfig({
         // ... Other S3 configuration
       },
     }),
-    betterAuthCollections({
-      betterAuthOptions,
-      skipCollections: ['user'],
-      firstUserAdmin: false,
-    }),
-    // Restrict plugin-generated collections that otherwise default to any authenticated user.
-    (incomingConfig) => ({
-      ...incomingConfig,
-      collections: (incomingConfig.collections || []).map((collection) => {
-        if (!['exports', 'imports'].includes(collection.slug)) return collection
-        return {
-          ...collection,
-          access: {
-            ...(collection.access || {}),
-            read: staffOnlyAccess,
-            create: staffOnlyAccess,
-            update: staffOnlyAccess,
-            delete: staffOnlyAccess,
-          },
-        }
-      }),
-    }),
-    createBetterAuthPlugin({
-      createAuth: (payload) =>
-        betterAuth({
-          ...betterAuthOptions,
-          database: payloadAdapter({ payloadClient: payload }),
-          plugins: [
-            magicLink({
-              sendMagicLink: async ({ email, url }) => {
-                await payload.sendEmail({
-                  to: email,
-                  subject: 'Dein Magic Link fuer die Sommerfreizeit',
-                  html: `<p>Hallo,</p><p>klicke auf den folgenden Link, um dich bei der Sommerfreizeit anzumelden:</p><p><a href="${url}">Jetzt anmelden</a></p><p>Falls du den Login nicht angefordert hast, kannst du diese E-Mail ignorieren.</p>`,
-                  text: `Hallo,\n\nverwende diesen Link fuer deine Anmeldung bei der Sommerfreizeit:\n${url}\n\nFalls du den Login nicht angefordert hast, kannst du diese E-Mail ignorieren.`,
-                })
-                payload.logger.info(`Magic Link für ${email} gesendet.`)
-              },
-            }),
-            emailOTP({
-              async sendVerificationOTP({ email, otp, type }) {
-                if (type === "sign-in") {
-                  // Send the OTP for sign in
-                  await payload.sendEmail({
-                    to: email,
-                    subject: 'Dein Bestätigungscode für die Sommerfreizeit',
-                    html: `<p>Hallo,</p><p>dein Bestätigungscode ist: <strong>${otp}</strong></p><p>Dieser Code ist 15 Minuten gültig.</p><p>Falls du die Anmeldung nicht angefordert hast, kannst du diese E-Mail ignorieren.</p>`,
-                    text: `Hallo,\n\ndein Bestätigungscode ist: ${otp}\n\nDieser Code ist 15 Minuten gültig.\n\nFalls du die Anmeldung nicht angefordert hast, kannst du diese E-Mail ignorieren.`,
-                  })
-                  payload.logger.info(`Verification OTP für ${email} gesendet.`)
-                } else if (type === "email-verification") {
-                  // Send the OTP for email verification
-                  await payload.sendEmail({
-                    to: email,
-                    subject: 'Deine E-Mail-Adresse bestätigen',
-                    html: `<p>Hallo,</p><p>dein Bestätigungscode ist: <strong>${otp}</strong></p><p>Dieser Code ist 15 Minuten gültig.</p><p>Falls du die Anmeldung nicht angefordert hast, kannst du diese E-Mail ignorieren.</p>`,
-                    text: `Hallo,\n\ndein Bestätigungscode ist: ${otp}\n\nDieser Code ist 15 Minuten gültig.\n\nFalls du die Anmeldung nicht angefordert hast, kannst du diese E-Mail ignorieren.`,
-                  })
-                  payload.logger.info(`Email verification OTP für ${email} gesendet.`)
-                } else {
-                  // Send the OTP for password reset
-                  await payload.sendEmail({
-                    to: email,
-                    subject: 'Passwort zurücksetzen',
-                    html: `<p>Hallo,</p><p>dein Bestätigungscode ist: <strong>${otp}</strong></p><p>Dieser Code ist 15 Minuten gültig.</p><p>Falls du die Anmeldung nicht angefordert hast, kannst du diese E-Mail ignorieren.</p>`,
-                    text: `Hallo,\n\ndein Bestätigungscode ist: ${otp}\n\nDieser Code ist 15 Minuten gültig.\n\nFalls du die Anmeldung nicht angefordert hast, kannst du diese E-Mail ignorieren.`,
-                  })
-                  payload.logger.info(`Password reset OTP für ${email} gesendet.`)
-                }
-              },
-            }),
-          ],
-        }),
-      autoInjectAdminComponents: false,
-    }),
     payloadEnhancedSidebar({
       tabs: [
         {
@@ -437,52 +307,9 @@ export default buildConfig({
           label: 'Sommerfreizeit',
           customItems: [
             {
-              slug: 'sommerfreizeit-dashboard',
-              href: '/sommerfreizeit',
-              label: 'Dashboard',
-              position: 'top'
-            },
-            {
-              slug: 'sommerfreizeitAnmeldung',
-              href: '/collections/sommerfreizeitAnmeldung',
-              label: 'Anmeldungen',
-            },
-            {
               slug: 'sommerfreizeitEvents',
               href: '/collections/sommerfreizeitEvents',
               label: 'Freizeiten',
-            },
-            {
-              slug: 'sommerfreizeitRooms',
-              href: '/collections/sommerfreizeitRooms',
-              label: 'Zimmer',
-            },
-            {
-              slug: 'sommerfreizeitUsers',
-              href: '/collections/sommerfreizeitUsers',
-              label: 'Benutzer',
-            },
-            {
-              slug: 'sommerfreizeitOrders',
-              href: '/collections/sommerfreizeitOrders',
-              label: 'Bestellungen',
-            },
-            {
-              slug: 'sommerfreizeitFeedback',
-              href: '/collections/sommerfreizeitFeedback',
-              label: 'Feedback',
-            },
-            {
-              slug: 'sommerfreizeit-import-json',
-              href: '/sommerfreizeit/import-json',
-              label: 'JSON importieren',
-              position: 'bottom',
-            },
-            {
-              slug: 'sommerfreizeit-export',
-              href: '/sommerfreizeit/export',
-              label: 'CSV exportieren',
-              position: 'bottom',
             },
           ],
         },

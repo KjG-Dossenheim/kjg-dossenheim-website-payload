@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isStaff } from '@/utilities/core/access'
+import { isCampPlannerSync, isStaff } from '@/utilities/core/access'
 import { CACHE_TAGS, revalidateCollectionHooks } from '@/utilities/core/revalidate'
 
 export const sommerfreizeitEvents: CollectionConfig = {
@@ -8,6 +8,8 @@ export const sommerfreizeitEvents: CollectionConfig = {
     group: 'Sommerfreizeit',
     useAsTitle: 'name',
     defaultColumns: ['name', 'startDate', 'endDate'],
+    description:
+      'Synchronisierte Felder werden vom Freizeitplaner (camp-planner) verwaltet und sind schreibgeschützt. Bilder bleiben hier bearbeitbar.',
   },
   labels: {
     singular: 'Freizeit',
@@ -17,7 +19,7 @@ export const sommerfreizeitEvents: CollectionConfig = {
     read: isStaff,
     create: isStaff,
     update: isStaff,
-    delete: isStaff,
+    delete: isCampPlannerSync,
   },
   fields: [
     {
@@ -25,17 +27,20 @@ export const sommerfreizeitEvents: CollectionConfig = {
       label: "Name",
       type: "text",
       required: true,
+      access: { update: ({ req }) => Boolean(isCampPlannerSync({ req })) },
     },
     {
       name: "description",
       label: "Beschreibung",
       type: "textarea",
+      access: { update: ({ req }) => Boolean(isCampPlannerSync({ req })) },
     },
     {
       name: "startDate",
       label: "Startdatum",
       type: "date",
       required: true,
+      access: { update: ({ req }) => Boolean(isCampPlannerSync({ req })) },
       admin: {
         position: "sidebar",
         date: {
@@ -49,6 +54,7 @@ export const sommerfreizeitEvents: CollectionConfig = {
       label: "Enddatum",
       type: "date",
       required: true,
+      access: { update: ({ req }) => Boolean(isCampPlannerSync({ req })) },
       admin: {
         position: "sidebar",
         date: {
@@ -62,6 +68,7 @@ export const sommerfreizeitEvents: CollectionConfig = {
       label: 'Anmeldestart',
       type: 'date',
       required: true,
+      access: { update: ({ req }) => Boolean(isCampPlannerSync({ req })) },
       admin: {
         position: "sidebar",
         date: {
@@ -75,6 +82,7 @@ export const sommerfreizeitEvents: CollectionConfig = {
       label: 'Anmeldeschluss',
       type: 'date',
       required: true,
+      access: { update: ({ req }) => Boolean(isCampPlannerSync({ req })) },
       admin: {
         position: "sidebar",
         date: {
@@ -87,6 +95,7 @@ export const sommerfreizeitEvents: CollectionConfig = {
       name: 'motto',
       label: 'Motto',
       type: 'text',
+      access: { update: ({ req }) => Boolean(isCampPlannerSync({ req })) },
     },
     {
       name: 'backgroundImage',
@@ -104,32 +113,11 @@ export const sommerfreizeitEvents: CollectionConfig = {
       minRows: 2,
       required: true,
       index: true,
+      access: { update: ({ req }) => Boolean(isCampPlannerSync({ req })) },
       admin: {
         allowCreate: false,
         allowEdit: false,
         position: "sidebar",
-      },
-    },
-    {
-      name: 'pretixEventId',
-      label: 'Pretix Event ID',
-      type: 'text',
-      required: true,
-      admin: {
-        position: "sidebar",
-        description: 'Wird benötigt, um die Verknüpfung mit Pretix herzustellen. Kann in den Event-Details in Pretix gefunden werden.',
-      },
-    },
-    {
-      name: 'participants',
-      label: 'Teilnehmer',
-      type: 'join',
-      collection: 'sommerfreizeitAnmeldung',
-      on: 'event',
-      hasMany: true,
-      admin: {
-        position: "sidebar",
-        description: 'Teilnehmer, die sich für diese Freizeit angemeldet haben.',
       },
     },
     {
@@ -144,18 +132,21 @@ export const sommerfreizeitEvents: CollectionConfig = {
               label: 'Name',
               type: 'text',
               required: true,
+              access: { update: ({ req }) => Boolean(isCampPlannerSync({ req })) },
             },
             {
               name: 'beschreibung',
               label: 'Beschreibung',
               type: 'textarea',
               required: true,
+              access: { update: ({ req }) => Boolean(isCampPlannerSync({ req })) },
             },
             {
               name: 'website',
               label: 'Webseite',
               type: 'text',
               required: true,
+              access: { update: ({ req }) => Boolean(isCampPlannerSync({ req })) },
             },
             {
               name: "bild",
@@ -168,6 +159,7 @@ export const sommerfreizeitEvents: CollectionConfig = {
               name: 'location',
               type: 'point',
               label: 'Koordinaten',
+              access: { update: ({ req }) => Boolean(isCampPlannerSync({ req })) },
             },
           ],
         },
@@ -180,6 +172,7 @@ export const sommerfreizeitEvents: CollectionConfig = {
               label: "Preisstaffelung",
               type: "array",
               required: true,
+              access: { update: ({ req }) => Boolean(isCampPlannerSync({ req })) },
               admin: {
                 components: {
                   RowLabel: "@/components/admin/rowLabel/ArrayRowLabelName.tsx",
@@ -235,75 +228,6 @@ export const sommerfreizeitEvents: CollectionConfig = {
             },
           ],
         },
-        {
-          label: 'Informationen',
-          name: 'informationen',
-          fields: [
-            {
-              name: 'eintrag',
-              label: 'Eintrag',
-              labels: {
-                singular: "Eintrag",
-                plural: "Einträge",
-              },
-              type: 'array',
-              required: true,
-              minRows: 1,
-              admin: {
-                components: {
-                  RowLabel: "@/components/admin/rowLabel/ArrayRowLabel.tsx",
-                },
-              },
-              fields: [
-                {
-                  name: 'title',
-                  label: 'Titel',
-                  type: 'text',
-                },
-                {
-                  name: 'text',
-                  label: 'Text',
-                  type: 'richText',
-                },
-                {
-                  name: 'links',
-                  label: 'Link',
-                  labels: {
-                    singular: "Link",
-                    plural: "Links",
-                  },
-                  type: 'array',
-                  fields: [
-                    {
-                      name: 'linkText',
-                      label: 'Link Text',
-                      type: 'text',
-                      required: true,
-                    },
-                    {
-                      name: 'link',
-                      label: 'Link',
-                      type: 'text',
-                      required: true,
-                    },
-                  ],
-                },
-              ],
-            }
-          ],
-        },
-        {
-          label: 'Packliste',
-          name: 'packliste',
-          fields: [
-            {
-              name: 'text',
-              label: '',
-              type: 'richText',
-              required: true,
-            }
-          ],
-        }
       ],
     }
   ],

@@ -1,9 +1,4 @@
-export const PRIVATE_ROUTE_PREFIXES = [
-  '/sommerfreizeit/account',
-  '/sommerfreizeit/login',
-  '/sommerfreizeit/logout',
-  '/sommerfreizeit/anmelden/check',
-] as const
+export const PRIVATE_ROUTE_PREFIXES: readonly string[] = []
 
 export function isPrivateRoute(pathname: string): boolean {
   return PRIVATE_ROUTE_PREFIXES.some(

@@ -29,7 +29,7 @@ Next.js 16 App Router + Payload CMS 3.97 website for a Catholic youth organizati
 ## Stack
 
 - Next.js 16.5 (App Router, `output: 'standalone'`, deployed on Coolify/Railpack), React 19, TypeScript 5.9 strict.
-- Payload 3.97 with MongoDB (`@payloadcms/db-mongodb`), Lexical editor (format/list/link features only, **no custom blocks**), plugins: SEO, form-builder (`forms`, `form-submissions`), import-export (`exports`, `imports`), S3 storage (Cloudflare R2), `@delmaredigital/payload-better-auth` (`sessions`, `accounts`, `verifications`), enhanced sidebar (disabled).
+- Payload 3.97 with MongoDB (`@payloadcms/db-mongodb`), Lexical editor (format/list/link features only, **no custom blocks**), plugins: SEO, form-builder (`forms`, `form-submissions`), S3 storage (Cloudflare R2), enhanced sidebar (disabled).
 - Tailwind CSS 4 (CSS-first, no config file) · shadcn/ui on Base UI (`@base-ui/react`, style `base-vega` in `components.json`; a few `radix-ui` imports) · lucide-react · sonner · react-hook-form + zod 4 · maplibre-gl (mapcn in `src/components/ui/map.tsx`) · React Email · `@react-pdf/renderer` · recharts.
 
 ## Commands & verification
@@ -51,9 +51,9 @@ Next.js 16 App Router + Payload CMS 3.97 website for a Catholic youth organizati
 - `src/app/robots.ts`, `src/app/sitemap.ts` — Next metadata routes (`await connection()`, `getServerSideURL()`). Static sitemap routes are auto-discovered from the `(website)` route tree (`src/utilities/core/sitemapRoutes.ts`); add new private sections to `PRIVATE_ROUTE_PREFIXES` (`src/utilities/core/privateRoutes.ts`), shared with `robots.ts`.
 - `src/collections/`, `src/globals/` — Payload models (camelCase collection filenames/folders; action globals grouped under `src/globals/aktionen/`); hooks colocated in `hooks/`, custom doc controls in `beforeDocumentControls/<Name>/{index.tsx,actions.ts}`.
 - `src/components/` — `admin/` (custom views, list widgets, `rowLabel/`), `common/` (shared widgets incl. `Aurora.tsx`), `email/` (shared `MailBase` = `Base.tsx` + Header/Footer), `layout/`, `ui/` (shadcn), `reui/`, `utils/RichText/`.
-- `src/jobs/` — Payload jobs organized into `tasks/` (`pretix/`, `tannenbaumaktion/`, `forms/`), `workflows/`, and `pretix/` helpers + schemas.
-- `src/utilities/` — grouped into `core/` (`getURL.ts`, `access.ts`, `adminAuth.ts`, `env.ts`, `verifyCaptcha.ts`, `revalidate.ts`, `sitemapRoutes.ts`, `privateRoutes.ts`), `integrations/` (`openwa.ts`, `pretix.ts`, `staticMap.ts`, `valhalla.ts`), `domain/` (`sommerfreizeitPage.ts`, `sommerfreizeitAccount.ts`, `roomAssignment.ts`, `martinsumzug.ts`, `rechtliches.ts`, `songs.ts`), `client/` (`address.ts`, `canUseDOM.ts`, `links.ts`, `web-vitals.ts`), and `validation/`.
-- `src/lib/` — `utils.ts` (`cn`), `auth/` (`config.ts`, `client.ts`, `server.ts`).
+- `src/jobs/` — Payload jobs organized into `tasks/` (`tannenbaumaktion/`, `forms/`) and `workflows/`.
+- `src/utilities/` — grouped into `core/` (`getURL.ts`, `access.ts`, `adminAuth.ts`, `env.ts`, `verifyCaptcha.ts`, `revalidate.ts`, `sitemapRoutes.ts`, `privateRoutes.ts`), `integrations/` (`openwa.ts`, `staticMap.ts`, `valhalla.ts`), `domain/` (`sommerfreizeitPage.ts`, `martinsumzug.ts`, `rechtliches.ts`, `songs.ts`), and `client/` (`address.ts`, `canUseDOM.ts`, `links.ts`, `web-vitals.ts`).
+- `src/lib/` — `utils.ts` (`cn`).
 - `src/emails/` — React Email `templates/` + preview wrappers (`kontakt/`, `mitgliedsantrag/`, `tannenbaumaktion/`, `_data/`). `src/types/` — Pretix types. `src/styles/` — `globals.css`, `theme.css`, `payloadStyles.css`, `typeset.css`.
 
 ## Reading & writing data
@@ -92,8 +92,8 @@ Next.js 16 App Router + Payload CMS 3.97 website for a Catholic youth organizati
 
 ## Jobs
 
-- Tasks registered in `payload.config.ts` (`jobs.tasks`): `importPretixCustomers`, `importPretixOrders`, `syncPretixStatus`, `sendTannenbaumMeldungEmails`, `sendTannenbaumMeldungWhatsapp`, `sendKontaktAdminEmail`, `sendKontaktConfirmationEmail`, `sendMembershipApplicationAdminEmail`, `sendMembershipApplicationConfirmationEmail`.
-- Workflows registered in `payload.config.ts` (`jobs.workflows`): `processTannenbaumMeldung`, `processKontakt`, `processMembershipApplication`, `pretixFullImport`.
+- Tasks registered in `payload.config.ts` (`jobs.tasks`): `sendTannenbaumMeldungEmails`, `sendTannenbaumMeldungWhatsapp`, `sendKontaktAdminEmail`, `sendKontaktConfirmationEmail`, `sendMembershipApplicationAdminEmail`, `sendMembershipApplicationConfirmationEmail`.
+- Workflows registered in `payload.config.ts` (`jobs.workflows`): `processTannenbaumMeldung`, `processKontakt`, `processMembershipApplication`.
 - `jobs.autoRun` cron runs every minute and polls only the environment's queue (`JOBS_QUEUE` in `src/jobs/queue.ts`; env var `JOBS_QUEUE`, defaults `local` in dev / `default` in prod) — local and hosted servers share the database but never execute each other's jobs. Always pass `queue: JOBS_QUEUE` when queueing; the jobs collection is visible to staff only.
 - Job docs and template: `src/jobs/README.md`.
 

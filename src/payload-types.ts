@@ -63,20 +63,12 @@ export type SupportedTimezones =
 
 export interface Config {
   auth: {
-    sommerfreizeitUsers: SommerfreizeitUserAuthOperations;
     users: UserAuthOperations;
   };
   blocks: {};
   collections: {
     jahresplan: Jahresplan;
-    sommerfreizeitAnmeldung: SommerfreizeitAnmeldung;
-    sommerfreizeitChild: SommerfreizeitChild;
-    sommerfreizeitRooms: SommerfreizeitRoom;
-    sommerfreizeitFloors: SommerfreizeitFloor;
     sommerfreizeitEvents: SommerfreizeitEvent;
-    sommerfreizeitUsers: SommerfreizeitUser;
-    sommerfreizeitOrders: SommerfreizeitOrder;
-    sommerfreizeitFeedback: SommerfreizeitFeedback;
     blogPosts: BlogPost;
     blogCategory: BlogCategory;
     team: Team;
@@ -87,13 +79,8 @@ export interface Config {
     feedback: Feedback;
     tannenbaumMeldung: TannenbaumMeldung;
     songs: Song;
-    exports: Export;
-    imports: Import;
     forms: Form;
     'form-submissions': FormSubmission;
-    sessions: Session;
-    accounts: Account;
-    verifications: Verification;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -101,29 +88,13 @@ export interface Config {
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {
-    sommerfreizeitChild: {
-      anmeldungen: 'sommerfreizeitAnmeldung';
-    };
-    sommerfreizeitEvents: {
-      participants: 'sommerfreizeitAnmeldung';
-    };
-    sommerfreizeitUsers: {
-      children: 'sommerfreizeitChild';
-    };
     blogCategory: {
       relatedPosts: 'blogPosts';
     };
   };
   collectionsSelect: {
     jahresplan: JahresplanSelect<false> | JahresplanSelect<true>;
-    sommerfreizeitAnmeldung: SommerfreizeitAnmeldungSelect<false> | SommerfreizeitAnmeldungSelect<true>;
-    sommerfreizeitChild: SommerfreizeitChildSelect<false> | SommerfreizeitChildSelect<true>;
-    sommerfreizeitRooms: SommerfreizeitRoomsSelect<false> | SommerfreizeitRoomsSelect<true>;
-    sommerfreizeitFloors: SommerfreizeitFloorsSelect<false> | SommerfreizeitFloorsSelect<true>;
     sommerfreizeitEvents: SommerfreizeitEventsSelect<false> | SommerfreizeitEventsSelect<true>;
-    sommerfreizeitUsers: SommerfreizeitUsersSelect<false> | SommerfreizeitUsersSelect<true>;
-    sommerfreizeitOrders: SommerfreizeitOrdersSelect<false> | SommerfreizeitOrdersSelect<true>;
-    sommerfreizeitFeedback: SommerfreizeitFeedbackSelect<false> | SommerfreizeitFeedbackSelect<true>;
     blogPosts: BlogPostsSelect<false> | BlogPostsSelect<true>;
     blogCategory: BlogCategorySelect<false> | BlogCategorySelect<true>;
     team: TeamSelect<false> | TeamSelect<true>;
@@ -134,13 +105,8 @@ export interface Config {
     feedback: FeedbackSelect<false> | FeedbackSelect<true>;
     tannenbaumMeldung: TannenbaumMeldungSelect<false> | TannenbaumMeldungSelect<true>;
     songs: SongsSelect<false> | SongsSelect<true>;
-    exports: ExportsSelect<false> | ExportsSelect<true>;
-    imports: ImportsSelect<false> | ImportsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
-    sessions: SessionsSelect<false> | SessionsSelect<true>;
-    accounts: AccountsSelect<false> | AccountsSelect<true>;
-    verifications: VerificationsSelect<false> | VerificationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -179,20 +145,15 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: SommerfreizeitUser | User;
+  user: User;
   jobs: {
     tasks: {
-      importPretixCustomers: ImportPretixCustomersJob;
-      importPretixOrders: ImportPretixOrdersJob;
-      syncPretixStatus: SyncPretixStatusJob;
       sendTannenbaumMeldungEmails: SendTannenbaumMeldungEmailsJob;
       sendTannenbaumMeldungWhatsapp: SendTannenbaumMeldungWhatsappJob;
       sendKontaktAdminEmail: SendKontaktAdminEmailJob;
       sendKontaktConfirmationEmail: SendKontaktConfirmationEmailJob;
       sendMembershipApplicationAdminEmail: SendMembershipApplicationAdminEmailJob;
       sendMembershipApplicationConfirmationEmail: SendMembershipApplicationConfirmationEmailJob;
-      createCollectionExport: TaskCreateCollectionExport;
-      createCollectionImport: TaskCreateCollectionImport;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -203,26 +164,7 @@ export interface Config {
       processTannenbaumMeldung: ProcessTannenbaumMeldungWorkflow;
       processKontakt: ProcessKontaktWorkflow;
       processMembershipApplication: ProcessMembershipApplicationWorkflow;
-      pretixFullImport: PretixFullImportWorkflow;
     };
-  };
-}
-export interface SommerfreizeitUserAuthOperations {
-  forgotPassword: {
-    email: string;
-    password: string;
-  };
-  login: {
-    email: string;
-    password: string;
-  };
-  registerFirstUser: {
-    email: string;
-    password: string;
-  };
-  unlock: {
-    email: string;
-    password: string;
   };
 }
 export interface UserAuthOperations {
@@ -259,288 +201,8 @@ export interface Jahresplan {
   createdAt: string;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sommerfreizeitAnmeldung".
- */
-export interface SommerfreizeitAnmeldung {
-  id: string;
-  /**
-   * Der Vorname des Kindes
-   */
-  firstName: string;
-  /**
-   * Der Nachname des Kindes
-   */
-  lastName: string;
-  /**
-   * Das Geburtsdatum des Kindes
-   */
-  dateOfBirth: string;
-  /**
-   * Das Alter wird automatisch basierend auf dem Geburtsdatum berechnet.
-   */
-  age?: number | null;
-  /**
-   * Das Geschlecht des Kindes
-   */
-  gender: 'male' | 'female' | 'diverse';
-  /**
-   * Z. B. 5. Klasse oder 10. Klasse
-   */
-  class: '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10';
-  bemerkungen?: string | null;
-  /**
-   * Name der Krankenversicherung, z. B. AOK oder TK
-   */
-  krankenversicherung?: string | null;
-  /**
-   * Z. B. Gesetzlich oder Privat
-   */
-  krankenversicherungArt?: ('gesetzlich' | 'privat') | null;
-  /**
-   * Die Versichertennummer Ihrer Krankenversicherung
-   */
-  krankenversicherungNummer?: string | null;
-  /**
-   * Besitzen Sie eine Krankenkassenkarte für Ihr Kind?
-   */
-  krankenkassenKarte?: boolean | null;
-  otherAllergies?: string | null;
-  medicalConditions?: string | null;
-  medikamente?: string | null;
-  /**
-   * Liste der Medikamente, die das Kind regelmäßig einnimmt, inklusive Dosierung und Einnahmehinweise
-   */
-  medikamenteArray?:
-    | {
-        name: string;
-        dosierung: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Liste der Impfungen, z. B. Masern, Mumps, Röteln, Tetanus
-   */
-  impfungen?:
-    | {
-        name?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Besitzen Sie einen Impfpass für Ihr Kind?
-   */
-  impfpass?: boolean | null;
-  /**
-   * Name des Arztes Ihres Kindes
-   */
-  arzt?: string | null;
-  /**
-   * Telefonnummer des Arztes Ihres Kindes
-   */
-  arztTelefon?: string | null;
-  /**
-   * Nimmt Ihr Kind am Hausarztmodell teil?
-   */
-  hausarztmodell?: boolean | null;
-  foodAllergies?: string | null;
-  /**
-   * Z. B. Vegetarisch, Vegan etc.
-   */
-  foodPreferences?: ('none' | 'vegetarisch' | 'vegan') | null;
-  /**
-   * Liste von Zimmerwüschen, geordnet nach Priorität.
-   */
-  zimmerwunsch?:
-    | {
-        firstName: string;
-        lastName?: string | null;
-        childRelation?: (string | null) | SommerfreizeitAnmeldung;
-        wishSatisfied?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Wird automatisch anhand der Bewohner-Liste im Raumplan gesetzt.
-   */
-  room?: (string | null) | SommerfreizeitRoom;
-  /**
-   * Ist das Kind ein sicherer Schwimmer?
-   */
-  schwimmer?: boolean | null;
-  /**
-   * Falls das Kind ein Schwimmabzeichen besitzt, welches?
-   */
-  schwimmabzeichen?: ('seepferdchen' | 'bronze' | 'silber' | 'gold') | null;
-  /**
-   * Teilnahme am Programm?
-   */
-  programmTeilnahme?: 'klettern' | null;
-  /**
-   * Wurde den AGB zugestimmt?
-   */
-  agbAkzeptiert: boolean;
-  /**
-   * Wurde der Datenschutzerklärung zugestimmt?
-   */
-  datenschutzAkzeptiert: boolean;
-  /**
-   * Wurden die Bildrechte eingeräumt?
-   */
-  bildrechteAkzeptiert: boolean;
-  /**
-   * Welche Bildrechte wurden eingeräumt?
-   */
-  bildrechte?: ('public' | 'internal')[] | null;
-  /**
-   * Das Konto, über das die Anmeldung erfolgt ist. Wird automatisch mit den Daten des eingeloggten Users befüllt.
-   */
-  account: string | SommerfreizeitUser;
-  /**
-   * Das Event, für das diese Anmeldung gilt. Wird automatisch mit den Daten aus dem Account befüllt.
-   */
-  event: string | SommerfreizeitEvent;
-  /**
-   * Das Kind, für das diese Anmeldung gilt. Wird automatisch mit den Daten aus dem Account befüllt.
-   */
-  child: string | SommerfreizeitChild;
-  /**
-   * Die zugehörige Bestellung in Pretix, falls vorhanden
-   */
-  pretixOrder?: (string | null) | SommerfreizeitOrder;
-  /**
-   * Der Bestellcode der zugehörigen Pretix-Bestellung, z. B. ABCDE
-   */
-  pretixOrderCode: string;
-  /**
-   * Die ID der zugehörigen Position in Pretix
-   */
-  pretixPositionID?: string | null;
-  /**
-   * Der Status der zugehörigen Pretix-Bestellung, z. B. Pending, Bezahlt, Abgelaufen, Storniert
-   */
-  pretixStatus?: ('n' | 'p' | 'e' | 'c') | null;
-  /**
-   * Gibt an, ob diese Anmeldung noch genehmigt werden muss. Wird automatisch auf false gesetzt, wenn die zugehörige Pretix-Bestellung bezahlt ist.
-   */
-  require_approval?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sommerfreizeitRooms".
- */
-export interface SommerfreizeitRoom {
-  id: string;
-  name: string;
-  beschreibung?: string | null;
-  /**
-   * Maximale Anzahl an Bewohnern
-   */
-  capacity: number;
-  /**
-   * Leer lassen, damit der Algorithmus das beste Geschlecht für dieses Zimmer ermittelt.
-   */
-  gender?: ('male' | 'female') | null;
-  /**
-   * Die Anmeldungen, die in diesem Zimmer wohnen. Wird automatisch basierend auf den Zimmerwünschen der Anmeldungen gefüllt.
-   */
-  occupants?: (string | SommerfreizeitAnmeldung)[] | null;
-  /**
-   * Die Teamer, die in diesem Zimmer wohnen. Wird im Raumplan zugewiesen.
-   */
-  teamerOccupants?: (string | Team)[] | null;
-  genderComposition?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  freizeit: string | SommerfreizeitEvent;
-  /**
-   * Wenn aktiviert, wird dieses Zimmer als Teamer-Zimmer behandelt
-   */
-  teamerRoom?: boolean | null;
-  /**
-   * Die Etage, zu der dieses Zimmer gehört. Das Geschlecht der Etage wird verwendet, falls das Zimmer kein eigenes Geschlecht hat.
-   */
-  floor?: (string | null) | SommerfreizeitFloor;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "team".
- */
-export interface Team {
-  id: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth?: string | null;
-  gender: 'male' | 'female';
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  profilePicture?: (string | null) | Teambilder;
-  email?: string | null;
-  phone?: string | null;
-  position: ('vorstand' | 'teamer' | 'helfer' | 'ehemalige')[];
-  street?: string | null;
-  houseNumber?: string | null;
-  postalCode?: string | null;
-  city?: string | null;
-  /**
-   * Ländercode, z. B. "de"
-   */
-  country?: string | null;
-  /**
-   * Juleica-Nummer des Team-Mitglieds
-   */
-  juleica?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "teambilder".
- */
-export interface Teambilder {
-  id: string;
-  alt: string;
-  prefix?: string | null;
-  _objectKey?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
+ * Synchronisierte Felder werden vom Freizeitplaner (camp-planner) verwaltet und sind schreibgeschützt. Bilder bleiben hier bearbeitbar.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sommerfreizeitEvents".
  */
@@ -555,18 +217,6 @@ export interface SommerfreizeitEvent {
   motto?: string | null;
   backgroundImage: string | Media;
   team: (string | Team)[];
-  /**
-   * Wird benötigt, um die Verknüpfung mit Pretix herzustellen. Kann in den Event-Details in Pretix gefunden werden.
-   */
-  pretixEventId: string;
-  /**
-   * Teilnehmer, die sich für diese Freizeit angemeldet haben.
-   */
-  participants?: {
-    docs?: (string | SommerfreizeitAnmeldung)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
   unterkunft: {
     name: string;
     beschreibung: string;
@@ -593,51 +243,6 @@ export interface SommerfreizeitEvent {
       }[];
       id?: string | null;
     }[];
-  };
-  informationen: {
-    eintrag: {
-      title?: string | null;
-      text?: {
-        root: {
-          type: string;
-          children: {
-            type: any;
-            version: number;
-            [k: string]: unknown;
-          }[];
-          direction: ('ltr' | 'rtl') | null;
-          format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-          indent: number;
-          version: number;
-        };
-        [k: string]: unknown;
-      } | null;
-      links?:
-        | {
-            linkText: string;
-            link: string;
-            id?: string | null;
-          }[]
-        | null;
-      id?: string | null;
-    }[];
-  };
-  packliste: {
-    text: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    };
   };
   updatedAt: string;
   createdAt: string;
@@ -737,121 +342,68 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sommerfreizeitFloors".
+ * via the `definition` "team".
  */
-export interface SommerfreizeitFloor {
-  id: string;
-  /**
-   * z.B. "Erdgeschoss", "1. Stock", "Dachgeschoss"
-   */
-  name: string;
-  /**
-   * Leer lassen für gemischte Etage. Wird überschrieben, wenn ein Zimmer ein eigenes Geschlecht hat.
-   */
-  gender?: ('male' | 'female') | null;
-  freizeit: string | SommerfreizeitEvent;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sommerfreizeitUsers".
- */
-export interface SommerfreizeitUser {
+export interface Team {
   id: string;
   firstName: string;
   lastName: string;
-  email: string;
-  name: string;
-  emailVerified?: boolean | null;
-  image?: string | null;
+  dateOfBirth?: string | null;
+  gender: 'male' | 'female';
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  profilePicture?: (string | null) | Teambilder;
+  email?: string | null;
   phone?: string | null;
-  address?: string | null;
+  position: ('vorstand' | 'teamer' | 'helfer' | 'ehemalige')[];
+  street?: string | null;
+  houseNumber?: string | null;
   postalCode?: string | null;
   city?: string | null;
-  /**
-   * Straße inkl. Hausnummer, wie sie in Pretix hinterlegt ist
-   */
-  street?: string | null;
-  /**
-   * Aus der Straße abgeleitete Hausnummer
-   */
-  houseNumber?: string | null;
   /**
    * Ländercode, z. B. "de"
    */
   country?: string | null;
-  pretix_Identifier?: string | null;
-  children?: {
-    docs?: (string | SommerfreizeitChild)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
-  collection: 'sommerfreizeitUsers';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sommerfreizeitChild".
- */
-export interface SommerfreizeitChild {
-  id: string;
-  parent: string | SommerfreizeitUser;
-  anmeldungen?: {
-    docs?: (string | SommerfreizeitAnmeldung)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
   /**
-   * Das Alter wird automatisch basierend auf dem Geburtsdatum berechnet.
+   * Juleica-Nummer des Team-Mitglieds
    */
-  age?: number | null;
-  gender: 'male' | 'female' | 'diverse';
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sommerfreizeitOrders".
- */
-export interface SommerfreizeitOrder {
-  id: string;
-  organizer: string;
-  orderCode: string;
-  status?: ('n' | 'p' | 'e' | 'c') | null;
-  requireApproval?: boolean | null;
-  testMode?: boolean | null;
-  email?: string | null;
-  total?: number | null;
-  datetime?: string | null;
-  expires?: string | null;
-  pretixEventId?: string | null;
-  event?: (string | null) | SommerfreizeitEvent;
-  /**
-   * Die Anmeldungen, die zu dieser Bestellung gehören. Wird automatisch basierend auf den Bestellcodes der Anmeldungen gefüllt.
-   */
-  sommerfreizeitAnmeldungen?: (string | SommerfreizeitAnmeldung)[] | null;
+  juleica?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sommerfreizeitFeedback".
+ * via the `definition` "teambilder".
  */
-export interface SommerfreizeitFeedback {
+export interface Teambilder {
   id: string;
-  age: number;
-  rating: number;
-  comments?: string | null;
+  alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1054,80 +606,6 @@ export interface Song {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "exports".
- */
-export interface Export {
-  id: string;
-  name?: string | null;
-  format: 'csv' | 'json';
-  limit?: number | null;
-  page?: number | null;
-  sort?: string | null;
-  sortOrder?: ('asc' | 'desc') | null;
-  drafts?: ('yes' | 'no') | null;
-  selectionToUse?: ('currentSelection' | 'currentFilters' | 'all') | null;
-  fields?: string[] | null;
-  collectionSlug: string;
-  where?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "imports".
- */
-export interface Import {
-  id: string;
-  collectionSlug: string;
-  importMode?: ('create' | 'update' | 'upsert') | null;
-  matchField?: string | null;
-  status?: ('pending' | 'completed' | 'partial' | 'failed') | null;
-  summary?: {
-    imported?: number | null;
-    updated?: number | null;
-    total?: number | null;
-    issues?: number | null;
-    issueDetails?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "forms".
  */
 export interface Form {
@@ -1309,57 +787,6 @@ export interface FormSubmission {
   createdAt: string;
 }
 /**
- * Auto-generated from Better Auth schema (session)
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sessions".
- */
-export interface Session {
-  id: string;
-  expiresAt: string;
-  token: string;
-  ipAddress?: string | null;
-  userAgent?: string | null;
-  user: string | User;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Auto-generated from Better Auth schema (account)
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "accounts".
- */
-export interface Account {
-  id: string;
-  accountId: string;
-  providerId: string;
-  user: string | User;
-  accessToken?: string | null;
-  refreshToken?: string | null;
-  idToken?: string | null;
-  accessTokenExpiresAt?: string | null;
-  refreshTokenExpiresAt?: string | null;
-  scope?: string | null;
-  password?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Auto-generated from Better Auth schema (verification)
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "verifications".
- */
-export interface Verification {
-  id: string;
-  identifier: string;
-  value: string;
-  expiresAt: string;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1430,17 +857,12 @@ export interface PayloadJob {
         completedAt: string;
         taskSlug:
           | 'inline'
-          | 'importPretixCustomers'
-          | 'importPretixOrders'
-          | 'syncPretixStatus'
           | 'sendTannenbaumMeldungEmails'
           | 'sendTannenbaumMeldungWhatsapp'
           | 'sendKontaktAdminEmail'
           | 'sendKontaktConfirmationEmail'
           | 'sendMembershipApplicationAdminEmail'
           | 'sendMembershipApplicationConfirmationEmail'
-          | 'createCollectionExport'
-          | 'createCollectionImport'
           | 'schedulePublish';
         taskID: string;
         input?:
@@ -1474,32 +896,22 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  workflowSlug?:
-    ('processTannenbaumMeldung' | 'processKontakt' | 'processMembershipApplication' | 'pretixFullImport') | null;
+  workflowSlug?: ('processTannenbaumMeldung' | 'processKontakt' | 'processMembershipApplication') | null;
   taskSlug?:
     | (
         | 'inline'
-        | 'importPretixCustomers'
-        | 'importPretixOrders'
-        | 'syncPretixStatus'
         | 'sendTannenbaumMeldungEmails'
         | 'sendTannenbaumMeldungWhatsapp'
         | 'sendKontaktAdminEmail'
         | 'sendKontaktConfirmationEmail'
         | 'sendMembershipApplicationAdminEmail'
         | 'sendMembershipApplicationConfirmationEmail'
-        | 'createCollectionExport'
-        | 'createCollectionImport'
         | 'schedulePublish'
       )
     | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
-  /**
-   * Used for concurrency control. Jobs with the same key are subject to exclusive/supersedes rules.
-   */
-  concurrencyKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1515,36 +927,8 @@ export interface PayloadLockedDocument {
         value: string | Jahresplan;
       } | null)
     | ({
-        relationTo: 'sommerfreizeitAnmeldung';
-        value: string | SommerfreizeitAnmeldung;
-      } | null)
-    | ({
-        relationTo: 'sommerfreizeitChild';
-        value: string | SommerfreizeitChild;
-      } | null)
-    | ({
-        relationTo: 'sommerfreizeitRooms';
-        value: string | SommerfreizeitRoom;
-      } | null)
-    | ({
-        relationTo: 'sommerfreizeitFloors';
-        value: string | SommerfreizeitFloor;
-      } | null)
-    | ({
         relationTo: 'sommerfreizeitEvents';
         value: string | SommerfreizeitEvent;
-      } | null)
-    | ({
-        relationTo: 'sommerfreizeitUsers';
-        value: string | SommerfreizeitUser;
-      } | null)
-    | ({
-        relationTo: 'sommerfreizeitOrders';
-        value: string | SommerfreizeitOrder;
-      } | null)
-    | ({
-        relationTo: 'sommerfreizeitFeedback';
-        value: string | SommerfreizeitFeedback;
       } | null)
     | ({
         relationTo: 'blogPosts';
@@ -1593,29 +977,12 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'form-submissions';
         value: string | FormSubmission;
-      } | null)
-    | ({
-        relationTo: 'sessions';
-        value: string | Session;
-      } | null)
-    | ({
-        relationTo: 'accounts';
-        value: string | Account;
-      } | null)
-    | ({
-        relationTo: 'verifications';
-        value: string | Verification;
       } | null);
   globalSlug?: string | null;
-  user:
-    | {
-        relationTo: 'sommerfreizeitUsers';
-        value: string | SommerfreizeitUser;
-      }
-    | {
-        relationTo: 'users';
-        value: string | User;
-      };
+  user: {
+    relationTo: 'users';
+    value: string | User;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -1625,15 +992,10 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: string;
-  user:
-    | {
-        relationTo: 'sommerfreizeitUsers';
-        value: string | SommerfreizeitUser;
-      }
-    | {
-        relationTo: 'users';
-        value: string | User;
-      };
+  user: {
+    relationTo: 'users';
+    value: string | User;
+  };
   key?: string | null;
   value?:
     | {
@@ -1674,122 +1036,6 @@ export interface JahresplanSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sommerfreizeitAnmeldung_select".
- */
-export interface SommerfreizeitAnmeldungSelect<T extends boolean = true> {
-  firstName?: T;
-  lastName?: T;
-  dateOfBirth?: T;
-  age?: T;
-  gender?: T;
-  class?: T;
-  bemerkungen?: T;
-  krankenversicherung?: T;
-  krankenversicherungArt?: T;
-  krankenversicherungNummer?: T;
-  krankenkassenKarte?: T;
-  otherAllergies?: T;
-  medicalConditions?: T;
-  medikamente?: T;
-  medikamenteArray?:
-    | T
-    | {
-        name?: T;
-        dosierung?: T;
-        id?: T;
-      };
-  impfungen?:
-    | T
-    | {
-        name?: T;
-        id?: T;
-      };
-  impfpass?: T;
-  arzt?: T;
-  arztTelefon?: T;
-  hausarztmodell?: T;
-  foodAllergies?: T;
-  foodPreferences?: T;
-  zimmerwunsch?:
-    | T
-    | {
-        firstName?: T;
-        lastName?: T;
-        childRelation?: T;
-        wishSatisfied?: T;
-        id?: T;
-      };
-  room?: T;
-  schwimmer?: T;
-  schwimmabzeichen?: T;
-  programmTeilnahme?: T;
-  agbAkzeptiert?: T;
-  datenschutzAkzeptiert?: T;
-  bildrechteAkzeptiert?: T;
-  bildrechte?: T;
-  account?: T;
-  event?: T;
-  child?: T;
-  pretixOrder?: T;
-  pretixOrderCode?: T;
-  pretixPositionID?: T;
-  pretixStatus?: T;
-  require_approval?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  deletedAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sommerfreizeitChild_select".
- */
-export interface SommerfreizeitChildSelect<T extends boolean = true> {
-  parent?: T;
-  anmeldungen?: T;
-  firstName?: T;
-  lastName?: T;
-  dateOfBirth?: T;
-  age?: T;
-  gender?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  deletedAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sommerfreizeitRooms_select".
- */
-export interface SommerfreizeitRoomsSelect<T extends boolean = true> {
-  name?: T;
-  beschreibung?: T;
-  capacity?: T;
-  gender?: T;
-  occupants?: T;
-  teamerOccupants?: T;
-  genderComposition?: T;
-  freizeit?: T;
-  teamerRoom?: T;
-  floor?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sommerfreizeitFloors_select".
- */
-export interface SommerfreizeitFloorsSelect<T extends boolean = true> {
-  name?: T;
-  gender?: T;
-  freizeit?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sommerfreizeitEvents_select".
  */
 export interface SommerfreizeitEventsSelect<T extends boolean = true> {
@@ -1802,8 +1048,6 @@ export interface SommerfreizeitEventsSelect<T extends boolean = true> {
   motto?: T;
   backgroundImage?: T;
   team?: T;
-  pretixEventId?: T;
-  participants?: T;
   unterkunft?:
     | T
     | {
@@ -1832,83 +1076,6 @@ export interface SommerfreizeitEventsSelect<T extends boolean = true> {
               id?: T;
             };
       };
-  informationen?:
-    | T
-    | {
-        eintrag?:
-          | T
-          | {
-              title?: T;
-              text?: T;
-              links?:
-                | T
-                | {
-                    linkText?: T;
-                    link?: T;
-                    id?: T;
-                  };
-              id?: T;
-            };
-      };
-  packliste?:
-    | T
-    | {
-        text?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sommerfreizeitUsers_select".
- */
-export interface SommerfreizeitUsersSelect<T extends boolean = true> {
-  firstName?: T;
-  lastName?: T;
-  email?: T;
-  name?: T;
-  emailVerified?: T;
-  image?: T;
-  phone?: T;
-  address?: T;
-  postalCode?: T;
-  city?: T;
-  street?: T;
-  houseNumber?: T;
-  country?: T;
-  pretix_Identifier?: T;
-  children?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sommerfreizeitOrders_select".
- */
-export interface SommerfreizeitOrdersSelect<T extends boolean = true> {
-  organizer?: T;
-  orderCode?: T;
-  status?: T;
-  requireApproval?: T;
-  testMode?: T;
-  email?: T;
-  total?: T;
-  datetime?: T;
-  expires?: T;
-  pretixEventId?: T;
-  event?: T;
-  sommerfreizeitAnmeldungen?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sommerfreizeitFeedback_select".
- */
-export interface SommerfreizeitFeedbackSelect<T extends boolean = true> {
-  age?: T;
-  rating?: T;
-  comments?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2170,64 +1337,6 @@ export interface SongsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "exports_select".
- */
-export interface ExportsSelect<T extends boolean = true> {
-  name?: T;
-  format?: T;
-  limit?: T;
-  page?: T;
-  sort?: T;
-  sortOrder?: T;
-  drafts?: T;
-  selectionToUse?: T;
-  fields?: T;
-  collectionSlug?: T;
-  where?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "imports_select".
- */
-export interface ImportsSelect<T extends boolean = true> {
-  collectionSlug?: T;
-  importMode?: T;
-  matchField?: T;
-  status?: T;
-  summary?:
-    | T
-    | {
-        imported?: T;
-        updated?: T;
-        total?: T;
-        issues?: T;
-        issueDetails?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "forms_select".
  */
 export interface FormsSelect<T extends boolean = true> {
@@ -2377,48 +1486,6 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "sessions_select".
- */
-export interface SessionsSelect<T extends boolean = true> {
-  expiresAt?: T;
-  token?: T;
-  ipAddress?: T;
-  userAgent?: T;
-  user?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "accounts_select".
- */
-export interface AccountsSelect<T extends boolean = true> {
-  accountId?: T;
-  providerId?: T;
-  user?: T;
-  accessToken?: T;
-  refreshToken?: T;
-  idToken?: T;
-  accessTokenExpiresAt?: T;
-  refreshTokenExpiresAt?: T;
-  scope?: T;
-  password?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "verifications_select".
- */
-export interface VerificationsSelect<T extends boolean = true> {
-  identifier?: T;
-  value?: T;
-  expiresAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -2454,7 +1521,6 @@ export interface PayloadJobsSelect<T extends boolean = true> {
   queue?: T;
   waitUntil?: T;
   processing?: T;
-  concurrencyKey?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3176,44 +2242,6 @@ export interface CollectionsWidget {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ImportPretixCustomersJob".
- */
-export interface ImportPretixCustomersJob {
-  input: {
-    customerEmail?: string | null;
-    maxPages?: number | null;
-    updateExisting?: boolean | null;
-  };
-  output?: unknown;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ImportPretixOrdersJob".
- */
-export interface ImportPretixOrdersJob {
-  input: {
-    maxPages?: number | null;
-    pretixEventId?: string | null;
-    statuses?: string | null;
-    updateExisting?: boolean | null;
-    syncUserData?: boolean | null;
-  };
-  output?: unknown;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "SyncPretixStatusJob".
- */
-export interface SyncPretixStatusJob {
-  input: {
-    maxPages?: number | null;
-    pretixEventId?: string | null;
-    orderCode?: string | null;
-  };
-  output?: unknown;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "SendTannenbaumMeldungEmailsJob".
  */
 export interface SendTannenbaumMeldungEmailsJob {
@@ -3322,77 +2350,6 @@ export interface SendMembershipApplicationConfirmationEmailJob {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskCreateCollectionExport".
- */
-export interface TaskCreateCollectionExport {
-  input: {
-    id: string;
-    name: string;
-    batchSize?: number | null;
-    collectionSlug:
-      | 'jahresplan'
-      | 'sommerfreizeitAnmeldung'
-      | 'sommerfreizeitChild'
-      | 'sommerfreizeitRooms'
-      | 'sommerfreizeitFloors'
-      | 'sommerfreizeitEvents'
-      | 'sommerfreizeitUsers'
-      | 'sommerfreizeitOrders'
-      | 'sommerfreizeitFeedback'
-      | 'blogPosts'
-      | 'blogCategory'
-      | 'team'
-      | 'teambilder'
-      | 'users'
-      | 'media'
-      | 'membershipApplication'
-      | 'feedback'
-      | 'tannenbaumMeldung'
-      | 'songs'
-      | 'exports'
-      | 'imports';
-    drafts?: ('yes' | 'no') | null;
-    exportCollection: string;
-    fields?: string[] | null;
-    format: 'csv' | 'json';
-    limit?: number | null;
-    locale?: string | null;
-    maxLimit?: number | null;
-    page?: number | null;
-    sort?: string | null;
-    userCollection?: string | null;
-    userID?: string | null;
-    where?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-  };
-  output?: unknown;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskCreateCollectionImport".
- */
-export interface TaskCreateCollectionImport {
-  input: {
-    importId: string;
-    importCollection: string;
-    userID?: string | null;
-    userCollection?: string | null;
-    batchSize?: number | null;
-    debug?: boolean | null;
-    defaultVersionStatus?: ('draft' | 'published') | null;
-    maxLimit?: number | null;
-  };
-  output?: unknown;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskSchedulePublish".
  */
 export interface TaskSchedulePublish {
@@ -3404,15 +2361,10 @@ export interface TaskSchedulePublish {
       value: string | BlogPost;
     } | null;
     global?: string | null;
-    user?:
-      | ({
-          relationTo: 'sommerfreizeitUsers';
-          value: string | SommerfreizeitUser;
-        } | null)
-      | ({
-          relationTo: 'users';
-          value: string | User;
-        } | null);
+    user?: {
+      relationTo: 'users';
+      value: string | User;
+    } | null;
   };
   output?: unknown;
 }
@@ -3465,19 +2417,6 @@ export interface ProcessMembershipApplicationWorkflow {
       | number
       | boolean
       | null;
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "PretixFullImportWorkflow".
- */
-export interface PretixFullImportWorkflow {
-  input: {
-    maxPages?: number | null;
-    pretixEventId?: string | null;
-    statuses?: string | null;
-    updateExisting?: boolean | null;
-    syncUserData?: boolean | null;
   };
 }
 /**

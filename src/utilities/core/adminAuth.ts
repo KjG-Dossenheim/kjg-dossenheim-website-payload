@@ -5,9 +5,7 @@ import config from '@payload-config'
 /**
  * Resolves the Payload admin session for a server action.
  *
- * Returns null unless the caller is a logged-in admin from the `users`
- * collection (self-registered `sommerfreizeitUsers` parent sessions are
- * rejected).
+ * Returns null unless the caller is a logged-in admin from the `users` collection.
  */
 export async function getAdminContext() {
   const payload = await getPayload({ config })
